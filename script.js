@@ -1332,6 +1332,25 @@ function opcionesPlantasHTML(seleccionada = '') {
     return plantas.map(planta => `<option value="${escaparHTML(planta.id)}" ${planta.id === seleccionada ? 'selected' : ''}>${escaparHTML(planta.nombre)}</option>`).join('');
 }
 
+function enlazarCambioRegistroCaracteristica(lista, selector, { coleccion, campo, registros, asignarRegistros, renderizar, mensajeError }) {
+    lista.querySelectorAll(selector).forEach(select => select.addEventListener('change', async () => {
+        const id = select.dataset.id;
+        const valor = select.value;
+        try {
+            const actualizado = modoLocalActivo
+                ? { ...registros.find(registro => registro.id === id), [campo]: valor }
+                : await pb.collection(coleccion).update(id, { [campo]: valor });
+            if (modoLocalActivo) guardarEnColaOffline({ tipo: 'registro-actualizar', coleccion, id, cambios: { [campo]: valor } });
+            const actualizados = registros.map(registro => registro.id === actualizado.id ? actualizado : registro);
+            asignarRegistros(actualizados);
+            guardarCacheCaracteristica(coleccion, actualizados);
+            renderizar();
+        } catch {
+            alert(mensajeError);
+        }
+    }));
+}
+
 function renderizarEsquejes() {
     const form = document.getElementById('cutting-form');
     const lista = document.getElementById('cuttings-list');
@@ -1342,10 +1361,12 @@ function renderizarEsquejes() {
         const madre = plantas.find(p => p.id === item.planta);
         return `<article class="feature-record-card"><div><h3>${escaparHTML(item.nombre || `Esqueje de ${madre?.nombre || 'planta'}`)}</h3><p>${escaparHTML(madre?.nombre || 'Planta eliminada')} · Inicio: ${escaparHTML(formatearFechaGuardada(item.fecha_inicio))}</p><p>Etapa: <strong>${ETAPAS_ESQUEJE[item.etapa] || escaparHTML(item.etapa)}</strong></p>${item.fecha_revision ? `<p>Próxima revisión: ${escaparHTML(formatearFechaGuardada(item.fecha_revision))}</p>` : ''}${item.notas ? `<p>${escaparHTML(item.notas)}</p>` : ''}</div><label>Actualizar etapa<select class="cutting-stage" data-id="${escaparHTML(item.id)}">${Object.entries(ETAPAS_ESQUEJE).map(([key, label]) => `<option value="${key}" ${item.etapa === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button class="feature-delete-btn" data-kind="cutting" data-id="${escaparHTML(item.id)}" type="button">Eliminar</button></article>`;
     }).join('') || '<p class="empty-state">Todavía no registraste esquejes.</p>';
-    lista.querySelectorAll('.cutting-stage').forEach(select => select.addEventListener('change', async () => {
-        try { const actualizado = modoLocalActivo ? { ...esquejes.find(i => i.id === select.dataset.id), etapa: select.value } : await pb.collection('esquejes').update(select.dataset.id, { etapa: select.value }); if (modoLocalActivo) guardarEnColaOffline({ tipo: 'registro-actualizar', coleccion: 'esquejes', id: select.dataset.id, cambios: { etapa: select.value } }); esquejes = esquejes.map(i => i.id === actualizado.id ? actualizado : i); guardarCacheCaracteristica('esquejes', esquejes); renderizarEsquejes(); }
-        catch (error) { alert('No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.'); }
-    }));
+    enlazarCambioRegistroCaracteristica(lista, '.cutting-stage', {
+        coleccion: 'esquejes', campo: 'etapa', registros: esquejes,
+        asignarRegistros: actualizados => { esquejes = actualizados; },
+        renderizar: renderizarEsquejes,
+        mensajeError: 'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.'
+    });
 }
 
 function renderizarSalud() {
@@ -1358,10 +1379,12 @@ function renderizarSalud() {
         const planta = plantas.find(p => p.id === item.planta);
         return `<article class="feature-record-card"><div><h3>${escaparHTML(item.problema)}</h3><p>${escaparHTML(planta?.nombre || 'Planta eliminada')} · ${escaparHTML(item.tipo)} · Detectado: ${escaparHTML(formatearFechaGuardada(item.fecha_detectado))}</p><p>Estado: <strong>${ESTADOS_SALUD[item.estado] || escaparHTML(item.estado)}</strong></p>${item.sintomas ? `<p><b>Síntomas:</b> ${escaparHTML(item.sintomas)}</p>` : ''}${item.tratamiento ? `<p><b>Tratamiento:</b> ${escaparHTML(item.tratamiento)}</p>` : ''}${item.fecha_seguimiento ? `<p>Seguimiento: ${escaparHTML(formatearFechaGuardada(item.fecha_seguimiento))}</p>` : ''}</div><label>Estado<select class="health-state" data-id="${escaparHTML(item.id)}">${Object.entries(ESTADOS_SALUD).map(([key, label]) => `<option value="${key}" ${item.estado === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button class="feature-delete-btn" data-kind="health" data-id="${escaparHTML(item.id)}" type="button">Eliminar</button></article>`;
     }).join('') || '<p class="empty-state">Todavía no hay problemas registrados.</p>';
-    lista.querySelectorAll('.health-state').forEach(select => select.addEventListener('change', async () => {
-        try { const actualizado = modoLocalActivo ? { ...registrosSalud.find(i => i.id === select.dataset.id), estado: select.value } : await pb.collection('incidentes_salud').update(select.dataset.id, { estado: select.value }); if (modoLocalActivo) guardarEnColaOffline({ tipo: 'registro-actualizar', coleccion: 'incidentes_salud', id: select.dataset.id, cambios: { estado: select.value } }); registrosSalud = registrosSalud.map(i => i.id === actualizado.id ? actualizado : i); guardarCacheCaracteristica('salud', registrosSalud); renderizarSalud(); }
-        catch (error) { alert('No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.'); }
-    }));
+    enlazarCambioRegistroCaracteristica(lista, '.health-state', {
+        coleccion: 'incidentes_salud', campo: 'estado', registros: registrosSalud,
+        asignarRegistros: actualizados => { registrosSalud = actualizados; },
+        renderizar: renderizarSalud,
+        mensajeError: 'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.'
+    });
 }
 
 function guardarCacheCaracteristica(tipo, registros) {
