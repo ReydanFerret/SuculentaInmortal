@@ -4,11 +4,12 @@
     const traducciones = new Map(Object.entries({
         'Suculenta Inmortal': 'Immortal Succulent',
         'Gestiona tus plantas de forma inteligente': 'Manage your plants with ease',
-        'Usuario': 'Username', 'Tu usuario': 'Your username', 'Contraseña': 'Password',
+        'Usuario': 'Username', 'Tu usuario': 'Your username', 'Contraseña': 'Password', 'Tu contraseña': 'Your password',
         'Iniciar sesión': 'Sign in', 'Crear cuenta': 'Create account',
         'Usar en local en este dispositivo': 'Use locally on this device',
         'Las cuentas se guardan en la nube. Si aún no tienes una cuenta en esta instancia, selecciona «Crear cuenta».': 'Accounts are stored in the cloud. If you do not have an account on this server yet, select “Create account”.',
         'Crear Cuenta': 'Create account', 'Empieza a gestionar tus plantas': 'Start managing your plants',
+        'Confirmar contraseña': 'Confirm password',
         'Elige un usuario': 'Choose a username', 'Crea una contraseña': 'Create a password',
         'Repite la contraseña': 'Repeat your password', 'Volver a login': 'Back to sign in',
         'Abrir menú': 'Open menu', 'Panel de Control': 'Dashboard', 'Galería de Fotos': 'Photo gallery',
@@ -348,12 +349,17 @@
         localStorage.setItem(idiomaGuardado, idioma);
         document.documentElement.lang = idioma;
         document.title = idioma === 'en' ? 'Immortal Succulent' : 'Suculenta Inmortal';
-        const bandera = document.getElementById('language-flag');
-        const etiqueta = document.getElementById('language-label');
-        const boton = document.getElementById('language-toggle');
-        if (bandera) bandera.textContent = idioma === 'en' ? '🇺🇾' : '🇺🇸';
-        if (etiqueta) etiqueta.textContent = idioma === 'en' ? 'Español' : 'English';
-        if (boton) boton.setAttribute('aria-label', idioma === 'en' ? 'Cambiar el idioma a español' : 'Translate the website to English');
+        document.querySelectorAll('[data-language-flag]').forEach(bandera => {
+            bandera.textContent = idioma === 'en' ? '🇺🇾' : '🇺🇸';
+        });
+        document.querySelectorAll('[data-language-label]').forEach(etiqueta => {
+            etiqueta.textContent = idioma === 'en' ? 'Español' : 'English';
+        });
+        document.querySelectorAll('[data-language-toggle]').forEach(boton => {
+            const etiqueta = idioma === 'en' ? 'Cambiar el idioma a español' : 'Translate the website to English';
+            boton.setAttribute('aria-label', etiqueta);
+            boton.setAttribute('title', etiqueta);
+        });
         traducirArbol(document.body);
     }
 
@@ -369,8 +375,9 @@
     window.confirm = mensaje => confirmacionOriginal(window.SuculentaI18n.traducir(mensaje));
 
     document.addEventListener('DOMContentLoaded', () => {
-        const boton = document.getElementById('language-toggle');
-        boton?.addEventListener('click', () => establecerIdioma(idioma === 'es' ? 'en' : 'es'));
+        document.querySelectorAll('[data-language-toggle]').forEach(boton => {
+            boton.addEventListener('click', () => establecerIdioma(idioma === 'es' ? 'en' : 'es'));
+        });
         establecerIdioma(localStorage.getItem(idiomaGuardado) || 'es');
         const observador = new MutationObserver(cambios => {
             for (const cambio of cambios) {

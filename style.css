@@ -1476,6 +1476,16 @@ button:hover,
     animation: slideUp 0.3s ease;
 }
 
+.login-language-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -0.3rem 0 0.85rem;
+}
+
+.login-language-row .language-toggle {
+    flex: 0 0 auto;
+}
+
 @keyframes slideUp {
     from {
         opacity: 0;

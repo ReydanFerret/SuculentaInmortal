@@ -13,6 +13,12 @@
     <!-- Pantalla de inicio de sesión -->
     <div id="login-screen" class="login-screen">
         <div class="login-container">
+            <div class="login-language-row">
+                <button class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
+                    <span data-language-flag aria-hidden="true">🇺🇸</span>
+                    <span data-language-label data-no-translate>English</span>
+                </button>
+            </div>
             <div class="login-header">
                 <img src="img/logo.png" alt="Suculenta Inmortal" class="login-logo">
                 <h1>Suculenta Inmortal</h1>
@@ -41,6 +47,12 @@
     <!-- Pantalla de Registro -->
     <div id="register-screen" class="login-screen hidden">
         <div class="login-container">
+            <div class="login-language-row">
+                <button class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
+                    <span data-language-flag aria-hidden="true">🇺🇸</span>
+                    <span data-language-label data-no-translate>English</span>
+                </button>
+            </div>
             <div class="login-header">
                 <img src="img/logo.png" alt="Suculenta Inmortal" class="login-logo">
                 <h1>Crear Cuenta</h1>
@@ -106,9 +118,9 @@
                     </label>
                     <span class="nav-control-caption">Fondo</span>
                 </div>
-                <button id="language-toggle" class="language-toggle" type="button" aria-label="Translate the website to English" title="Translate the website to English">
-                    <span id="language-flag" aria-hidden="true">🇺🇸</span>
-                    <span id="language-label" data-no-translate>English</span>
+                <button id="language-toggle" class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
+                    <span id="language-flag" data-language-flag aria-hidden="true">🇺🇸</span>
+                    <span id="language-label" data-language-label data-no-translate>English</span>
                 </button>
                 <div class="user-info">
                     <span id="user-display">Usuario</span>
