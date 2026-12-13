@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, screen } = require('electron');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -111,11 +111,14 @@ async function startLocalServer() {
 }
 
 function createWindow(url) {
+    const { width: workAreaWidth, height: workAreaHeight } = screen.getPrimaryDisplay().workAreaSize;
+    const windowWidth = Math.min(1440, workAreaWidth);
+    const windowHeight = Math.min(920, workAreaHeight);
     const window = new BrowserWindow({
-        width: 1440,
-        height: 920,
-        minWidth: 900,
-        minHeight: 650,
+        width: windowWidth,
+        height: windowHeight,
+        minWidth: Math.min(900, windowWidth),
+        minHeight: Math.min(650, windowHeight),
         show: false,
         backgroundColor: '#f3f6f1',
         autoHideMenuBar: true,
