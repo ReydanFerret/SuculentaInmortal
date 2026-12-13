@@ -1,6 +1,13 @@
-const POCKETBASE_URL_PREDETERMINADA = 'http://10.93.229.82:8080';
+const POCKETBASE_URL_PREDETERMINADA = 'https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com';
 const CLAVE_URL_POCKETBASE = 'suculenta-pocketbase-url';
-let POCKETBASE_URL = localStorage.getItem(CLAVE_URL_POCKETBASE) || POCKETBASE_URL_PREDETERMINADA;
+const URL_POCKETBASE_PREDETERMINADA_ANTERIOR = 'http://10.93.229.82:8080';
+const URL_POCKETBASE_GUARDADA = localStorage.getItem(CLAVE_URL_POCKETBASE);
+let POCKETBASE_URL = !URL_POCKETBASE_GUARDADA || URL_POCKETBASE_GUARDADA === URL_POCKETBASE_PREDETERMINADA_ANTERIOR
+    ? POCKETBASE_URL_PREDETERMINADA
+    : URL_POCKETBASE_GUARDADA;
+if (URL_POCKETBASE_GUARDADA === URL_POCKETBASE_PREDETERMINADA_ANTERIOR) {
+    localStorage.setItem(CLAVE_URL_POCKETBASE, POCKETBASE_URL_PREDETERMINADA);
+}
 const CABECERA_SALTAR_AVISO_TUNEL = 'localtonet-skip-warning';
 
 function cabecerasAccesoTunel() {
@@ -131,7 +138,7 @@ function describirErrorPocketBase(error, accion) {
         return `No se pudo ${accion} (HTTP ${estado || '?'}): ${mensaje}`;
     }
 
-    return `No llegó respuesta de PocketBase (${POCKETBASE_URL}). Comprueba que PocketBase Mobile siga iniciado y que su IP y puerto coincidan con esta dirección (${POCKETBASE_URL}/api/health).`;
+    return `No llegó respuesta de PocketBase (${POCKETBASE_URL}). Comprueba que el servidor esté disponible en ${POCKETBASE_URL}/api/health.`;
 }
 
 function configurarNavegacionMovil() {
@@ -162,13 +169,13 @@ function configurarNavegacionMovil() {
 
 function normalizarUrlPocketBase(valor) {
     let entrada = String(valor || '').trim();
-    if (!entrada) throw new Error('Escribe la dirección que muestra PocketBase Mobile.');
+    if (!entrada) throw new Error('Escribe la dirección del servidor PocketBase.');
     if (!/^https?:\/\//i.test(entrada)) entrada = `http://${entrada}`;
     let url;
     try { url = new URL(entrada); }
-    catch { throw new Error('La dirección no tiene un formato válido. Ejemplo: http://10.0.0.25:8080'); }
+    catch { throw new Error('La dirección no tiene un formato válido. Ejemplo: https://servidor.ejemplo.com'); }
     if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-        throw new Error('Usa solo el protocolo, la IP o dominio y el puerto, por ejemplo http://10.0.0.25:8080.');
+        throw new Error('Usa solo el protocolo, el dominio o la IP y el puerto, por ejemplo https://servidor.ejemplo.com.');
     }
     if (url.protocol === 'http:') {
         const partes = url.hostname.split('.').map(Number);
@@ -208,7 +215,7 @@ async function probarYGuardarServidorPocketBase() {
         if (!respuesta.ok) throw new Error(`El servidor respondió HTTP ${respuesta.status}.`);
         const tipoContenido = respuesta.headers.get('content-type') || '';
         if (!tipoContenido.includes('application/json')) {
-            throw new Error('El túnel devolvió una página HTML en vez de PocketBase. Comprueba que el túnel apunte a 127.0.0.1:8080 y que PocketBase Mobile siga iniciado.');
+            throw new Error('La dirección devolvió una página HTML en lugar de PocketBase. Comprueba que apunte a una instancia de PocketBase.');
         }
         const salud = await respuesta.json();
         if (salud.code !== 200 && salud.message !== 'API is healthy.') throw new Error('La dirección respondió, pero no parece ser PocketBase.');
@@ -225,7 +232,7 @@ async function probarYGuardarServidorPocketBase() {
         estado.className = 'server-connection-status success';
     } catch (error) {
         const detalle = error.name === 'AbortError' ? 'La prueba agotó el tiempo de espera.' : error.message;
-        estado.textContent = `${detalle} Comprueba ${url}/api/health desde el navegador, que el túnel esté activo en Localtonet y que PocketBase Mobile siga iniciado.`;
+        estado.textContent = `${detalle} Comprueba que ${url}/api/health responda desde el navegador.`;
         estado.className = 'server-connection-status error';
     } finally {
         window.clearTimeout(timeout);

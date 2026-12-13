@@ -65,7 +65,7 @@ The installers are saved in `release/windows/`.
 
 ## PocketBase and external services
 
-The app uses PocketBase to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. You can configure the server address on the sign-in screen; local mode is also available without an account.
+The app uses [this PocketBase instance](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) by default to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. You can test or change the server address on the sign-in screen; local mode is also available without an account.
 
 See [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) to prepare the collections schema and access rules.
 

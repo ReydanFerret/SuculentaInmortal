@@ -36,9 +36,9 @@
             <button type="button" id="use-local-mode" class="secondary-btn">Usar en local en este dispositivo</button>
             <section class="server-connection-panel" aria-labelledby="server-connection-title">
                 <h2 id="server-connection-title">Servidor PocketBase</h2>
-                <p>Escribe la dirección HTTPS del túnel activo que conecta con PocketBase Mobile. Así puedes acceder desde la tablet aunque esté en otra red.</p>
+                <p>La app se conecta por defecto a una instancia segura de PocketBase. Si necesitas usar otro servidor, puedes cambiar la dirección aquí.</p>
                 <label for="pocketbase-server-url">Dirección y puerto</label>
-                <input id="pocketbase-server-url" type="text" inputmode="url" autocomplete="url" placeholder="http://10.0.0.25:8080">
+                <input id="pocketbase-server-url" type="url" inputmode="url" autocomplete="url" placeholder="https://servidor.ejemplo.com">
                 <button id="pocketbase-test-server" type="button" class="secondary-btn">Probar y guardar servidor</button>
                 <div id="pocketbase-server-status" class="server-connection-status" role="status" aria-live="polite"></div>
             </section>
