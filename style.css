@@ -1363,14 +1363,14 @@ button:hover,
 /* Estilos para Login y Registro */
 .login-screen {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background: var(--bg-color);
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 0;
     z-index: 1000;
     transition: opacity 0.3s ease;
 }
@@ -1388,6 +1388,7 @@ button:hover,
     padding: 2.5rem;
     max-width: 400px;
     width: 90%;
+    margin-block: auto;
     animation: slideUp 0.3s ease;
 }
 
@@ -1915,8 +1916,8 @@ button:hover,
 }
 
 @media (max-width: 900px) {
-    .login-screen { overflow-y: auto; align-items: flex-start; padding: 1rem 0; }
-    .login-container { max-height: calc(100vh - 2rem); overflow-y: auto; margin: auto; }
+    .login-screen { padding: 0.75rem 0; }
+    .login-container { margin: auto; }
 }
 
 /* Ajustes comunes para evitar desbordes en móviles, tabletas y ventanas anchas. */
