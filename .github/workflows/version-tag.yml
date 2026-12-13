@@ -6,6 +6,7 @@ on:
       - pocketbase
     paths:
       - package.json
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -31,10 +32,12 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           version_actual="$(node -p "require('./package.json').version")"
-          if [[ "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" || -z "$BEFORE" || "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
             version_anterior=""
-          else
+          elif git cat-file -e "$BEFORE:package.json" 2>/dev/null; then
             version_anterior="$(git show "$BEFORE:package.json" | node -e 'let raw=""; process.stdin.on("data", chunk => raw += chunk).on("end", () => console.log(JSON.parse(raw).version || ""))')"
+          else
+            version_anterior=""
           fi
 
           if [[ "$version_actual" == "$version_anterior" ]]; then
