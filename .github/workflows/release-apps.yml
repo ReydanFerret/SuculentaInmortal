@@ -87,8 +87,8 @@ jobs:
           title="Versión ${version} de Suculenta Inmortal"
           notes="Actualización de Suculenta Inmortal a la versión ${version}. Incluye la aplicación Android firmada y los instaladores de Windows."
 
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq .id)"
+          release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq .id 2>/dev/null || true)"
+          if [[ "$release_id" =~ ^[0-9]+$ ]]; then
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
               --field "name=${title}" \
               --field "body=${notes}" >/dev/null
