@@ -13,6 +13,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Identificar plantas con Pl@ntNet usando una clave API propia.
 - Configurar tema y color de la interfaz, y ajustar recordatorios de cuidado.
 - Exportar e importar respaldos de plantas, fotos, diario, cuidados y mediciones.
+- Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
 
 ## Requisitos
@@ -29,7 +30,7 @@ npm ci
 npm run build:web
 ```
 
-El comando prepara `www/` con los archivos web y sus dependencias. Sirve esa carpeta desde un servidor web. Para publicar la versión web, configura el servidor PocketBase y las claves de servicios que quieras usar. Algunas capacidades del navegador, como notificaciones y service worker, requieren HTTPS; las notificaciones del navegador funcionan mientras la app está abierta.
+El comando prepara `www/` con los archivos web y sus dependencias. Sirve esa carpeta desde un servidor web. Para publicar la versión web, configura el servidor PocketBase y las claves de servicios que quieras usar. Algunas capacidades del navegador, como notificaciones y service worker, requieren HTTPS; las notificaciones del navegador funcionan mientras la app está abierta. El tema, el color y las fotos de fondo se conservan en el almacenamiento local de cada navegador o instalación.
 
 ## Android
 

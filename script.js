@@ -21,6 +21,8 @@ function crearClientePocketBase(url) {
 let pb = crearClientePocketBase(POCKETBASE_URL);
 
 const CLAVE_CONFIGURACION = 'suculenta-configuracion';
+const DB_FONDOS = 'suculenta-fondos';
+const STORE_FONDOS = 'imagenes';
 const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const IMAGEN_PREDETERMINADA = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAwIiBoZWlnaHQ9IjM1MCIgdmlld0JveD0iMCAwIDUwMCAzNTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSIzNTAiIGZpbGw9IiNlMmU4ZjAiLz4KICBDASVBY2xlIGN4PSIyNTAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTM0MCAyMzBjMjAtNjUgODAtMTEwIDExMC0xMjAgMjYtMTAgNDktMjYgNjItNDggMTktMzEgMTQtNjYtMTUtODVTMzYxIDcwIDMzMiA3MGMtMzEtMTktNjYtMTQtODUgMTUtMjQgMzEtMzUgNjctMjUgOTJjMjUgNjAgNzAgMTA1IDExMCAxMjAgMzAgMTAgNjAgMTAgOTQgMCAzMCAxNSA2NSA0NSA4NSIgZmlsbD0iIzQ0OTI3MyIvPgo8L3N2Zz4=';
@@ -75,6 +77,7 @@ const galeriaGrid = document.getElementById('galeria-grid');
 const contenedorCalendario = document.getElementById('calendar');
 const interruptorTema = document.getElementById('theme-switch');
 const selectorColor = document.getElementById('color-picker');
+const selectorFondo = document.getElementById('wallpaper-picker');
 const botonesPestana = document.querySelectorAll('.tab-btn');
 const secciones = document.querySelectorAll('.section');
 const inputArchivoImagen = document.getElementById('plant-image-file');
@@ -765,6 +768,61 @@ function guardarConfiguracion() {
     localStorage.setItem(CLAVE_CONFIGURACION, JSON.stringify(configuracion));
 }
 
+function abrirDBFondos() {
+    // Abre la base local que almacena las fotos de fondo seleccionadas.
+    return new Promise((resolve, reject) => {
+        const solicitud = indexedDB.open(DB_FONDOS, 1);
+        solicitud.onupgradeneeded = () => solicitud.result.createObjectStore(STORE_FONDOS);
+        solicitud.onsuccess = () => resolve(solicitud.result);
+        solicitud.onerror = () => reject(solicitud.error);
+    });
+}
+
+async function guardarFondos(files) {
+    // Reemplaza el conjunto de fondos guardados por las imágenes elegidas.
+    const db = await abrirDBFondos();
+    const tx = db.transaction(STORE_FONDOS, 'readwrite');
+    const store = tx.objectStore(STORE_FONDOS);
+    store.clear();
+    for (let i = 0; i < files.length; i++) store.put(files[i], `fondo-${i}`);
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+    db.close();
+    configuracion.wallpaperCount = files.length;
+    guardarConfiguracion();
+}
+
+async function aplicarFondosGuardados() {
+    // Recupera los fondos del dispositivo y comienza a alternarlos.
+    if (!configuracion.wallpaperCount || !('indexedDB' in window)) return;
+    try {
+        const db = await abrirDBFondos();
+        const tx = db.transaction(STORE_FONDOS, 'readonly');
+        const store = tx.objectStore(STORE_FONDOS);
+        const imagenes = await Promise.all(Array.from({ length: configuracion.wallpaperCount }, (_, i) =>
+            new Promise((resolve, reject) => { const req = store.get(`fondo-${i}`); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); })
+        ));
+        db.close();
+        iniciarRotacionFondos(imagenes.filter(Boolean));
+    } catch (error) { console.warn('No se pudieron cargar las fotos de fondo.', error); }
+}
+
+let urlsFondos = [];
+let indiceFondo = 0;
+function iniciarRotacionFondos(imagenes) {
+    // Crea direcciones temporales para las imágenes y las cambia cada diez segundos.
+    urlsFondos.forEach(URL.revokeObjectURL);
+    urlsFondos = imagenes.map(URL.createObjectURL);
+    indiceFondo = 0;
+    document.body.classList.toggle('has-wallpaper', urlsFondos.length > 0);
+    const mostrar = () => {
+        if (!urlsFondos.length) return;
+        document.body.style.setProperty('--wallpaper-image', `url("${urlsFondos[indiceFondo]}")`);
+        indiceFondo = (indiceFondo + 1) % urlsFondos.length;
+    };
+    mostrar();
+    clearInterval(window.wallpaperRotationTimer);
+    if (urlsFondos.length > 1) window.wallpaperRotationTimer = setInterval(mostrar, 10000);
+}
 // Calcula si el texto sobre el color principal debe ser claro u oscuro.
 function obtenerColorContraste(hexColor) {
     const hex = hexColor.replace('#', '');
@@ -2983,6 +3041,7 @@ async function inicializar() {
 
     cargarConfiguracion();
     aplicarTema();
+    aplicarFondosGuardados();
 
     const claveGuardada = localStorage.getItem('suculenta-plantnet-key');
     if (claveGuardada) document.getElementById('plantnet-api-key').value = claveGuardada;
@@ -3115,6 +3174,20 @@ async function inicializar() {
     imagenVistaPrevia.addEventListener('error', () => manejarErrorImagen(imagenVistaPrevia));
     interruptorTema.addEventListener('change', cambiarTema);
     selectorColor.addEventListener('input', (e) => cambiarColorPersonalizado(e.target.value));
+    selectorFondo.addEventListener('change', async () => {
+        const archivos = Array.from(selectorFondo.files || []);
+        if (!archivos.length) return;
+        if (archivos.length > 10 || archivos.some(file => !file.type.startsWith('image/') || file.size > 12 * 1024 * 1024)) {
+            alert('Elige hasta 10 imágenes, de menos de 12 MB cada una.'); selectorFondo.value = ''; return;
+        }
+        try {
+            await guardarFondos(archivos);
+            iniciarRotacionFondos(archivos);
+        } catch (error) {
+            console.error(error); alert('No se pudieron guardar las fotos en este dispositivo.');
+        }
+        selectorFondo.value = '';
+    });
     botonCerrarModalDia.addEventListener('click', cerrarModalDia);
     botonCerrarModalNotas.addEventListener('click', cerrarModalNotas);
     modalDia.addEventListener('click', (e) => {

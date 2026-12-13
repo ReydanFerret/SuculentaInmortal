@@ -52,7 +52,10 @@ body::before {
     content: '';
     position: fixed;
     inset: 0;
-    background: var(--bg-gradient);
+    background-image: var(--wallpaper-overlay, var(--bg-gradient)), var(--wallpaper-image, none);
+    background-position: center, center;
+    background-size: cover, cover;
+    background-attachment: fixed, fixed;
     pointer-events: none;
     z-index: -1;
 }
@@ -207,7 +210,39 @@ input:checked + .toggle-slider:before {
     border: 0;
 }
 
-/* Layout general de secciones. Solo la seccion activa se muestra. */
+.wallpaper-control {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.wallpaper-control:hover { transform: scale(1.08); }
+.wallpaper-control input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+body.has-wallpaper {
+    --wallpaper-overlay: linear-gradient(180deg, rgba(243, 248, 243, 0.78), rgba(255, 255, 255, 0.82));
+}
+body.dark-mode.has-wallpaper {
+    --wallpaper-overlay: linear-gradient(180deg, rgba(26, 26, 26, 0.78), rgba(45, 55, 72, 0.82));
+}
+
 main {
     min-height: calc(100vh - 96px);
 }
