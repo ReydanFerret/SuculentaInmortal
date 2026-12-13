@@ -2106,6 +2106,17 @@ code {
     .login-container { width: calc(100% - 1rem); padding: 1.1rem; }
 }
 
+/* En tablet vertical, evita que la tarjeta del calendario se estire hasta la altura del formulario. */
+@media (min-width: 601px) and (max-width: 900px) and (orientation: portrait) {
+    .control-grid {
+        align-items: start;
+    }
+
+    .calendar-section {
+        align-self: start;
+    }
+}
+
 @media (min-width: 901px) and (max-width: 1366px) {
     .nav-tabs {
         flex-wrap: wrap;
