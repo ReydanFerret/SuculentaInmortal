@@ -1,13 +1,11 @@
 const POCKETBASE_URL_PREDETERMINADA = 'https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com';
 const CLAVE_URL_POCKETBASE = 'suculenta-pocketbase-url';
-const URL_POCKETBASE_PREDETERMINADA_ANTERIOR = 'http://10.93.229.82:8080';
-const URL_POCKETBASE_GUARDADA = localStorage.getItem(CLAVE_URL_POCKETBASE);
-let POCKETBASE_URL = !URL_POCKETBASE_GUARDADA || URL_POCKETBASE_GUARDADA === URL_POCKETBASE_PREDETERMINADA_ANTERIOR
-    ? POCKETBASE_URL_PREDETERMINADA
-    : URL_POCKETBASE_GUARDADA;
-if (URL_POCKETBASE_GUARDADA === URL_POCKETBASE_PREDETERMINADA_ANTERIOR) {
-    localStorage.setItem(CLAVE_URL_POCKETBASE, POCKETBASE_URL_PREDETERMINADA);
+// Mantiene siempre la instancia oficial y reemplaza cualquier dirección guardada anteriormente.
+const POCKETBASE_URL = POCKETBASE_URL_PREDETERMINADA;
+if (localStorage.getItem(CLAVE_URL_POCKETBASE) && localStorage.getItem(CLAVE_URL_POCKETBASE) !== POCKETBASE_URL_PREDETERMINADA) {
+    localStorage.removeItem('pb_auth');
 }
+localStorage.setItem(CLAVE_URL_POCKETBASE, POCKETBASE_URL_PREDETERMINADA);
 const CABECERA_SALTAR_AVISO_TUNEL = 'localtonet-skip-warning';
 
 function cabecerasAccesoTunel() {
@@ -167,79 +165,6 @@ function configurarNavegacionMovil() {
     });
 }
 
-function normalizarUrlPocketBase(valor) {
-    let entrada = String(valor || '').trim();
-    if (!entrada) throw new Error('Escribe la dirección del servidor PocketBase.');
-    if (!/^https?:\/\//i.test(entrada)) entrada = `http://${entrada}`;
-    let url;
-    try { url = new URL(entrada); }
-    catch { throw new Error('La dirección no tiene un formato válido. Ejemplo: https://servidor.ejemplo.com'); }
-    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-        throw new Error('Usa solo el protocolo, el dominio o la IP y el puerto, por ejemplo https://servidor.ejemplo.com.');
-    }
-    if (url.protocol === 'http:') {
-        const partes = url.hostname.split('.').map(Number);
-        const ipv4 = partes.length === 4 && partes.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
-        const privada = ipv4 && (
-            partes[0] === 10 ||
-            (partes[0] === 172 && partes[1] >= 16 && partes[1] <= 31) ||
-            (partes[0] === 192 && partes[1] === 168) ||
-            (partes[0] === 100 && partes[1] >= 64 && partes[1] <= 127)
-        );
-        const dominioLocal = url.hostname === 'localhost' || url.hostname.endsWith('.local') || url.hostname.endsWith('.lan');
-        if (!privada && !dominioLocal) throw new Error('Por seguridad, HTTP solo se permite para direcciones de red local. Para un servidor público, usa HTTPS.');
-    }
-    return url.origin.replace(/\/$/, '');
-}
-
-async function probarYGuardarServidorPocketBase() {
-    const campo = document.getElementById('pocketbase-server-url');
-    const estado = document.getElementById('pocketbase-server-status');
-    const boton = document.getElementById('pocketbase-test-server');
-    if (!campo || !estado || !boton) return;
-    let url;
-    try { url = normalizarUrlPocketBase(campo.value); }
-    catch (error) { estado.textContent = error.message; estado.className = 'server-connection-status error'; return; }
-
-    boton.disabled = true;
-    estado.textContent = 'Probando conexión con PocketBase…';
-    estado.className = 'server-connection-status';
-    const controlador = new AbortController();
-    const timeout = window.setTimeout(() => controlador.abort(), 10000);
-    try {
-        const respuesta = await fetch(`${url}/api/health`, {
-            cache: 'no-store',
-            signal: controlador.signal,
-            headers: cabecerasAccesoTunel()
-        });
-        if (!respuesta.ok) throw new Error(`El servidor respondió HTTP ${respuesta.status}.`);
-        const tipoContenido = respuesta.headers.get('content-type') || '';
-        if (!tipoContenido.includes('application/json')) {
-            throw new Error('La dirección devolvió una página HTML en lugar de PocketBase. Comprueba que apunte a una instancia de PocketBase.');
-        }
-        const salud = await respuesta.json();
-        if (salud.code !== 200 && salud.message !== 'API is healthy.') throw new Error('La dirección respondió, pero no parece ser PocketBase.');
-
-        if (url !== POCKETBASE_URL) {
-            pb.cancelAllRequests?.();
-            pb.authStore.clear();
-            localStorage.setItem(CLAVE_URL_POCKETBASE, url);
-            POCKETBASE_URL = url;
-            pb = crearClientePocketBase(POCKETBASE_URL);
-        }
-        campo.value = url;
-        estado.textContent = `Conexión correcta: ${url}. Ya puedes iniciar sesión.`;
-        estado.className = 'server-connection-status success';
-    } catch (error) {
-        const detalle = error.name === 'AbortError' ? 'La prueba agotó el tiempo de espera.' : error.message;
-        estado.textContent = `${detalle} Comprueba que ${url}/api/health responda desde el navegador.`;
-        estado.className = 'server-connection-status error';
-    } finally {
-        window.clearTimeout(timeout);
-        boton.disabled = false;
-    }
-}
-
 // Botones para alternar entre el inicio de sesión y el registro.
 botonMostrarRegistro.addEventListener('click', () => {
     pantallaInicioSesion.classList.add('hidden');
@@ -352,7 +277,7 @@ formularioInicioSesion.addEventListener('submit', async (e) => {
         console.error(error);
 
         const mensaje = error?.response?.status === 400
-            ? 'Usuario o contraseña incorrectos.'
+            ? 'Usuario o contraseña incorrectos. Si tu cuenta estaba en otro servidor, crea una cuenta en este.'
             : describirErrorPocketBase(error, 'iniciar sesión');
         mostrarMensaje('login-message', mensaje, true);
 
@@ -3097,11 +3022,6 @@ async function restaurarSesionPocketBase() {
 async function inicializar() {
     const fertilizingInput = document.getElementById('fertilizing-frequency');
     const liquidFertilizingInput = document.getElementById('liquid-fertilizing-frequency');
-    const campoServidorPocketBase = document.getElementById('pocketbase-server-url');
-    campoServidorPocketBase.value = POCKETBASE_URL;
-    document.getElementById('pocketbase-test-server').addEventListener('click', probarYGuardarServidorPocketBase);
-    document.getElementById('pocketbase-server-status').textContent = `Servidor configurado: ${POCKETBASE_URL}`;
-
     casillaSinFertilizanteSeco.addEventListener('change', () => {
         sincronizarFertilizanteCheckbox(casillaSinFertilizanteSeco, fertilizingInput);
     });

@@ -67,7 +67,7 @@ Los instaladores se guardan en `release/windows/`.
 
 ## PocketBase y servicios externos
 
-La app usa por defecto [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) para autenticar cuentas y sincronizar plantas, diario, cuidados, mediciones, esquejes y registros de salud. En la pantalla de acceso puedes comprobar o cambiar la dirección del servidor; también existe un modo local sin cuenta.
+La app usa [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) para autenticar cuentas y sincronizar plantas, diario, cuidados, mediciones, esquejes y registros de salud. La dirección está fijada en la aplicación; las direcciones guardadas por versiones anteriores se actualizan automáticamente. Si tenías una cuenta en otro servidor, crea una cuenta en esta instancia. También existe un modo local sin cuenta.
 
 Consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) para preparar el esquema y las reglas de acceso de las colecciones.
 
