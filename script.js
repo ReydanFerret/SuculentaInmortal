@@ -2312,6 +2312,7 @@ function renderizarDiario() {
                 <button type="submit" class="secondary-btn">Guardar medición</button>
             </form>
             <p class="environment-advice">${generarConsejoAmbiente(planta, medicion)}</p>
+            <div class="climate-alerts" aria-live="polite">${generarAlertasClimaticas(planta, medicion)}</div>
             <form class="diary-form" data-plant-index="${index}">
                 <h4>Registrar crecimiento o cuidado</h4>
                 <textarea name="entry" rows="3" maxlength="1200" required placeholder="Describe cambios, brotes, floración o cuidados..."></textarea>
@@ -2447,6 +2448,33 @@ function generarConsejoAmbiente(planta, medicion) {
     else consejos.push('La humedad ambiental está en un rango moderado.');
     consejos.push(`Preferencia de luz configurada: ${obtenerInfoSol(planta.nivelsol).label.toLowerCase()}.`);
     return `${consejos.join(' ')} Recomendación orientativa, no específica de especie.`;
+}
+
+function generarAlertasClimaticas(planta, medicion) {
+    const temperatura = Number(medicion.temperature);
+    const humedad = Number(medicion.humidity);
+    const tieneTemperatura = medicion.temperature !== null && medicion.temperature !== undefined && medicion.temperature !== '' && Number.isFinite(temperatura);
+    const tieneHumedad = medicion.humidity !== null && medicion.humidity !== undefined && medicion.humidity !== '' && Number.isFinite(humedad);
+    if (!tieneTemperatura && !tieneHumedad) return '';
+
+    const ubicacionExterior = /balc[oó]n|exterior|patio|terraza/i.test(planta.ubicacion || '');
+    const alertas = [];
+    if (tieneTemperatura && temperatura <= 5) {
+        alertas.push({ nivel: 'critical', mensaje: `Riesgo de frío intenso (${temperatura} °C). ${ubicacionExterior ? 'Lleva la planta al interior o protégela del viento y las heladas.' : 'Aléjala de ventanas frías y corrientes de aire.'}` });
+    } else if (tieneTemperatura && temperatura < 10) {
+        alertas.push({ nivel: 'warning', mensaje: `Temperatura baja (${temperatura} °C). ${ubicacionExterior ? 'Considera resguardarla en un sitio cubierto.' : 'Evita las corrientes frías.'}` });
+    }
+    if (tieneTemperatura && temperatura >= 35) {
+        alertas.push({ nivel: 'critical', mensaje: `Calor intenso (${temperatura} °C). Muévela de la exposición directa al sol y mejora la ventilación.` });
+    } else if (tieneTemperatura && temperatura > 32) {
+        alertas.push({ nivel: 'warning', mensaje: `Temperatura elevada (${temperatura} °C). Vigila quemaduras y evita el sol fuerte de la tarde.` });
+    }
+    if (tieneHumedad && humedad >= 80) {
+        alertas.push({ nivel: 'warning', mensaje: `Humedad ambiental muy alta (${humedad} %). Mejora la circulación de aire y evita mojar las hojas.` });
+    }
+
+    if (!alertas.length) return '<p class="climate-alert climate-alert-ok">Sin alertas con la última medición. Las condiciones pueden variar entre mediciones.</p>';
+    return alertas.map(alerta => `<p class="climate-alert climate-alert-${alerta.nivel}" role="status">${escaparHTML(alerta.mensaje)}</p>`).join('');
 }
 
 function generarConsejoPersonalizado(planta) {
