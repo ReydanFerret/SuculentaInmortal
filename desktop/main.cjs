@@ -24,6 +24,7 @@ const MIME_TYPES = {
 
 let server;
 let windowPrincipal;
+let temporizadorActualizaciones;
 
 function serveStaticFiles(root) {
     return http.createServer((request, response) => {
@@ -146,6 +147,11 @@ function createWindow(url) {
 function configurarActualizacionesWindows(window) {
     if (!app.isPackaged || process.platform !== 'win32' || process.env.PORTABLE_EXECUTABLE_DIR) return;
 
+    const intervaloEntreChequeos = 30 * 60 * 1000;
+    const intervaloReintento = 15 * 60 * 1000;
+    let ultimaComprobacionExitosa = 0;
+    let comprobacionEnCurso = false;
+
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.logger = console;
@@ -165,9 +171,25 @@ function configurarActualizacionesWindows(window) {
         if (result.response === 0) autoUpdater.quitAndInstall(false, true);
     });
 
-    setTimeout(() => autoUpdater.checkForUpdates().catch(error => {
-        console.warn('No se pudo comprobar si hay una actualización de Windows.', error);
-    }), 5000);
+    const comprobarActualizacion = async (forzar = false) => {
+        if (comprobacionEnCurso || window.isDestroyed()) return;
+        if (!forzar && Date.now() - ultimaComprobacionExitosa < intervaloEntreChequeos) return;
+
+        comprobacionEnCurso = true;
+        try {
+            await autoUpdater.checkForUpdates();
+            ultimaComprobacionExitosa = Date.now();
+        } catch (error) {
+            console.warn('No se pudo comprobar si hay una actualización de Windows; se volverá a intentar.', error);
+        } finally {
+            comprobacionEnCurso = false;
+        }
+    };
+
+    // Comprueba al abrir, al volver a la ventana y periódicamente mientras siga abierta.
+    setTimeout(() => comprobarActualizacion(true), 5000);
+    window.on('focus', () => comprobarActualizacion());
+    temporizadorActualizaciones = setInterval(() => comprobarActualizacion(), intervaloReintento);
 }
 
 const singleInstance = app.requestSingleInstanceLock();
@@ -194,5 +216,8 @@ if (!singleInstance) {
     });
 
     app.on('window-all-closed', () => app.quit());
-    app.on('before-quit', () => server?.close());
+    app.on('before-quit', () => {
+        clearInterval(temporizadorActualizaciones);
+        server?.close();
+    });
 }

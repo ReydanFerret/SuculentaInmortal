@@ -6,8 +6,10 @@
     const releasesApi = 'https://api.github.com/repos/ReydanFerret/SuculentaInmortal/releases/latest';
     const ultimoChequeoKey = 'suculenta-android-update-check';
     const promptKey = 'suculenta-android-update-prompt';
+    const intervaloMinimoChequeos = 30 * 60 * 1000;
     let actualizacionPendiente = null;
     let abriendoAjustes = false;
+    let comprobacionEnCurso = false;
 
     function compararVersiones(a, b) {
         // Compara versiones semánticas de tres componentes; devuelve cero si no son válidas.
@@ -36,18 +38,20 @@
     }
 
     async function comprobarActualizacionAndroid(forzar = false) {
-        // Limita las consultas periódicas para evitar solicitudes repetidas a GitHub.
+        // Revisa cada media hora como máximo y permite reintentar si falla la conexión.
         if (!capacitor?.isNativePlatform?.() || capacitor.getPlatform() !== 'android' || !appPlugin || !updater) return;
+        if (comprobacionEnCurso) return;
         const ahora = Date.now();
         const ultimoChequeo = Number(localStorage.getItem(ultimoChequeoKey) || 0);
-        if (!forzar && ahora - ultimoChequeo < 12 * 60 * 60 * 1000) return;
-        localStorage.setItem(ultimoChequeoKey, String(ahora));
+        if (!forzar && ahora - ultimoChequeo < intervaloMinimoChequeos) return;
 
+        comprobacionEnCurso = true;
         try {
             const infoApp = await appPlugin.getInfo();
             const response = await fetch(releasesApi, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
             if (!response.ok) throw new Error(`GitHub respondió ${response.status}`);
             const release = await response.json();
+            localStorage.setItem(ultimoChequeoKey, String(Date.now()));
             const version = String(release.tag_name || '').replace(/^v/i, '');
             if (!/^\d+\.\d+\.\d+$/.test(version) || compararVersiones(version, infoApp.version) <= 0) return;
 
@@ -59,13 +63,22 @@
             const ultimoAviso = JSON.parse(localStorage.getItem(promptKey) || '{}');
             if (ultimoAviso.version === version && ahora - Number(ultimoAviso.at || 0) < 12 * 60 * 60 * 1000) return;
             const aceptar = confirm(`Hay una actualización de Suculenta Inmortal (${version}). ¿Descargarla e iniciar la instalación? Android te pedirá confirmar la instalación.`);
-            localStorage.setItem(promptKey, JSON.stringify({ version, at: ahora }));
-            if (aceptar) {
-                try { await instalarAPK(apk); }
-                catch (error) { alert(error.message || 'No se pudo descargar la actualización.'); }
+            if (!aceptar) {
+                localStorage.setItem(promptKey, JSON.stringify({ version, at: Date.now() }));
+                return;
             }
+
+            try {
+                await instalarAPK(apk);
+            } catch (error) {
+                alert(error.message || 'No se pudo descargar la actualización.');
+                return;
+            }
+            localStorage.setItem(promptKey, JSON.stringify({ version, at: Date.now() }));
         } catch (error) {
             console.warn('No se pudo comprobar la actualización de Android.', error);
+        } finally {
+            comprobacionEnCurso = false;
         }
     }
 
@@ -95,5 +108,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         window.setTimeout(() => comprobarActualizacionAndroid(), 3500);
     });
+    window.setInterval(() => comprobarActualizacionAndroid(), 15 * 60 * 1000);
     window.SuculentaAppUpdater = { comprobarActualizacionAndroid: () => comprobarActualizacionAndroid(true) };
 })();
