@@ -1950,3 +1950,168 @@ button:hover,
     .login-screen { overflow-y: auto; align-items: flex-start; padding: 1rem 0; }
     .login-container { max-height: calc(100vh - 2rem); overflow-y: auto; margin: auto; }
 }
+
+/* Ajustes comunes para evitar desbordes en móviles, tabletas y ventanas anchas. */
+html {
+    min-width: 320px;
+    scroll-padding-top: 1rem;
+}
+
+body,
+main,
+.section,
+.container,
+.nav-container,
+.control-grid,
+.form-section,
+.calendar-section,
+.plants-section,
+.plant-card,
+.galeria-item,
+.modal-content {
+    min-width: 0;
+}
+
+.container {
+    width: min(100%, 1600px);
+    padding-inline: clamp(0.75rem, 3vw, 2rem);
+}
+
+.section {
+    padding-block: clamp(1rem, 3vw, 2rem);
+}
+
+.section-header h2 {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    overflow-wrap: anywhere;
+}
+
+button,
+input,
+select,
+textarea,
+.secondary-btn,
+.tab-btn,
+.care-done-btn {
+    max-width: 100%;
+}
+
+button,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+.secondary-btn,
+.tab-btn,
+.care-done-btn {
+    min-height: 44px;
+}
+
+input,
+select,
+textarea,
+pre,
+code {
+    overflow-wrap: anywhere;
+}
+
+#plants-grid,
+#galeria-grid,
+.diary-entries,
+.feature-records {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.control-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nav-tabs,
+.nav-controls,
+.plant-tools,
+.reminder-controls,
+.form-actions,
+.plant-actions,
+.task-actions,
+.manual-task-controls,
+.manual-actions {
+    min-width: 0;
+}
+
+.nav-tabs .tab-btn,
+.nav-controls > *,
+.user-info,
+.plant-tools > * {
+    min-width: 0;
+}
+
+.calendar-header,
+.calendar-nav,
+.calendar-grid,
+.day,
+.day-icons {
+    min-width: 0;
+}
+
+.calendar-nav button {
+    min-height: 44px;
+}
+
+.modal {
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+}
+
+.modal-content {
+    width: min(100%, 920px);
+    max-height: calc(100dvh - 1rem);
+    overflow: auto;
+}
+
+@media (max-width: 600px) {
+    .container { padding-inline: 0.75rem; }
+    .control-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header p { font-size: 1rem; }
+    .reminder-controls { align-items: stretch; }
+    .reminder-controls label { justify-content: space-between; }
+    .reminder-controls > * { width: 100%; }
+    .sunlight-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sunlight-option { justify-content: center; padding-inline: 0.35rem; font-size: 0.85rem; }
+    .calendar-header { gap: 0.5rem; }
+    .calendar-header h3 { text-align: center; }
+    .day { min-height: 48px; padding: 0.2rem; }
+    .day-icons { flex-wrap: wrap; gap: 0.1rem; }
+    .day-icon { width: 15px; height: 15px; }
+    .plant-tools > * { flex-basis: 100%; }
+    .login-screen { padding: 0.5rem 0; }
+    .login-container { width: calc(100% - 1rem); padding: 1.1rem; }
+}
+
+@media (min-width: 901px) and (max-width: 1366px) {
+    .nav-tabs {
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 0.25rem;
+    }
+
+    .nav-tabs .tab-btn {
+        flex: 1 1 auto;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    .nav-controls { flex-wrap: wrap; }
+    .control-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+    .container { width: min(100%, 1600px); }
+}
+
+@media (min-width: 1367px) {
+    .nav-container { max-width: 1600px; }
+    .control-grid { grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr); }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .login-screen { align-items: flex-start; overflow-y: auto; padding-block: 0.5rem; }
+    .login-container { margin-block: auto; }
+    .navbar { position: relative; }
+    .section { padding-block: 0.75rem; }
+}
+
