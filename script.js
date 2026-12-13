@@ -823,6 +823,37 @@ function iniciarRotacionFondos(imagenes) {
     clearInterval(window.wallpaperRotationTimer);
     if (urlsFondos.length > 1) window.wallpaperRotationTimer = setInterval(mostrar, 10000);
 }
+
+function iniciarNieve() {
+    // Dibuja copos ligeros en diciembre; el lienzo no bloquea la interacción.
+    if (new Date().getMonth() !== 11) return;
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    const copos = [];
+    let ancho = 0, alto = 0, frame;
+    const ajustar = () => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        ancho = window.innerWidth; alto = window.innerHeight;
+        canvas.width = ancho * ratio; canvas.height = alto * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const cantidad = Math.min(100, Math.max(24, Math.round(ancho * alto / 14000)));
+        while (copos.length < cantidad) copos.push({ x: Math.random() * ancho, y: Math.random() * alto, r: 1 + Math.random() * 2.7, v: 0.5 + Math.random() * 1.3, d: (Math.random() - 0.5) * 0.55 });
+        copos.length = cantidad;
+    };
+    const dibujar = () => {
+        ctx.clearRect(0, 0, ancho, alto); ctx.fillStyle = 'rgba(255,255,255,.78)';
+        for (const c of copos) {
+            ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+            c.y += c.v; c.x += c.d + Math.sin(c.y / 45) * 0.25;
+            if (c.y > alto + 4) { c.y = -4; c.x = Math.random() * ancho; }
+            if (c.x < -4) c.x = ancho + 4; else if (c.x > ancho + 4) c.x = -4;
+        }
+        frame = requestAnimationFrame(dibujar);
+    };
+    ajustar(); window.addEventListener('resize', ajustar); dibujar();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(frame); else dibujar(); });
+}
+
 // Calcula si el texto sobre el color principal debe ser claro u oscuro.
 function obtenerColorContraste(hexColor) {
     const hex = hexColor.replace('#', '');
@@ -3042,6 +3073,7 @@ async function inicializar() {
     cargarConfiguracion();
     aplicarTema();
     aplicarFondosGuardados();
+    iniciarNieve();
 
     const claveGuardada = localStorage.getItem('suculenta-plantnet-key');
     if (claveGuardada) document.getElementById('plantnet-api-key').value = claveGuardada;

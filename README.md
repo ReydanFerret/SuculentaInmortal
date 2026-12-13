@@ -14,6 +14,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Configurar tema y color de la interfaz, y ajustar recordatorios de cuidado.
 - Exportar e importar respaldos de plantas, fotos, diario, cuidados y mediciones.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
+- Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
 
 ## Requisitos
