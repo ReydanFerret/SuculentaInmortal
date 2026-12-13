@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="app-version" content="__APP_VERSION__">
     <title>Suculenta Inmortal</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="/img/logo.png" type="image/x-icon">
 
 </head>
 <body>
-    <!-- Pantalla de Login -->
+    <!-- Pantalla de inicio de sesión -->
     <div id="login-screen" class="login-screen">
         <div class="login-container">
             <div class="login-header">
@@ -32,6 +33,15 @@
                 </div>
                 <div id="login-message" class="login-message"></div>
             </form>
+            <button type="button" id="use-local-mode" class="secondary-btn">Usar en local en este dispositivo</button>
+            <section class="server-connection-panel" aria-labelledby="server-connection-title">
+                <h2 id="server-connection-title">Servidor PocketBase</h2>
+                <p>Escribe la dirección HTTPS del túnel activo que conecta con PocketBase Mobile. Así puedes acceder desde la tablet aunque esté en otra red.</p>
+                <label for="pocketbase-server-url">Dirección y puerto</label>
+                <input id="pocketbase-server-url" type="text" inputmode="url" autocomplete="url" placeholder="http://10.0.0.25:8080">
+                <button id="pocketbase-test-server" type="button" class="secondary-btn">Probar y guardar servidor</button>
+                <div id="pocketbase-server-status" class="server-connection-status" role="status" aria-live="polite"></div>
+            </section>
         </div>
     </div>
 
@@ -65,25 +75,48 @@
         </div>
     </div>
 
-    <!-- Aplicación Principal -->
+    <!-- Aplicación principal -->
     <nav class="navbar">
         <div class="nav-container">
             <div class="brand">
                 <img src="img/logo.png" alt="" class="brand-logo">
             </div>
-            <div class="nav-tabs">
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="app-navigation" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-tabs" id="app-navigation">
                 <button class="tab-btn active" data-tab="control">Panel de Control</button>
                 <button class="tab-btn" data-tab="galeria">Galería de Fotos</button>
+                <button class="tab-btn" data-tab="diario">Diario y ambiente</button>
+                <button class="tab-btn" data-tab="esquejes">Esquejes</button>
+                <button class="tab-btn" data-tab="identificar">Identificar planta</button>
             </div>
             <div class="nav-controls">
-                <label class="theme-toggle">
-                    <input type="checkbox" id="theme-switch">
-                    <span class="toggle-slider"></span>
-                </label>
-                <label class="color-picker-control" title="Cambiar color principal">
-                    <input type="color" id="color-picker" value="#4d8b4d" aria-label="Cambiar color principal">
-                    <img src="img/paleta.png" alt="">
-                </label>
+                <div class="nav-appearance-control">
+                    <label class="theme-toggle" title="Cambiar entre modo claro y oscuro">
+                        <input type="checkbox" id="theme-switch" aria-label="Cambiar modo claro u oscuro">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="nav-control-caption">Modo</span>
+                </div>
+                <div class="nav-appearance-control">
+                    <label class="color-picker-control" title="Cambiar color principal">
+                        <input type="color" id="color-picker" value="#4d8b4d" aria-label="Cambiar color principal">
+                        <img src="img/paleta.png" alt="">
+                    </label>
+                    <span class="nav-control-caption">Color</span>
+                </div>
+                <div class="nav-appearance-control">
+                    <label class="wallpaper-control" title="Elegir fotos para el fondo">
+                        <input type="file" id="wallpaper-picker" accept="image/*" multiple aria-label="Elegir fotos para el fondo">
+                        <span aria-hidden="true">🖼️</span>
+                    </label>
+                    <span class="nav-control-caption">Fondo</span>
+                </div>
+                <button id="language-toggle" class="language-toggle" type="button" aria-label="Translate the website to English" title="Translate the website to English">
+                    <span id="language-flag" aria-hidden="true">🇺🇸</span>
+                    <span id="language-label" data-no-translate>English</span>
+                </button>
                 <div class="user-info">
                     <span id="user-display">Usuario</span>
                     <button id="logout-btn" type="button" class="logout-btn">Cerrar sesión</button>
@@ -92,12 +125,22 @@
         </div>
     </nav>
 
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
     <main>
         <section id="control-section" class="section active">
             <div class="container">
                 <div class="section-header">
                     <h2>Panel de Control</h2>
                     <p>Gestiona el cuidado de tus plantas con un estilo moderno y minimalista.</p>
+                    <div class="reminder-controls">
+                        <button id="enable-reminders" type="button" class="secondary-btn">Activar recordatorios</button>
+                        <label for="reminder-time">Hora de aviso
+                            <input id="reminder-time" type="time" value="09:00">
+                        </label>
+                        <button id="save-reminder-time" type="button" class="secondary-btn">Guardar hora</button>
+                        <span id="reminder-status" aria-live="polite">Recordatorios del navegador desactivados</span>
+                    </div>
                 </div>
 
                 <div class="control-grid">
@@ -111,6 +154,10 @@
                             <div class="form-group">
                                 <label for="plant-scientific-name">Nombre cientifico</label>
                                 <input type="text" id="plant-scientific-name" placeholder="Ej. Echeveria elegans">
+                            </div>
+                            <div class="form-group">
+                                <label for="plant-location">Ubicación</label>
+                                <input type="text" id="plant-location" maxlength="120" placeholder="Ej. Ventana del living">
                             </div>
                             <div class="form-group">
                                 <label for="plant-notes">Notas</label>
@@ -149,6 +196,12 @@
                                     </label>
                                 </div>
                             </div>
+                            <div class="form-group reminder-plant-settings">
+                                <span class="field-label">Avisos para esta planta</span>
+                                <label><input type="checkbox" id="plant-reminder-water" checked> Avisar riego</label>
+                                <label><input type="checkbox" id="plant-reminder-fertilizer" checked> Avisar fertilización</label>
+                                <label for="plant-reminder-time">Hora de aviso<input type="time" id="plant-reminder-time" value="09:00"></label>
+                            </div>
                             <div class="form-group fertilizer-group">
                                 <label>
                                     <input type="checkbox" id="no-fertilizer">
@@ -182,6 +235,17 @@
 
                 <div class="plants-section">
                     <h3>Panel de plantas</h3>
+                    <div class="plant-tools" aria-label="Buscar y respaldar plantas">
+                        <input id="plant-search" type="search" placeholder="Buscar por nombre, especie o ubicación" aria-label="Buscar plantas">
+                        <select id="plant-filter" aria-label="Filtrar plantas">
+                            <option value="todas">Todas las plantas</option>
+                            <option value="pendientes">Con cuidados pendientes</option>
+                            <option value="riego">Riego pendiente</option>
+                            <option value="fertilizacion">Fertilización pendiente</option>
+                        </select>
+                        <button id="export-backup" type="button" class="secondary-btn">Exportar respaldo</button>
+                        <label class="secondary-btn backup-import-label">Importar respaldo<input id="import-backup" type="file" accept="application/json,.json"></label>
+                    </div>
                     <div id="plants-grid"></div>
                 </div>
             </div>
@@ -196,18 +260,86 @@
                 <div id="galeria-grid"></div>
             </div>
         </section>
+
+        <section id="diario-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Diario y ambiente</h2>
+                    <p>Registra el crecimiento, el ambiente y el historial de cuidados de tus suculentas.</p>
+                </div>
+                <div id="diary-content"></div>
+                <section class="health-panel" aria-labelledby="health-title">
+                    <div class="section-header"><h2 id="health-title">Plagas y tratamientos</h2><p>Registra síntomas, tratamientos y evolución junto al diario y las condiciones ambientales.</p></div>
+                    <div class="form-section feature-form-panel">
+                        <h3>Registrar problema</h3>
+                        <form id="health-form" class="feature-form">
+                            <label>Planta<select name="planta" required></select></label>
+                            <label>Tipo<select name="tipo"><option value="plaga">Plaga</option><option value="enfermedad">Enfermedad</option><option value="deficiencia">Deficiencia</option><option value="otro">Otro</option></select></label>
+                            <label>Problema observado<input name="problema" maxlength="160" required placeholder="Ej. Cochinilla algodonosa"></label>
+                            <label>Fecha detectado<input name="fecha_detectado" type="date" required></label>
+                            <label>Síntomas<textarea name="sintomas" rows="2" maxlength="1500"></textarea></label>
+                            <label>Tratamiento aplicado<textarea name="tratamiento" rows="2" maxlength="1500" placeholder="Producto, dosis o medida aplicada"></textarea></label>
+                            <label>Próximo seguimiento<input name="fecha_seguimiento" type="date"></label>
+                            <label>Estado<select name="estado"><option value="activo">Activo</option><option value="observacion">En observación</option><option value="resuelto">Resuelto</option></select></label>
+                            <button type="submit">Guardar registro</button>
+                        </form>
+                    </div>
+                    <div id="health-list" class="feature-records"></div>
+                </section>
+            </div>
+        </section>
+
+        <section id="identificar-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Identificar planta</h2>
+                    <p>Obtén posibles especies a partir de una foto con Pl@ntNet.</p>
+                </div>
+                <div class="form-section identifier-panel">
+                    <p>En la configuración de tu clave de <a href="https://my.plantnet.org/settings/api-key" target="_blank" rel="noopener noreferrer">Pl@ntNet</a>, activa “Expose my API key” y autoriza el origen <code>https://localhost</code> en “Authorized domains”. Luego pega la clave aquí y guárdala en este dispositivo. La foto se envía a Pl@ntNet para analizarla.</p>
+                    <label for="plantnet-api-key">Clave API de Pl@ntNet</label>
+                    <input id="plantnet-api-key" type="password" autocomplete="off" placeholder="Pega tu clave API">
+                    <button id="save-plantnet-key" type="button" class="secondary-btn">Guardar clave en este navegador</button>
+                    <label for="identify-image">Foto de la planta (JPG o PNG)</label>
+                    <input id="identify-image" type="file" accept="image/jpeg,image/png">
+                    <button id="identify-button" type="button">Identificar</button>
+                    <div id="identify-results" class="identify-results" aria-live="polite"></div>
+                    <small>La identificación es orientativa; confirma el resultado antes de cambiar los cuidados.</small>
+                </div>
+            </div>
+        </section>
+
+        <section id="esquejes-section" class="section">
+            <div class="container">
+                <div class="section-header"><h2>Seguimiento de esquejes</h2><p>Registra cuándo los preparaste y acompaña su enraizamiento hasta el trasplante.</p></div>
+                <div class="form-section feature-form-panel">
+                    <h3>Registrar esqueje</h3>
+                    <form id="cutting-form" class="feature-form">
+                        <label>Planta madre<select name="planta" required></select></label>
+                        <label>Nombre o variedad<input name="nombre" maxlength="120" placeholder="Ej. Esqueje de la roseta lateral"></label>
+                        <label>Fecha de inicio<input name="fecha_inicio" type="date" required></label>
+                        <label>Etapa<select name="etapa"><option value="corte">Corte reciente</option><option value="cicatrizando">Cicatrizando</option><option value="enraizando">Enraizando</option><option value="listo_trasplante">Listo para trasplante</option><option value="trasplantado">Trasplantado</option><option value="sobrevivio_trasplante">Sobrevivió al trasplante</option><option value="fallido">No prosperó</option></select></label>
+                        <label>Próxima revisión<input name="fecha_revision" type="date"></label>
+                        <label>Notas<textarea name="notas" rows="3" maxlength="1500" placeholder="Sustrato, humedad, cambios observados..."></textarea></label>
+                        <label class="cutting-photo-field">Fotos iniciales o de avance (opcional)<input name="fotos" type="file" accept="image/*" multiple><small>Puedes añadir más fotos desde cada esqueje. Hasta 10 fotos por registro.</small></label>
+                        <button type="submit">Guardar esqueje</button>
+                    </form>
+                </div>
+                <div id="cuttings-list" class="feature-records"></div>
+            </div>
+        </section>
+
     </main>
 
     <footer class="site-footer">
         <div class="container footer-content">
             <div>
-                <strong>Datos del autor</strong>
-                <p>Nombre: completar</p>
-                <p>Contacto: completar</p>
+                <strong>Autor</strong>
+                <p>Tommy</p>
             </div>
             <div>
-                <p>Proyecto: Suculenta Inmortal</p>
-                <p>Descripcion: completar</p>
+                <strong>Suculenta Inmortal</strong>
+                <p>Organiza tus plantas y lleva el control de sus riegos, fertilización, cuidados y salud.</p>
             </div>
         </div>
     </footer>
@@ -221,16 +353,30 @@
     </div>
 
     <div id="notes-modal" class="modal hidden">
-        <div class="modal-content notes-modal-content">
+        <div class="modal-content">
             <button id="close-notes-modal" class="close-modal" type="button">×</button>
             <h3 id="notes-modal-title">Notas</h3>
             <div id="notes-modal-body"></div>
         </div>
     </div>
 
-    <script src="https://unpkg.com/pocketbase/dist/pocketbase.umd.js"></script>
+    <div id="diary-photo-modal" class="modal hidden">
+        <div class="modal-content">
+            <button id="close-diary-photo-modal" class="close-modal" type="button">×</button>
+            <h3>Foto del diario</h3>
+            <img id="diary-photo-view" alt="Foto del diario" class="diary-photo-view">
+        </div>
+    </div>
+
+    <script src="./capacitor.js"></script>
+    <script src="./capacitor-app-plugin.js"></script>
+    <script src="./native-app-updater.js"></script>
+    <script src="./local-notifications-plugin.js"></script>
+    <script src="./native-notifications.js"></script>
+    <script src="./pocketbase.umd.js" onerror="this.onerror=null;this.src='https://unpkg.com/pocketbase/dist/pocketbase.umd.js'"></script>
+    <script src="i18n.js"></script>
     
-    <!-- Contiene toda la logica de autenticacion, plantas, calendario y galeria. -->
+    <!-- Contiene la lógica de acceso, plantas, calendario y galería. -->
     <script src="script.js"></script>
 </body>
 </html>

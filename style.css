@@ -1,8 +1,6 @@
-/* Estilos para Suculenta Inmortal.
-   El archivo esta organizado por bloques: variables, layout, formularios,
-   tarjetas, calendario, galeria, modal, login y responsive. */
+/* Estilos de Suculenta Inmortal, organizados por tema, estructura, componentes y adaptación a pantallas. */
 
-/* Variables globales. Cambiar estos valores modifica el tema completo. */
+/* Variables globales que definen los colores y las superficies de la interfaz. */
 :root {
     --bg-color: #f3f8f3;
     --bg-secondary: #ffffff;
@@ -17,7 +15,7 @@
     --bg-gradient: linear-gradient(180deg, rgba(243, 248, 243, 0.95), rgba(255, 255, 255, 0.95));
 }
 
-/* Variables alternativas que se activan cuando body tiene la clase dark-mode. */
+/* Valores del tema oscuro, activados cuando body tiene la clase dark-mode. */
 .dark-mode {
     --bg-color: #1a1a1a;
     --bg-secondary: #2d3748;
@@ -32,7 +30,7 @@
     --bg-gradient: linear-gradient(180deg, rgba(26, 26, 26, 0.95), rgba(45, 55, 72, 0.95));
 }
 
-/* Reset minimo para que los tamanos sean predecibles. */
+/* Restablece los estilos básicos para mantener tamaños previsibles. */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -52,12 +50,24 @@ body::before {
     content: '';
     position: fixed;
     inset: 0;
-    background: var(--bg-gradient);
+    background-image: var(--wallpaper-overlay, var(--bg-gradient)), var(--wallpaper-image, none);
+    background-position: center, center;
+    background-size: cover, cover;
+    background-attachment: fixed, fixed;
     pointer-events: none;
     z-index: -1;
 }
 
-/* Barra superior con logo, pestanas y controles de usuario. */
+#snow-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Barra superior con el logotipo, las pestañas y los controles de usuario. */
 .navbar {
     background: var(--bg-secondary);
     border-bottom: 1px solid var(--border);
@@ -121,7 +131,47 @@ body::before {
 .nav-controls {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
+}
+
+.nav-appearance-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.nav-control-caption {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.nav-appearance-control .theme-toggle,
+.nav-appearance-control .color-picker-control,
+.nav-appearance-control .wallpaper-control { flex: 0 0 auto; }
+
+.language-toggle {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-tertiary);
+    color: var(--text-color);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.language-toggle:hover { border-color: var(--accent); }
+.language-toggle #language-flag { font-size: 1.2rem; }
+
+.mobile-menu-toggle {
+    display: none;
 }
 
 .theme-toggle {
@@ -203,7 +253,44 @@ input:checked + .toggle-slider:before {
     border: 0;
 }
 
-/* Layout general de secciones. Solo la seccion activa se muestra. */
+.wallpaper-control {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.wallpaper-control:hover { transform: scale(1.08); }
+.wallpaper-control input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+body.has-wallpaper {
+    --wallpaper-overlay: linear-gradient(180deg, rgba(243, 248, 243, 0.78), rgba(255, 255, 255, 0.82));
+}
+body.dark-mode.has-wallpaper {
+    --wallpaper-overlay: linear-gradient(180deg, rgba(26, 26, 26, 0.78), rgba(45, 55, 72, 0.82));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #snow-canvas { display: none; }
+}
+
+/* Estructura general: solo se muestra la sección activa. */
 main {
     min-height: calc(100vh - 96px);
 }
@@ -239,7 +326,7 @@ main {
     font-size: 1.05rem;
 }
 
-/* Grilla principal: formulario a la izquierda, calendario a la derecha. */
+/* Cuadrícula principal: formulario a la izquierda y calendario a la derecha. */
 .control-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -270,7 +357,7 @@ main {
     margin-bottom: 1.25rem;
 }
 
-/* Campos reutilizados por los formularios de plantas y autenticacion. */
+/* Campos compartidos por los formularios de plantas y de acceso. */
 .form-group {
     margin-bottom: 1.5rem;
 }
@@ -452,7 +539,7 @@ button:hover,
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
 }
 
-/* Mosaico de imagenes: se usa tanto en tarjetas como en galeria. */
+/* Mosaico de imágenes compartido por las tarjetas y la galería. */
 .photo-mosaic {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -773,7 +860,7 @@ button:hover,
     color: var(--text-secondary);
 }
 
-/* Galeria: cada planta muestra su mosaico y permite agregar fotos. */
+/* Galería: cada planta muestra sus imágenes y permite añadir fotos. */
 #galeria-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -812,34 +899,6 @@ button:hover,
 
 .galeria-item .photo-mosaic.count-2 {
     grid-template-rows: 260px;
-}
-
-.galeria-overlay {
-    position: absolute;
-    inset: auto 0 0 0;
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7));
-    padding: 1.5rem 1rem 1rem;
-    color: white;
-}
-
-.galeria-overlay h4 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-
-.galeria-overlay p {
-    margin-top: 0.2rem;
-    font-size: 0.85rem;
-    font-style: italic;
-    opacity: 0.85;
-}
-
-.galeria-overlay span {
-    display: block;
-    margin-top: 0.35rem;
-    font-size: 0.78rem;
-    opacity: 0.82;
 }
 
 .gallery-add-btn {
@@ -996,7 +1055,7 @@ button:hover,
     background: var(--accent-light);
 }
 
-/* Responsive mobile first. */
+/* Adaptación a distintos tamaños de pantalla, empezando por móviles. */
 .nav-container {
     flex-direction: column;
     align-items: stretch;
@@ -1194,10 +1253,6 @@ button:hover,
     font-size: 0.82rem;
 }
 
-.galeria-overlay {
-    display: none;
-}
-
 .gallery-add-btn {
     align-self: flex-start;
     background: var(--accent);
@@ -1388,17 +1443,17 @@ button:hover,
     }
 }
 
-/* Estilos para Login y Registro */
+/* Estilos para el inicio de sesión y el registro. */
 .login-screen {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background: var(--bg-color);
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 0;
     z-index: 1000;
     transition: opacity 0.3s ease;
 }
@@ -1416,6 +1471,7 @@ button:hover,
     padding: 2.5rem;
     max-width: 400px;
     width: 90%;
+    margin-block: auto;
     animation: slideUp 0.3s ease;
 }
 
@@ -1557,7 +1613,7 @@ button:hover,
     border: 1px solid #ef4444;
 }
 
-/* Estilos para info de usuario y logout */
+/* Estilos para los datos del usuario y el cierre de sesión. */
 .user-info {
     display: flex;
     align-items: center;
@@ -1588,7 +1644,7 @@ button:hover,
     color: white;
 }
 
-/* Responsive Login mobile first. */
+/* Adaptación de las pantallas de acceso, empezando por móviles. */
 .login-container {
     padding: 1.5rem;
     max-width: 100%;
@@ -1653,4 +1709,569 @@ button:hover,
         padding-left: 1rem;
         padding-top: 0;
     }
+}
+
+.reminder-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.reminder-controls span,
+.identifier-panel small,
+.empty-state { color: var(--text-secondary); }
+
+.reminder-controls label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+}
+
+.reminder-controls input[type="time"] {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-tertiary);
+    color: var(--text-color);
+}
+
+.diary-plant-card,
+.identifier-panel {
+    padding: 1.25rem;
+    margin: 1rem 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.environment-form,
+.diary-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+    align-items: end;
+}
+
+.environment-form h4,
+.diary-form h4 { grid-column: 1 / -1; margin: 0; }
+
+.environment-form label,
+.diary-form label,
+.identifier-panel label {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-secondary);
+}
+
+.environment-form input,
+.diary-form input,
+.diary-form textarea,
+.identifier-panel input {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    color: var(--text-color);
+}
+
+.diary-form textarea { grid-column: 1 / -1; resize: vertical; }
+
+.environment-advice {
+    padding: 0.8rem 1rem;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    background: var(--bg-tertiary);
+    line-height: 1.55;
+}
+
+.diary-entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+}
+
+.diary-entry { padding: 0.85rem; border: 1px solid var(--border); border-radius: 10px; }
+.diary-entry time { color: var(--text-secondary); font-size: 0.85rem; }
+
+.diary-photo-button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.diary-photo-button img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.diary-delete-button { margin-top: 0.5rem; color: #b42318; background: transparent; border: 0; cursor: pointer; }
+
+.identifier-panel {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 720px;
+    margin-inline: auto;
+}
+
+.identify-results { line-height: 1.65; }
+
+.diary-photo-view {
+    display: block;
+    max-width: 100%;
+    max-height: 75vh;
+    margin: 1rem auto;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.plant-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+.plant-tools input[type="search"],
+.plant-tools select {
+    min-height: 42px;
+    flex: 1 1 220px;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg-tertiary);
+    color: var(--text-color);
+}
+
+.backup-import-label { display: inline-flex; align-items: center; cursor: pointer; }
+.backup-import-label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sync-status { min-height: 1.2rem; margin: 0.35rem 0 0.8rem; color: var(--text-secondary); font-size: 0.9rem; }
+.plant-location { margin: 0.35rem 0 0.8rem; color: var(--text-secondary); font-size: 0.92rem; }
+.reminder-plant-settings { display: grid; gap: 0.55rem; padding: 0.85rem; border: 1px solid var(--border); border-radius: 10px; }
+.reminder-plant-settings label { display: flex; gap: 0.5rem; align-items: center; }
+.care-history { display: grid; gap: 0.35rem; margin-bottom: 1rem; }
+.care-history p { margin: 0; padding: 0.55rem 0.7rem; border-radius: 8px; background: var(--bg-tertiary); }
+.care-history time { color: var(--text-secondary); }
+.care-done-btn { display: inline-flex; width: 44px; height: 44px; min-width: 44px; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); cursor: pointer; }
+.care-done-btn:hover { border-color: var(--accent); }
+.care-action-icon { width: 1.5rem; height: 1.5rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.care-all-btn { border-color: #d6ad32; background: #fff8dc; color: #735600; }
+.care-all-btn .care-action-icon { fill: #f5c542; stroke: #735600; }
+.care-all-btn:hover { border-color: #b98c0a; background: #ffefad; }
+.diary-entry small { color: var(--text-secondary); }
+
+.server-connection-panel {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-tertiary);
+}
+
+.server-connection-panel h2 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.server-connection-panel p { margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.45; }
+.server-connection-panel label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.server-connection-panel input {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin-bottom: 0.65rem;
+    padding: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-color);
+    font-size: 1rem;
+}
+.server-connection-panel button { width: 100%; min-height: 46px; }
+.server-connection-status { min-height: 1.3em; margin-top: 0.65rem; overflow-wrap: anywhere; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.45; }
+.server-connection-status.success { color: #16803c; }
+.server-connection-status.error { color: #b42318; }
+
+/* Funciones de propagación y salud vegetal. */
+.feature-form-panel { margin-bottom: 1.5rem; }
+.feature-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.feature-form label { display: flex; flex-direction: column; gap: 0.4rem; }
+.feature-form input, .feature-form select, .feature-form textarea,
+.feature-record-card select { width: 100%; min-height: 44px; padding: 0.7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); font: inherit; }
+.feature-form button { min-height: 46px; align-self: end; }
+.feature-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.feature-record-card { display: flex; flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 1.2rem; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-secondary); box-shadow: 0 8px 22px var(--shadow); overflow-wrap: anywhere; }
+.feature-record-card h3, .feature-record-card p { margin: 0 0 0.35rem; }
+.feature-record-card label { margin: 0; }
+.feature-delete-btn { align-self: flex-end; min-height: 40px; padding: 0.5rem 1rem; border: 1px solid #bb3f3f; border-radius: 10px; background: transparent; color: #bb3f3f; }
+.health-panel { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.cutting-photo-field small,
+.cutting-photo-add small { color: var(--text-secondary); font-size: 0.82rem; }
+.cutting-photos-title { margin: 0.75rem 0 0.4rem; }
+.cutting-photo-gallery { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.cutting-photo-link { display: block; width: 76px; height: 76px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); }
+.cutting-progress-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cutting-photo-add { position: relative; display: inline-flex !important; width: fit-content; min-height: 40px; align-items: center; justify-content: center; padding: 0.5rem 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); cursor: pointer; }
+.cutting-photo-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cutting-photo-add small { margin-left: 0.45rem; pointer-events: none; }
+.cutting-photo-add:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 768px) {
+    .reminder-controls { flex-direction: column; }
+    .plant-tools { align-items: stretch; }
+    .plant-tools > * { width: 100%; }
+    .feature-form { grid-template-columns: 1fr; }
+}
+
+/* Navegación compacta para pantallas Android. */
+@media (max-width: 900px) {
+    .nav-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0;
+        padding: 0.35rem 1rem;
+    }
+    .brand { justify-content: flex-start; }
+    .brand-logo { width: 120px; height: 58px; }
+    .mobile-menu-toggle {
+        display: flex;
+        width: 46px;
+        height: 46px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg-tertiary);
+        color: var(--text-color);
+        cursor: pointer;
+    }
+    .mobile-menu-toggle span {
+        width: 21px;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+    }
+    .nav-tabs, .nav-controls { grid-column: 1 / -1; }
+    .nav-tabs {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        padding: 0.6rem 0 0.3rem;
+        border-top: 1px solid var(--border);
+    }
+    .nav-controls {
+        display: none;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        padding: 0.65rem 0 0.25rem;
+        border-top: 1px solid var(--border);
+    }
+    .nav-container.mobile-menu-open .nav-tabs,
+    .nav-container.mobile-menu-open .nav-controls { display: flex; }
+    .nav-tabs .tab-btn { text-align: left; }
+}
+
+/* Distribución tipo tablet: navegación en dos filas y tarjetas con más aire. */
+@media (min-width: 901px) and (max-width: 1366px) {
+    .nav-container {
+        display: grid;
+        grid-template-columns: 155px minmax(0, 1fr);
+        align-items: center;
+        gap: 0.25rem 1rem;
+        padding: 0.5rem 1.25rem;
+    }
+    .brand { grid-column: 1; grid-row: 1 / span 2; justify-content: flex-start; }
+    .brand-logo { width: 145px; height: 82px; }
+    .nav-tabs { grid-column: 2; flex-wrap: nowrap; justify-content: flex-start; gap: 0.15rem; }
+    .tab-btn { padding: 0.6rem 0.65rem; font-size: 0.92rem; white-space: nowrap; }
+    .nav-controls { grid-column: 2; justify-content: flex-start; gap: 0.8rem; }
+    .user-info { gap: 0.65rem; }
+    .container { max-width: 1320px; }
+    .form-section, .calendar-section, .plants-section { padding: 1.5rem; }
+    #plants-grid, #galeria-grid { gap: 1.2rem; }
+}
+
+@media (max-width: 900px) {
+    .login-screen { padding: 0.75rem 0; }
+    .login-container { margin: auto; }
+}
+
+/* Ajustes comunes para evitar desbordes en móviles, tabletas y ventanas anchas. */
+html {
+    min-width: 320px;
+    scroll-padding-top: 1rem;
+}
+
+body,
+main,
+.section,
+.container,
+.nav-container,
+.control-grid,
+.form-section,
+.calendar-section,
+.plants-section,
+.plant-card,
+.galeria-item,
+.modal-content {
+    min-width: 0;
+}
+
+.container {
+    width: min(100%, 1600px);
+    padding-inline: clamp(0.75rem, 3vw, 2rem);
+}
+
+.section {
+    padding-block: clamp(1rem, 3vw, 2rem);
+}
+
+.section-header h2 {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    overflow-wrap: anywhere;
+}
+
+button,
+input,
+select,
+textarea,
+.secondary-btn,
+.tab-btn,
+.care-done-btn {
+    max-width: 100%;
+}
+
+button,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+.secondary-btn,
+.tab-btn,
+.care-done-btn {
+    min-height: 44px;
+}
+
+input,
+select,
+textarea,
+pre,
+code {
+    overflow-wrap: anywhere;
+}
+
+#plants-grid,
+#galeria-grid,
+.diary-entries,
+.feature-records {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.control-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nav-tabs,
+.nav-controls,
+.plant-tools,
+.reminder-controls,
+.form-actions,
+.plant-actions,
+.task-actions,
+.manual-task-controls,
+.manual-actions {
+    min-width: 0;
+}
+
+.nav-tabs .tab-btn,
+.nav-controls > *,
+.user-info,
+.plant-tools > * {
+    min-width: 0;
+}
+
+.calendar-header,
+.calendar-nav,
+.calendar-grid,
+.day,
+.day-icons {
+    min-width: 0;
+}
+
+.calendar-nav button {
+    min-height: 44px;
+}
+
+.modal {
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+}
+
+.modal-content {
+    width: min(100%, 920px);
+    max-height: calc(100dvh - 1rem);
+    overflow: auto;
+}
+
+@media (max-width: 600px) {
+    .container { padding-inline: 0.75rem; }
+    .control-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header p { font-size: 1rem; }
+    .reminder-controls { align-items: stretch; }
+    .reminder-controls label { justify-content: space-between; }
+    .reminder-controls > * { width: 100%; }
+    .sunlight-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sunlight-option { justify-content: center; padding-inline: 0.35rem; font-size: 0.85rem; }
+    .calendar-header { gap: 0.5rem; }
+    .calendar-header h3 { text-align: center; }
+    .day { min-height: 48px; padding: 0.2rem; }
+    .day-icons { flex-wrap: wrap; gap: 0.1rem; }
+    .day-icon { width: 15px; height: 15px; }
+    .plant-tools > * { flex-basis: 100%; }
+    .login-screen { padding: 0.5rem 0; }
+    .login-container { width: calc(100% - 1rem); padding: 1.1rem; }
+}
+
+/* En tablet vertical, evita que la tarjeta del calendario se estire hasta la altura del formulario. */
+@media (min-width: 601px) and (max-width: 900px) and (orientation: portrait) {
+    .control-grid {
+        align-items: start;
+    }
+
+    .calendar-section {
+        align-self: start;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1366px) {
+    .nav-tabs {
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 0.25rem;
+    }
+
+    .nav-tabs .tab-btn {
+        flex: 1 1 auto;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    .nav-controls { flex-wrap: wrap; }
+    .control-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+    .container { width: min(100%, 1600px); }
+}
+
+@media (min-width: 1367px) {
+    .nav-container { max-width: 1600px; }
+    .control-grid { grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr); }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .login-screen { align-items: flex-start; overflow-y: auto; padding-block: 0.5rem; }
+    .login-container { margin-block: auto; }
+    .navbar { position: relative; }
+    .section { padding-block: 0.75rem; }
+}
+
+.climate-alerts {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.75rem 0 1rem;
+}
+
+.climate-alert {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 9px;
+    background: var(--bg-tertiary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.climate-alert-warning {
+    border-left-color: #d97706;
+    background: var(--bg-tertiary);
+}
+
+.climate-alert-critical {
+    border-left-color: #dc2626;
+    background: var(--bg-tertiary);
+}
+
+.photo-comparison {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1.25rem;
+    padding: clamp(0.85rem, 2vw, 1.25rem);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-tertiary);
+}
+
+.photo-comparison h4,
+.photo-comparison p { margin: 0; }
+.photo-comparison p { color: var(--text-secondary); }
+
+.photo-comparison-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.photo-comparison-controls label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.photo-comparison-controls select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-color);
+}
+
+.photo-comparison-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.photo-comparison-images figure { min-width: 0; }
+.photo-comparison-images figure[hidden] { display: none; }
+.photo-comparison-images img {
+    display: block;
+    width: 100%;
+    height: clamp(170px, 28vw, 340px);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    object-fit: contain;
+}
+
+.photo-comparison-images figcaption {
+    margin-top: 0.4rem;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+    .photo-comparison-controls,
+    .photo-comparison-images { grid-template-columns: minmax(0, 1fr); }
+    .photo-comparison-images img { height: clamp(200px, 65vw, 360px); }
 }
