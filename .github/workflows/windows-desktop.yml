@@ -43,10 +43,14 @@ jobs:
         if: always()
         run: ls -la release/windows || true
 
-      - name: Upload Windows artifact
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v7
         with:
-          name: suculenta-inmortal-windows
-          path: release/windows/*.exe
+          path: |
+            release/windows/Suculenta-Inmortal-*-x64.exe
+            !release/windows/Suculenta-Inmortal-*-portable-x64.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
           if-no-files-found: error
           retention-days: 30
