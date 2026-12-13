@@ -15,17 +15,15 @@ El archivo [pocketbase_mobile_import.json](pocketbase_mobile_import.json) está 
 
 La regla de creación de `plantas` exportada anteriormente solo comprobaba que hubiera una sesión autenticada; el JSON la endurece para comprobar también la relación `user`. La importación de PocketBase acepta configuraciones parciales; con `deleteMissing` activo puede borrar colecciones o campos omitidos. [Referencia oficial de importación](https://pocketbase.io/docs/api-collections/).
 
-Las nuevas secciones de la app requieren `esquejes` e `incidentes_salud`. El JSON incluye ambas colecciones con reglas que limitan lectura y cambios al usuario autenticado y verifican que la planta relacionada también le pertenezca. No se requieren cambios manuales adicionales si la importación las muestra correctamente.
+Las secciones de esquejes y diario requieren `esquejes` e `incidentes_salud`. El JSON incluye ambas colecciones con reglas que limitan lectura y cambios al usuario autenticado y verifican que la planta relacionada también le pertenezca. Si ya tienes estas colecciones, vuelve a importar el JSON actualizado con `deleteMissing: false` para incorporar las fotos y la nueva etapa de los esquejes.
 
 ### `esquejes`
 
-Incluye relaciones `user` y `planta`, nombre opcional, fecha de inicio, etapa (`corte`, `cicatrizando`, `enraizando`, `listo_trasplante`, `trasplantado`, `fallido`), fecha opcional de revisión y notas.
+Incluye relaciones `user` y `planta`, nombre opcional, fecha de inicio, etapa (`corte`, `cicatrizando`, `enraizando`, `listo_trasplante`, `trasplantado`, `sobrevivio_trasplante`, `fallido`), fecha opcional de revisión, notas y hasta 10 fotos de progreso. El campo `fotos` admite archivos JPG, PNG y WebP de hasta 10 MB cada uno.
 
 ### `incidentes_salud`
 
 Incluye relaciones `user` y `planta`, tipo (`plaga`, `enfermedad`, `deficiencia`, `otro`), problema, fecha detectada, síntomas, tratamiento, fecha opcional de seguimiento y estado (`activo`, `observacion`, `resuelto`).
-
-Las etiquetas QR se generan en el dispositivo y apuntan a la ficha de esa planta en la versión web. No agregan campos ni colecciones a PocketBase. Al escanearlas, la persona debe iniciar sesión para ver los datos privados.
 
 ## Campos nuevos en `plantas`
 

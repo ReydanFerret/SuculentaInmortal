@@ -712,6 +712,7 @@
           "enraizando",
           "listo_trasplante",
           "trasplantado",
+          "sobrevivio_trasplante",
           "fallido"
         ],
         "id": "select9764024853",
@@ -742,6 +743,21 @@
         "autogeneratePattern": "",
         "id": "text9654260848",
         "help": "",
+        "hidden": false,
+        "presentable": false,
+        "system": false
+      },
+      {
+        "name": "fotos",
+        "type": "file",
+        "required": false,
+        "maxSelect": 10,
+        "maxSize": 10485760,
+        "mimeTypes": ["image/jpeg", "image/png", "image/webp"],
+        "thumbs": [],
+        "protected": false,
+        "id": "file9754260849",
+        "help": "Fotos del progreso del esqueje.",
         "hidden": false,
         "presentable": false,
         "system": false

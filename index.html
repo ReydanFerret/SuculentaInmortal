@@ -89,22 +89,34 @@
                 <button class="tab-btn" data-tab="galeria">Galería de Fotos</button>
                 <button class="tab-btn" data-tab="diario">Diario y ambiente</button>
                 <button class="tab-btn" data-tab="esquejes">Esquejes</button>
-                <button class="tab-btn" data-tab="salud">Plagas y tratamientos</button>
                 <button class="tab-btn" data-tab="identificar">Identificar planta</button>
             </div>
             <div class="nav-controls">
-                <label class="theme-toggle">
-                    <input type="checkbox" id="theme-switch">
-                    <span class="toggle-slider"></span>
-                </label>
-                <label class="color-picker-control" title="Cambiar color principal">
-                    <input type="color" id="color-picker" value="#4d8b4d" aria-label="Cambiar color principal">
-                    <img src="img/paleta.png" alt="">
-                </label>
-                <label class="wallpaper-control" title="Elegir fotos para el fondo">
-                    <input type="file" id="wallpaper-picker" accept="image/*" multiple aria-label="Elegir fotos para el fondo">
-                    <span aria-hidden="true">🖼️</span>
-                </label>
+                <div class="nav-appearance-control">
+                    <label class="theme-toggle" title="Cambiar entre modo claro y oscuro">
+                        <input type="checkbox" id="theme-switch" aria-label="Cambiar modo claro u oscuro">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="nav-control-caption">Modo</span>
+                </div>
+                <div class="nav-appearance-control">
+                    <label class="color-picker-control" title="Cambiar color principal">
+                        <input type="color" id="color-picker" value="#4d8b4d" aria-label="Cambiar color principal">
+                        <img src="img/paleta.png" alt="">
+                    </label>
+                    <span class="nav-control-caption">Color</span>
+                </div>
+                <div class="nav-appearance-control">
+                    <label class="wallpaper-control" title="Elegir fotos para el fondo">
+                        <input type="file" id="wallpaper-picker" accept="image/*" multiple aria-label="Elegir fotos para el fondo">
+                        <span aria-hidden="true">🖼️</span>
+                    </label>
+                    <span class="nav-control-caption">Fondo</span>
+                </div>
+                <button id="language-toggle" class="language-toggle" type="button" aria-label="Translate the website to English" title="Translate the website to English">
+                    <span id="language-flag" aria-hidden="true">🇺🇸</span>
+                    <span id="language-label" data-no-translate>English</span>
+                </button>
                 <div class="user-info">
                     <span id="user-display">Usuario</span>
                     <button id="logout-btn" type="button" class="logout-btn">Cerrar sesión</button>
@@ -256,6 +268,24 @@
                     <p>Registra el crecimiento, el ambiente y el historial de cuidados de tus suculentas.</p>
                 </div>
                 <div id="diary-content"></div>
+                <section class="health-panel" aria-labelledby="health-title">
+                    <div class="section-header"><h2 id="health-title">Plagas y tratamientos</h2><p>Registra síntomas, tratamientos y evolución junto al diario y las condiciones ambientales.</p></div>
+                    <div class="form-section feature-form-panel">
+                        <h3>Registrar problema</h3>
+                        <form id="health-form" class="feature-form">
+                            <label>Planta<select name="planta" required></select></label>
+                            <label>Tipo<select name="tipo"><option value="plaga">Plaga</option><option value="enfermedad">Enfermedad</option><option value="deficiencia">Deficiencia</option><option value="otro">Otro</option></select></label>
+                            <label>Problema observado<input name="problema" maxlength="160" required placeholder="Ej. Cochinilla algodonosa"></label>
+                            <label>Fecha detectado<input name="fecha_detectado" type="date" required></label>
+                            <label>Síntomas<textarea name="sintomas" rows="2" maxlength="1500"></textarea></label>
+                            <label>Tratamiento aplicado<textarea name="tratamiento" rows="2" maxlength="1500" placeholder="Producto, dosis o medida aplicada"></textarea></label>
+                            <label>Próximo seguimiento<input name="fecha_seguimiento" type="date"></label>
+                            <label>Estado<select name="estado"><option value="activo">Activo</option><option value="observacion">En observación</option><option value="resuelto">Resuelto</option></select></label>
+                            <button type="submit">Guardar registro</button>
+                        </form>
+                    </div>
+                    <div id="health-list" class="feature-records"></div>
+                </section>
             </div>
         </section>
 
@@ -288,9 +318,10 @@
                         <label>Planta madre<select name="planta" required></select></label>
                         <label>Nombre o variedad<input name="nombre" maxlength="120" placeholder="Ej. Esqueje de la roseta lateral"></label>
                         <label>Fecha de inicio<input name="fecha_inicio" type="date" required></label>
-                        <label>Etapa<select name="etapa"><option value="corte">Corte reciente</option><option value="cicatrizando">Cicatrizando</option><option value="enraizando">Enraizando</option><option value="listo_trasplante">Listo para trasplante</option><option value="trasplantado">Trasplantado</option><option value="fallido">No prosperó</option></select></label>
+                        <label>Etapa<select name="etapa"><option value="corte">Corte reciente</option><option value="cicatrizando">Cicatrizando</option><option value="enraizando">Enraizando</option><option value="listo_trasplante">Listo para trasplante</option><option value="trasplantado">Trasplantado</option><option value="sobrevivio_trasplante">Sobrevivió al trasplante</option><option value="fallido">No prosperó</option></select></label>
                         <label>Próxima revisión<input name="fecha_revision" type="date"></label>
                         <label>Notas<textarea name="notas" rows="3" maxlength="1500" placeholder="Sustrato, humedad, cambios observados..."></textarea></label>
+                        <label class="cutting-photo-field">Fotos iniciales o de avance (opcional)<input name="fotos" type="file" accept="image/*" multiple><small>Puedes añadir más fotos desde cada esqueje. Hasta 10 fotos por registro.</small></label>
                         <button type="submit">Guardar esqueje</button>
                     </form>
                 </div>
@@ -298,26 +329,6 @@
             </div>
         </section>
 
-        <section id="salud-section" class="section">
-            <div class="container">
-                <div class="section-header"><h2>Plagas y tratamientos</h2><p>Deja constancia de síntomas, tratamientos aplicados y evolución de cada planta.</p></div>
-                <div class="form-section feature-form-panel">
-                    <h3>Registrar problema</h3>
-                    <form id="health-form" class="feature-form">
-                        <label>Planta<select name="planta" required></select></label>
-                        <label>Tipo<select name="tipo"><option value="plaga">Plaga</option><option value="enfermedad">Enfermedad</option><option value="deficiencia">Deficiencia</option><option value="otro">Otro</option></select></label>
-                        <label>Problema observado<input name="problema" maxlength="160" required placeholder="Ej. Cochinilla algodonosa"></label>
-                        <label>Fecha detectado<input name="fecha_detectado" type="date" required></label>
-                        <label>Síntomas<textarea name="sintomas" rows="2" maxlength="1500"></textarea></label>
-                        <label>Tratamiento aplicado<textarea name="tratamiento" rows="2" maxlength="1500" placeholder="Producto, dosis o medida aplicada"></textarea></label>
-                        <label>Próximo seguimiento<input name="fecha_seguimiento" type="date"></label>
-                        <label>Estado<select name="estado"><option value="activo">Activo</option><option value="observacion">En observación</option><option value="resuelto">Resuelto</option></select></label>
-                        <button type="submit">Guardar registro</button>
-                    </form>
-                </div>
-                <div id="health-list" class="feature-records"></div>
-            </div>
-        </section>
     </main>
 
     <footer class="site-footer">
@@ -357,17 +368,13 @@
         </div>
     </div>
 
-    <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
-        <div class="modal-content qr-modal-content"><button id="close-qr-modal" class="close-modal" type="button" aria-label="Cerrar">×</button><h3 id="qr-modal-title">Etiqueta QR</h3><p id="qr-plant-name"></p><canvas id="plant-qr-code" aria-label="Código QR de la ficha"></canvas><p>Imprime o guarda este código para identificar la maceta y abrir su ficha.</p><button id="print-qr" type="button" class="secondary-btn">Imprimir etiqueta</button></div>
-    </div>
-
     <script src="./capacitor.js"></script>
     <script src="./capacitor-app-plugin.js"></script>
     <script src="./native-app-updater.js"></script>
     <script src="./local-notifications-plugin.js"></script>
     <script src="./native-notifications.js"></script>
-    <script src="./qrcode.min.js"></script>
     <script src="./pocketbase.umd.js" onerror="this.onerror=null;this.src='https://unpkg.com/pocketbase/dist/pocketbase.umd.js'"></script>
+    <script src="i18n.js"></script>
     
     <!-- Contiene la lógica de acceso, plantas, calendario y galería. -->
     <script src="script.js"></script>

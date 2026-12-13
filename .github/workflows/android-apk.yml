@@ -83,11 +83,16 @@ jobs:
           chmod +x android/gradlew
           ./android/gradlew -p android --no-daemon assembleDebug
 
+      - name: Read app version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+
       - name: Upload signed APK
         if: steps.signing.outputs.signed == 'true'
         uses: actions/upload-artifact@v7
         with:
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/SuculentaVer.${{ env.APP_VERSION }}.apk
           archive: false
           if-no-files-found: error
           retention-days: 14
@@ -96,7 +101,7 @@ jobs:
         if: steps.signing.outputs.signed != 'true'
         uses: actions/upload-artifact@v7
         with:
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/SuculentaVer.${{ env.APP_VERSION }}-debug.apk
           archive: false
           if-no-files-found: error
           retention-days: 14

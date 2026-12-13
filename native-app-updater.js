@@ -51,7 +51,7 @@
             const version = String(release.tag_name || '').replace(/^v/i, '');
             if (!/^\d+\.\d+\.\d+$/.test(version) || compararVersiones(version, infoApp.version) <= 0) return;
 
-            const apk = (release.assets || []).find(asset => asset.name === 'app-release.apk');
+            const apk = (release.assets || []).find(asset => asset.name === `SuculentaVer.${version}.apk`);
             if (!apk?.browser_download_url || !/^sha256:[a-f0-9]{64}$/i.test(apk.digest || '')) {
                 throw new Error('La APK o su huella de verificación no está disponible en la última versión.');
             }

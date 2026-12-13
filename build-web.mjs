@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 const webDir = new URL('./www/', import.meta.url);
 await mkdir(webDir, { recursive: true });
 
-for (const file of ['index.html', 'style.css', 'script.js', 'sw.js', 'native-notifications.js']) {
+for (const file of ['index.html', 'style.css', 'script.js', 'i18n.js', 'sw.js', 'native-notifications.js']) {
   await cp(new URL(`./${file}`, import.meta.url), new URL(`./www/${file}`, import.meta.url));
 }
 

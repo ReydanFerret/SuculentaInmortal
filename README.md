@@ -6,13 +6,14 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 
 - Registrar plantas con nombre, especie, ubicación, notas, foto, frecuencia de riego y fertilización y necesidad de luz.
 - Consultar el calendario de riego y fertilización, registrar cuidados realizados y ver el historial de cada planta.
-- Buscar y filtrar plantas, ver la galería y generar etiquetas QR para abrir la ficha de una planta.
+- Buscar y filtrar plantas, y ver la galería de fotos.
 - Llevar un diario de crecimiento con texto y fotos. Cuando hay dos o más fotos, elegir dos fechas y compararlas lado a lado.
 - Registrar temperatura y humedad por planta. El diario muestra avisos orientativos de frío, calor y humedad elevada según la última medición y la ubicación registrada. No consulta pronósticos meteorológicos ni sensores automáticamente.
-- Registrar y seguir esquejes, plagas, enfermedades y tratamientos.
+- Seguir esquejes con hasta 10 fotos de progreso y registrar si sobrevivieron al trasplante. Anotar plagas, enfermedades y tratamientos desde «Diario y ambiente».
 - Identificar plantas con Pl@ntNet usando una clave API propia.
 - Configurar recordatorios de riego y fertilización, con hora general o por planta. Android puede avisar aunque la app esté cerrada; en el navegador los avisos funcionan mientras la app está abierta y requieren permiso de notificaciones.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
+- Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
 - Exportar e importar respaldos de plantas y sus fotos, diario, cuidados y mediciones. Se requiere iniciar sesión y tener conexión con PocketBase; la importación agrega copias sin reemplazar los datos existentes. Los esquejes y los registros de salud no forman parte del respaldo.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
@@ -70,7 +71,7 @@ La identificación de plantas requiere una clave de [Pl@ntNet](https://my.plantn
 
 ## Compilaciones automáticas
 
-Los workflows de GitHub Actions generan instaladores de Windows y APK de prueba en cada rama; quedan disponibles como artefactos de la ejecución (Windows por 30 días y Android por 14 días). Si faltan los secretos de firma, la APK de prueba es de depuración y no sirve para actualizar una instalación firmada.
+Los workflows de GitHub Actions generan instaladores de Windows y APK de prueba en cada rama; quedan disponibles como artefactos de la ejecución (Windows por 30 días y Android por 14 días). Las APK se nombran `SuculentaVer.<versión>.apk`; las APK de depuración llevan el sufijo `-debug`. Si faltan los secretos de firma, la APK de prueba es de depuración y no sirve para actualizar una instalación firmada.
 
 Para publicar una versión, incrementa `version` en `package.json` y sube el cambio a la rama `pocketbase`. El workflow crea automáticamente un tag `vX.Y.Z` y comienza la publicación. También se puede iniciar manualmente creando un tag que coincida con la versión, por ejemplo `v1.2.0`. La publicación genera una release de GitHub con el instalador NSIS, la versión portable y la APK firmada.
 
