@@ -1,5 +1,7 @@
 # Suculenta Inmortal
 
+[English version](README.en.md)
+
 Aplicación web adaptable para organizar el cuidado de suculentas. También se puede ejecutar como aplicación Android con Capacitor o como aplicación de escritorio para Windows con Electron.
 
 ## Qué puedes hacer
@@ -73,11 +75,11 @@ La identificación de plantas requiere una clave de [Pl@ntNet](https://my.plantn
 
 Los workflows de GitHub Actions generan instaladores de Windows y APK de prueba en cada rama; quedan disponibles como artefactos de la ejecución (Windows por 30 días y Android por 14 días). Las APK se nombran `SuculentaVer.<versión>.apk`; las APK de depuración llevan el sufijo `-debug`. Si faltan los secretos de firma, la APK de prueba es de depuración y no sirve para actualizar una instalación firmada.
 
-Para publicar una versión, incrementa `version` en `package.json` y sube el cambio a la rama `pocketbase`. El workflow crea automáticamente un tag `vX.Y.Z` y comienza la publicación. También se puede iniciar manualmente creando un tag que coincida con la versión, por ejemplo `v1.2.0`. La publicación genera una release de GitHub con el instalador NSIS, la versión portable y la APK firmada.
+Para publicar una versión, incrementa `version` en `package.json` y sube el cambio a la rama `pocketbase`. El workflow crea automáticamente un tag `vX.Y.Z` y comienza la publicación. También se puede volver a ejecutar manualmente «Publish app updates» y proporcionar un tag que coincida con la versión, por ejemplo `v1.2.0`. La publicación genera una release de GitHub con el instalador NSIS, la versión portable y la APK firmada.
 
-La APK de publicación requiere que estén configurados los secretos estables `ANDROID_SIGNING_KEY_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Deben conservarse entre versiones para que Android acepte la actualización. La primera vez que uses el nuevo actualizador tendrás que instalar manualmente una APK firmada; luego la app comprobará si hay versiones nuevas, descargará la APK y abrirá el instalador de Android, que pide confirmar cada instalación.
+La APK de publicación requiere que estén configurados los secretos estables `ANDROID_SIGNING_KEY_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Deben conservarse entre versiones para que Android acepte la actualización. La primera vez que uses el actualizador tendrás que instalar manualmente una APK firmada. Luego la app comprobará si hay versiones nuevas al abrirse y al volver a primer plano, y reintentará cada 30 minutos. Al aceptar, descargará la APK y abrirá el instalador de Android, que pide confirmar cada instalación.
 
-En Windows, la actualización automática funciona con la app instalada desde el instalador NSIS; descarga la versión nueva y permite reiniciar para actualizar. La versión portable continúa siendo manual.
+En Windows, la actualización automática funciona con la app instalada desde el instalador NSIS; comprueba al abrirse, al volver a la ventana y cada 15 minutos, descarga la nueva versión y permite reiniciar para actualizar. La versión portable continúa siendo manual.
 
 ## Tecnologías
 

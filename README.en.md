@@ -1,0 +1,86 @@
+# Suculenta Inmortal
+
+[Versión en español](README.md)
+
+A responsive web app for organizing succulent care. It can also run as an Android app with Capacitor or as a Windows desktop app with Electron.
+
+## Features
+
+- Keep plant records with names, species, locations, notes, photos, watering and fertilizing schedules, and light needs.
+- View watering and fertilizing schedules, log completed care, and review each plant's history.
+- Search and filter plants, and browse the photo gallery.
+- Keep a growth journal with notes and photos. When a plant has at least two photos, compare two dates side by side.
+- Record temperature and humidity for each plant. The journal shows general cold, heat, and high-humidity notices based on the latest measurement and saved location. It does not use weather forecasts or automatically read sensors.
+- Track cuttings with up to 10 progress photos and record whether they survived transplanting. Log pests, diseases, and treatments in “Journal and Environment.”
+- Identify plants with Pl@ntNet using your own API key.
+- Set watering and fertilizing reminders for all plants or individual plants. Android can send notifications while the app is closed. Browser notifications work while the app is open and require notification permission.
+- Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
+- Switch the interface between Spanish and English with the US flag button.
+- Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
+- Export and import backups of plants and their photos, journal entries, care logs, and measurements. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data. Cuttings and health logs are not included in backups.
+- Continue using local data offline and sync pending changes when the connection returns.
+
+## Requirements
+
+- Node.js 22 or later and npm.
+- For Android: Android Studio and the Android SDK.
+- To build Windows from Windows: the project's Electron dependencies.
+- A PocketBase instance for accounts and cloud sync. The app can also run in local mode.
+
+## Web development
+
+```sh
+npm ci
+npm run build:web
+```
+
+This prepares `www/` with the web app and its dependencies. Serve that folder from a web server. To publish the web version, configure the PocketBase server and any service keys you want to use. Some browser features, such as notifications and the service worker, require HTTPS; browser notifications work while the app is open. The theme, color, and background photos are stored locally in each browser or installation.
+
+## Android
+
+```sh
+npm ci
+npm run android:sync
+npm run android:open
+```
+
+Open the project in Android Studio and build it there. Android reminders are scheduled as local notifications when enabled and the required system permissions are granted.
+
+## Windows
+
+To start the app during development:
+
+```sh
+npm ci
+npm run windows:dev
+```
+
+To build the installer and portable app:
+
+```sh
+npm run windows:dist
+```
+
+The installers are saved in `release/windows/`.
+
+## PocketBase and external services
+
+The app uses PocketBase to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. You can configure the server address on the sign-in screen; local mode is also available without an account.
+
+See [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) to prepare the collections schema and access rules.
+
+Plant identification requires a [Pl@ntNet](https://my.plantnet.org/) API key, which is stored on the device. The selected photo is sent to that service for analysis.
+
+## Automated builds
+
+GitHub Actions builds Windows installers and test APKs for every branch. They are available as run artifacts (Windows for 30 days and Android for 14 days). APKs are named `SuculentaVer.<version>.apk`; debug APKs include the `-debug` suffix. If signing secrets are missing, the test APK is a debug build and cannot update a signed installation.
+
+To publish a version, increment `version` in `package.json` and push the change to the `pocketbase` branch. The workflow automatically creates a `vX.Y.Z` tag and starts publishing. You can also rerun “Publish app updates” manually and provide a tag matching the version, such as `v1.2.0`. The GitHub release includes the NSIS installer, the portable app, and the signed APK.
+
+The release APK requires the stable secrets `ANDROID_SIGNING_KEY_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keep these values unchanged between versions so Android accepts updates. The first time you use the updater, install a signed APK manually. After that, the app checks for updates at launch and when it returns to the foreground, and retries every 30 minutes. Once you accept an update, it downloads the APK and opens Android's installer, which asks you to confirm each installation.
+
+On Windows, automatic updates work for the app installed with the NSIS installer. It checks at launch, when the window regains focus, and every 15 minutes, downloads the new version, and lets you restart to install it. The portable version must be updated manually.
+
+## Technologies
+
+HTML, CSS, and JavaScript for the interface; PocketBase for authentication and sync; Capacitor for Android; and Electron for Windows.
