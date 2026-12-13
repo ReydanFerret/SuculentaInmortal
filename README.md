@@ -72,6 +72,8 @@ Los workflows de GitHub Actions generan builds de prueba en las ejecuciones de r
 
 La APK de publicación requiere que estén configurados los secretos estables `ANDROID_SIGNING_KEY_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Deben conservarse entre versiones para que Android acepte la actualización. La primera vez que uses el nuevo actualizador tendrás que instalar manualmente una APK firmada; luego la app comprobará si hay versiones nuevas, descargará la APK y abrirá el instalador de Android, que pide confirmar cada instalación.
 
+En Windows, la actualización automática funciona con la app instalada desde el instalador NSIS; descarga la versión nueva y permite reiniciar para actualizar. La versión portable continúa siendo manual.
+
 ## Tecnologías
 
 Interfaz en HTML, CSS y JavaScript; PocketBase para autenticación y sincronización; Capacitor para Android y Electron para Windows.

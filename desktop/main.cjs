@@ -1,4 +1,5 @@
-const { app, BrowserWindow, screen } = require('electron');
+const { app, BrowserWindow, screen, dialog } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -133,9 +134,39 @@ function createWindow(url) {
     window.webContents.on('will-navigate', event => {
         if (!event.url.startsWith(url)) event.preventDefault();
     });
-    window.once('ready-to-show', () => window.show());
+    window.once('ready-to-show', () => {
+        window.show();
+        configurarActualizacionesWindows(window);
+    });
     window.loadURL(url);
     return window;
+}
+
+function configurarActualizacionesWindows(window) {
+    if (!app.isPackaged || process.platform !== 'win32' || process.env.PORTABLE_EXECUTABLE_DIR) return;
+
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.logger = console;
+    autoUpdater.on('error', error => console.warn('No se pudo comprobar o descargar una actualización de Windows.', error));
+    autoUpdater.on('update-downloaded', async info => {
+        const options = {
+            type: 'info',
+            title: 'Actualización lista',
+            message: `Suculenta Inmortal ${info.version} ya está descargada.`,
+            detail: 'Reinicia ahora para instalarla o elige “Más tarde”; la actualización se instalará al cerrar la app.',
+            buttons: ['Reiniciar y actualizar', 'Más tarde'],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true
+        };
+        const result = await dialog.showMessageBox(window.isDestroyed() ? undefined : window, options);
+        if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+    });
+
+    setTimeout(() => autoUpdater.checkForUpdates().catch(error => {
+        console.warn('No se pudo comprobar si hay una actualización de Windows.', error);
+    }), 5000);
 }
 
 const singleInstance = app.requestSingleInstanceLock();

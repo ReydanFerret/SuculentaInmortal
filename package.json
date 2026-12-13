@@ -10,13 +10,15 @@
     "android:sync": "npm run build:web && cap sync android",
     "android:open": "cap open android",
     "windows:dev": "npm run build:web && electron .",
-    "windows:dist": "npm run build:web && electron-builder --win nsis portable --x64 --publish never"
+    "windows:dist": "npm run build:web && electron-builder --win nsis portable --x64 --publish never",
+    "windows:release": "npm run build:web && electron-builder --win nsis portable --x64 --publish onTag"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.0.0",
     "@capacitor/local-notifications": "^8.3.1",
+    "electron-updater": "^6.8.11",
     "pocketbase": "0.28.1",
     "qrcode": "^1.5.4"
   },
@@ -39,6 +41,7 @@
       "!**/*.map"
     ],
     "win": {
+      "verifyUpdateCodeSignature": false,
       "target": [
         "nsis",
         "portable"
@@ -55,6 +58,12 @@
     },
     "portable": {
       "artifactName": "Suculenta-Inmortal-${version}-portable-${arch}.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "ReydanFerret",
+      "repo": "SuculentaInmortal",
+      "releaseType": "release"
     }
   }
 }
