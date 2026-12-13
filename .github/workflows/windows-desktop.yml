@@ -52,5 +52,11 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload Windows portable app
+        uses: actions/upload-artifact@v7
+        with:
+          path: release/windows/Suculenta-Inmortal-*-portable-x64.exe
+          archive: false
           if-no-files-found: error
           retention-days: 30
