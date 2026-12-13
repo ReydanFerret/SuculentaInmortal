@@ -14,6 +14,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Configurar recordatorios de riego y fertilización, con hora general o por planta. Android puede avisar aunque la app esté cerrada; en el navegador los avisos funcionan mientras la app está abierta y requieren permiso de notificaciones.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
+- Exportar e importar respaldos de plantas y sus fotos, diario, cuidados y mediciones. Se requiere iniciar sesión y tener conexión con PocketBase; la importación agrega copias sin reemplazar los datos existentes. Los esquejes y los registros de salud no forman parte del respaldo.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
 
 ## Requisitos
