@@ -1487,7 +1487,6 @@ async function manejarCargaFotosGaleria(e) {
     }  catch (error) {
 
     console.error(error);
-    console.log(error.response);
 
     if (modoLocalActivo || !navigator.onLine || error.status === 0 || error.name === 'TypeError') {
         try {
@@ -2218,7 +2217,6 @@ async function manejarEnvioFormulario(e) {
     }  catch (error) {
 
     console.error(error);
-    console.log(error.response);
     if (modoLocalActivo || !navigator.onLine || error.status === 0 || error.name === 'TypeError') {
         try {
             await encolarFormularioPlanta(indiceEdicionActual);
@@ -2286,15 +2284,6 @@ function archivoDesdeDataURL(dataURL, nombre) {
     const bytes = new Uint8Array(binario.length);
     for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
     return new File([bytes], nombre || 'foto.jpg', { type: tipo });
-}
-
-function datosDesdeFormData(formData) {
-    const datos = {};
-    for (const [clave, valor] of formData.entries()) {
-        if (valor instanceof File) continue;
-        datos[clave] = valor;
-    }
-    return datos;
 }
 
 function actualizarEstadoSincronizacion() {
