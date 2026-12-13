@@ -23,6 +23,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 
 @CapacitorPlugin(name = "AppUpdater")
+// Descarga la APK oficial, comprueba su huella y abre el instalador de Android.
 public class AppUpdaterPlugin extends Plugin {
     private static final String RELEASES_PREFIX = "https://github.com/ReydanFerret/SuculentaInmortal/releases/download/";
     private static final long MAX_APK_SIZE = 200L * 1024L * 1024L;

@@ -1,3 +1,4 @@
+// Prepara www/ con la interfaz, recursos locales y dependencias para la publicación.
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const webDir = new URL('./www/', import.meta.url);

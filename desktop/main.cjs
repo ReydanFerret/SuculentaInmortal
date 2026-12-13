@@ -1,3 +1,4 @@
+// Inicia la ventana de Electron y sirve los archivos web desde un servidor local.
 const { app, BrowserWindow, screen, dialog } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('node:fs');

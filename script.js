@@ -33,7 +33,7 @@ const NIVELES_SOL = {
 };
 const NIVEL_SOL_PREDETERMINADO = 'indirecto';
 
-// Estado vivo de la sesion y de la pantalla actual.
+// Estado de la sesión y de la pantalla que se está mostrando.
 let usuarioActual = null;
 let modoLocalActivo = false;
 const CLAVE_PERFIL_LOCAL = 'suculenta-perfil-local';
@@ -55,7 +55,7 @@ let configuracion = {
     customColor: '#4d8b4d'
 };
 
-// Referencias DOM del login y registro.
+// Referencias a los elementos de inicio de sesión y registro.
 const casillaSinFertilizanteSeco = document.getElementById('no-fertilizer');
 const casillaSinFertilizanteLiquido = document.getElementById('no-liquid-fertilizer');
 const pantallaInicioSesion = document.getElementById('login-screen');
@@ -67,7 +67,7 @@ const botonMostrarInicioSesion = document.getElementById('toggle-login');
 const textoUsuario = document.getElementById('user-display');
 const botonCerrarSesion = document.getElementById('logout-btn');
 
-// Referencias DOM de la aplicacion principal.
+// Referencias a los elementos principales de la aplicación.
 const formularioPlanta = document.getElementById('plant-form');
 const tituloFormulario = document.getElementById('form-title');
 const botonEnviar = document.getElementById('submit-button');
@@ -227,7 +227,7 @@ async function probarYGuardarServidorPocketBase() {
     }
 }
 
-// Botones que alternan entre login y registro.
+// Botones para alternar entre el inicio de sesión y el registro.
 botonMostrarRegistro.addEventListener('click', () => {
     pantallaInicioSesion.classList.add('hidden');
     pantallaRegistro.classList.remove('hidden');
@@ -552,7 +552,7 @@ async function migrarDiarioLocalAntiguo() {
     } catch (error) { console.warn('El diario anterior aún no se pudo migrar.', error); }
 }
 
-// Utilidades compartidas para fechas, HTML, imagenes y datos.
+// Funciones auxiliares compartidas para fechas, HTML, imágenes y datos.
 function pad(numero) {
     return numero.toString().padStart(2, '0');
 }
@@ -561,7 +561,7 @@ function fechaAString(fecha) {
     return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}`;
 }
 
-// Escapa texto antes de meterlo en innerHTML para evitar HTML accidental.
+// Escapa texto antes de insertarlo con innerHTML para evitar interpretarlo como HTML.
 function escaparHTML(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
         '&': '&amp;',
@@ -572,7 +572,7 @@ function escaparHTML(valor) {
     }[caracter]));
 }
 
-// Convierte una fecha guardada a YYYY-MM-DD.
+// Convierte una fecha guardada al formato AAAA-MM-DD.
 function formatearFechaGuardada(valor) {
     if (!valor) return 'Sin registro';
     const fecha = new Date(valor);
@@ -580,7 +580,7 @@ function formatearFechaGuardada(valor) {
     return fechaAString(fecha);
 }
 
-// La galeria puede llegar como jsonb o como string JSON; esta funcion la unifica.
+// Unifica la galería cuando llega como jsonb o como texto JSON.
 function normalizarFotosGaleria(valor) {
     if (Array.isArray(valor)) {
         return valor.filter(Boolean);
@@ -598,7 +598,7 @@ function normalizarFotosGaleria(valor) {
     return [];
 }
 
-// Devuelve fotos de galeria si existen; si no, usa la imagen principal.
+// Devuelve las fotos de la galería o, si no hay, la imagen principal.
 function obtenerFotosPlanta(planta) {
     const fotos = normalizarFotosGaleria(planta.fotosgaleria);
     if (fotos.length > 0) return fotos;
@@ -624,7 +624,7 @@ function seleccionarNivelSolFormulario(valor) {
     if (opcion) opcion.checked = true;
 }
 
-// Arma el HTML del mosaico que se reutiliza en tarjetas y galeria.
+// Genera el mosaico de imágenes que comparten las tarjetas y la galería.
 function crearMosaicoFotos(planta, altTexto, limite = 4, opciones = {}) {
     const fotos = obtenerFotosPlanta(planta).slice(0, limite);
     const claseCantidad = `count-${Math.min(fotos.length, limite)}`;
@@ -641,13 +641,13 @@ function crearMosaicoFotos(planta, altTexto, limite = 4, opciones = {}) {
     `;
 }
 
-// Parsea una fecha YYYY-MM-DD como fecha local para evitar corrimientos por zona horaria.
+// Interpreta una fecha AAAA-MM-DD en hora local para evitar cambios de día por zona horaria.
 function parsearFechaYMD(valor) {
     const [anio, mes, dia] = valor.split('-').map(Number);
     return new Date(anio, mes - 1, dia);
 }
 
-// Normaliza datos viejos/nuevos para que el resto del codigo use una sola forma.
+// Normaliza datos antiguos y nuevos para que el resto del código use una sola estructura.
 function normalizarPlanta(planta) {
     planta.nombrecientifico = planta.nombrecientifico || '';
     planta.notas = typeof planta.notas === 'string' ? planta.notas : '';
@@ -659,11 +659,11 @@ function normalizarPlanta(planta) {
     planta.fotosgaleria = normalizarFotosGaleria(planta.fotosgaleria);
     planta.nivelsol = obtenerNivelSol(planta.nivelsol || planta.nivelSol);
 
-    // convertir fertilizante a número real
+    // Convierte la frecuencia del fertilizante a un número.
     planta.frecuenciafertilizante = Number(planta.frecuenciafertilizante);
     planta.frecuenciafertilizanteliquido = Number(planta.frecuenciafertilizanteliquido);
 
-    // si es inválido -> null REAL
+    // Si el valor no es válido, guarda un valor nulo.
     if (
         isNaN(planta.frecuenciafertilizante) ||
         planta.frecuenciafertilizante <= 0
@@ -680,7 +680,7 @@ function normalizarPlanta(planta) {
         planta.fechaultimafertilizacionliquida = null;
     }
 
-    // compatibilidad vieja
+    // Mantiene la compatibilidad con los datos anteriores.
     if (
     planta.frecuenciaRiego !== undefined &&
     planta.frecuenciariego === undefined
@@ -731,7 +731,7 @@ function normalizarPlanta(planta) {
             new Date().toISOString();
     }
 
-    // SOLO crear fecha si realmente tiene fertilizante
+    // Crea la fecha únicamente si la planta tiene fertilizante.
     if (
         planta.frecuenciafertilizante !== null &&
         !planta.fechaultimafertilizacion
@@ -883,7 +883,7 @@ function aplicarTema() {
     aplicarColorPersonalizado(configuracion.customColor);
 }
 
-// Cambia entre tema claro y oscuro y persiste la eleccion.
+// Cambia entre el tema claro y el oscuro, y guarda la elección.
 function cambiarTema() {
     configuracion.theme = configuracion.theme === 'light' ? 'dark' : 'light';
     aplicarTema();
@@ -897,9 +897,9 @@ function cambiarColorPersonalizado(color) {
     guardarConfiguracion();
 }
 
-// Convierte un archivo subido por input[type=file] a data URL base64.
-// Se usa solo para la vista previa instantanea en el formulario, ya no para
-// guardar en la base de datos (eso ahora va a Storage, ver mas abajo).
+// Convierte un archivo seleccionado en una dirección de datos Base64.
+// Se usa para la vista previa inmediata del formulario; las fotos finales
+// se guardan en el almacenamiento de archivos de la aplicación.
 function archivoABase64(archivo) {
     return new Promise((resolve, reject) => {
         const lector = new FileReader();
@@ -942,7 +942,7 @@ async function descargarImagenPocketBase(url) {
     return respuesta.blob();
 }
 
-// Si una imagen HTTP falla en WebView, la pide como bytes para no corromperla.
+// Si falla una imagen HTTP en WebView, la descarga como datos para evitar que se corrompa.
 function manejarErrorImagen(img) {
     if (!img || img.dataset.recuperandoImagen === 'true') return;
     const url = img.dataset.urlOriginal || img.currentSrc || img.src;
@@ -968,7 +968,7 @@ function manejarErrorImagen(img) {
     img.classList.add('broken-image');
 }
 
-// Suma la frecuencia a la ultima fecha registrada para obtener la proxima.
+// Suma la frecuencia a la última fecha registrada para calcular la siguiente.
 function calcularSiguienteFecha(fechaAnterior, frecuenciaDias) {
     const fecha = new Date(fechaAnterior);
     fecha.setHours(0, 0, 0, 0);
@@ -976,7 +976,7 @@ function calcularSiguienteFecha(fechaAnterior, frecuenciaDias) {
     return fecha;
 }
 
-// Devuelve la clase de estado que pinta los iconos: ok, soon u overdue.
+// Devuelve la clase CSS del estado: al día, próximo o atrasado.
 function obtenerEstadoCuidado(fechaObjetivo, frecuenciaDias) {
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
@@ -990,7 +990,7 @@ function obtenerEstadoCuidado(fechaObjetivo, frecuenciaDias) {
     return 'ok';
 }
 
-// Genera todos los objetos Date del mes visible en el calendario.
+// Genera las fechas que corresponden al mes visible en el calendario.
 function obtenerDiasDelMes(anio, mes) {
     const diasEnMes = new Date(anio, mes + 1, 0).getDate();
     const dias = [];
@@ -1000,14 +1000,14 @@ function obtenerDiasDelMes(anio, mes) {
     return dias;
 }
 
-// Indica si una fecha del calendario coincide con la proxima actividad.
+// Indica si una fecha coincide con la siguiente actividad programada.
 function esDiaProgramado(fecha, fechaAnterior, frecuenciaDias) {
     if (!fechaAnterior || frecuenciaDias <= 0) return false;
     const siguiente = calcularSiguienteFecha(fechaAnterior, frecuenciaDias);
     return fechaAString(siguiente) === fechaAString(fecha);
 }
 
-// Resume si un dia tiene riego, fertilizacion o ambas actividades.
+// Resume si un día tiene programado riego, fertilización o ambas actividades.
 function usaFertilizanteSeco(planta) {
     return planta.frecuenciafertilizante !== null &&
         planta.frecuenciafertilizante !== undefined &&
@@ -1020,7 +1020,7 @@ function usaFertilizanteLiquido(planta) {
         !isNaN(planta.frecuenciafertilizanteliquido);
 }
 
-// Resume si un dia tiene riego, fertilizado seco o fertilizante liquido.
+// Resume las tareas de riego y los dos tipos de fertilización de un día.
 function obtenerMarcacionesDia(fecha) {
     let tieneRiego = false;
     let tieneFertilizacionSeca = false;
@@ -1086,7 +1086,7 @@ function obtenerPlantasParaFecha(fecha) {
     return tareas;
 }
 
-// Renderizado: a partir del estado en memoria crea el HTML visible.
+// Genera el contenido visible a partir del estado que está en memoria.
 function renderizarPlantas() {
     grillaPlantas.innerHTML = '';
 
@@ -1391,7 +1391,7 @@ function guardarCacheCaracteristica(tipo, registros) {
     localStorage.setItem(claveLocal(`suculenta-${tipo === 'esquejes' ? 'esquejes' : 'salud'}-cache`), JSON.stringify(registros));
 }
 
-// Dibuja la galeria y conecta el entrada de fotos de cada planta.
+// Muestra la galería y conecta la selección de fotos de cada planta.
 function renderizarGaleria() {
     galeriaGrid.innerHTML = '';
 
@@ -1576,7 +1576,7 @@ async function actualizarFotosGaleria(planta, fotosgaleria, fotoEliminada) {
     renderizarVistasPrincipales();
 }
 
-// Dibuja el mes actual, marca dias con tareas y conecta la navegacion.
+// Muestra el mes actual, marca los días con tareas y conecta la navegación.
 function renderizarCalendario() {
     const primerDiaMes = new Date(anioActual, mesActual, 1);
     let diaSemanaInicio = primerDiaMes.getDay() - 1;
@@ -1657,7 +1657,7 @@ function renderizarCalendario() {
     });
 }
 
-// Activa una pestana y oculta las demas secciones.
+// Activa una pestaña y oculta las demás secciones.
 function cambiarPestana(tabId) {
     secciones.forEach(section => section.classList.remove('active'));
     botonesPestana.forEach(btn => btn.classList.remove('active'));
@@ -1682,7 +1682,7 @@ function sincronizarFertilizanteCheckbox(checkbox, entrada) {
     }
 }
 
-// Resetea el formulario para volver al modo "agregar planta".
+// Restablece el formulario para volver al modo «añadir planta».
 function limpiarFormulario() {
     indiceEdicionActual = null;
     formularioPlanta.reset();
@@ -1747,7 +1747,7 @@ function cargarFormularioEdicion(index) {
     cambiarPestana('control');
 }
 
-// Abre el modal de un dia con tareas programadas y registro manual.
+// Abre la ventana de un día para consultar tareas o registrar una actividad.
 function obtenerTextoTipoActividad(tipo) {
     const textos = {
         riego: 'Riego',
@@ -1892,7 +1892,7 @@ function mostrarModalDia(fecha) {
     modalDia.classList.remove('hidden');
 }
 
-// Cierra el modal del calendario.
+// Cierra la ventana del calendario.
 function cerrarModalDia() {
     modalDia.classList.add('hidden');
 }
@@ -1986,7 +1986,7 @@ async function encolarFormularioPlanta(indice) {
     localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
 }
 
-// Guarda que una actividad fue realizada en la fecha elegida.
+// Registra la actividad como realizada en la fecha elegida.
 async function marcarAccionRealizada(index, tipo, fecha) {
 
     const planta = plantas[index];
@@ -2232,7 +2232,7 @@ async function manejarEnvioFormulario(e) {
 }
 
 
-// Diario, mediciones ambientales, identificación y recordatorios locales.
+// Configura el diario, las mediciones ambientales, la identificación y los recordatorios.
 function leerCacheLocal(clave) {
     try { return JSON.parse(localStorage.getItem(claveLocal(clave)) || '[]'); } catch { return []; }
 }
@@ -3011,7 +3011,7 @@ function cancelarRecordatoriosAndroid() {
     return ejecutarEnColaRecordatoriosAndroid(cancelarPendientesRecordatoriosAndroid);
 }
 
-// Inicializacion: conecta eventos, recupera sesion y pinta la primera vista.
+// Inicialización: conecta los eventos, recupera la sesión y muestra la vista inicial.
 async function restaurarSesionPocketBase() {
     if (localStorage.getItem(CLAVE_MODO_LOCAL) === 'true') {
         const nombre = localStorage.getItem(CLAVE_PERFIL_LOCAL) || 'Local';
@@ -3186,7 +3186,7 @@ async function inicializar() {
         }
     });
 
-    // Eventos principales de formularios, pestanas, imagenes, tema y modal.
+    // Eventos principales de formularios, pestañas, imágenes, tema y ventanas.
     formularioPlanta.addEventListener('submit', manejarEnvioFormulario);
     botonCancelarEdicion.addEventListener('click', limpiarFormulario);
     inputArchivoImagen.addEventListener('change', async () => {

@@ -1,3 +1,4 @@
+// Comprueba si hay una versión nueva para Android y coordina su instalación.
 (() => {
     const capacitor = window.Capacitor;
     const appPlugin = window.capacitorApp?.App;
@@ -9,6 +10,7 @@
     let abriendoAjustes = false;
 
     function compararVersiones(a, b) {
+        // Compara versiones semánticas de tres componentes; devuelve cero si no son válidas.
         const partesA = String(a).replace(/^v/i, '').split('.').map(Number);
         const partesB = String(b).replace(/^v/i, '').split('.').map(Number);
         if (partesA.length !== 3 || partesB.length !== 3 || [...partesA, ...partesB].some(Number.isNaN)) return 0;
@@ -19,6 +21,7 @@
     }
 
     async function instalarAPK(asset) {
+        // Solicita permiso de instalación antes de descargar y verificar la APK.
         const permiso = await updater.canInstallPackages();
         if (!permiso.allowed) {
             actualizacionPendiente = asset;
@@ -33,6 +36,7 @@
     }
 
     async function comprobarActualizacionAndroid(forzar = false) {
+        // Limita las consultas periódicas para evitar solicitudes repetidas a GitHub.
         if (!capacitor?.isNativePlatform?.() || capacitor.getPlatform() !== 'android' || !appPlugin || !updater) return;
         const ahora = Date.now();
         const ultimoChequeo = Number(localStorage.getItem(ultimoChequeoKey) || 0);

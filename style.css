@@ -1,8 +1,6 @@
-/* Estilos para Suculenta Inmortal.
-   El archivo esta organizado por bloques: variables, layout, formularios,
-   tarjetas, calendario, galeria, modal, login y responsive. */
+/* Estilos de Suculenta Inmortal, organizados por tema, estructura, componentes y adaptación a pantallas. */
 
-/* Variables globales. Cambiar estos valores modifica el tema completo. */
+/* Variables globales que definen los colores y las superficies de la interfaz. */
 :root {
     --bg-color: #f3f8f3;
     --bg-secondary: #ffffff;
@@ -17,7 +15,7 @@
     --bg-gradient: linear-gradient(180deg, rgba(243, 248, 243, 0.95), rgba(255, 255, 255, 0.95));
 }
 
-/* Variables alternativas que se activan cuando body tiene la clase dark-mode. */
+/* Valores del tema oscuro, activados cuando body tiene la clase dark-mode. */
 .dark-mode {
     --bg-color: #1a1a1a;
     --bg-secondary: #2d3748;
@@ -32,7 +30,7 @@
     --bg-gradient: linear-gradient(180deg, rgba(26, 26, 26, 0.95), rgba(45, 55, 72, 0.95));
 }
 
-/* Reset minimo para que los tamanos sean predecibles. */
+/* Restablece los estilos básicos para mantener tamaños previsibles. */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -292,7 +290,7 @@ main {
     font-size: 1.05rem;
 }
 
-/* Grilla principal: formulario a la izquierda, calendario a la derecha. */
+/* Cuadrícula principal: formulario a la izquierda y calendario a la derecha. */
 .control-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -323,7 +321,7 @@ main {
     margin-bottom: 1.25rem;
 }
 
-/* Campos reutilizados por los formularios de plantas y autenticacion. */
+/* Campos compartidos por los formularios de plantas y de acceso. */
 .form-group {
     margin-bottom: 1.5rem;
 }
@@ -505,7 +503,7 @@ button:hover,
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
 }
 
-/* Mosaico de imagenes: se usa tanto en tarjetas como en galeria. */
+/* Mosaico de imágenes compartido por las tarjetas y la galería. */
 .photo-mosaic {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -826,7 +824,7 @@ button:hover,
     color: var(--text-secondary);
 }
 
-/* Galeria: cada planta muestra su mosaico y permite agregar fotos. */
+/* Galería: cada planta muestra sus imágenes y permite añadir fotos. */
 #galeria-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -1021,7 +1019,7 @@ button:hover,
     background: var(--accent-light);
 }
 
-/* Responsive mobile first. */
+/* Adaptación a distintos tamaños de pantalla, empezando por móviles. */
 .nav-container {
     flex-direction: column;
     align-items: stretch;
@@ -1409,7 +1407,7 @@ button:hover,
     }
 }
 
-/* Estilos para Login y Registro */
+/* Estilos para el inicio de sesión y el registro. */
 .login-screen {
     position: fixed;
     inset: 0;
@@ -1579,7 +1577,7 @@ button:hover,
     border: 1px solid #ef4444;
 }
 
-/* Estilos para info de usuario y logout */
+/* Estilos para los datos del usuario y el cierre de sesión. */
 .user-info {
     display: flex;
     align-items: center;
@@ -1610,7 +1608,7 @@ button:hover,
     color: white;
 }
 
-/* Responsive Login mobile first. */
+/* Adaptación de las pantallas de acceso, empezando por móviles. */
 .login-container {
     padding: 1.5rem;
     max-width: 100%;
