@@ -2142,3 +2142,69 @@ code {
     background: var(--bg-tertiary);
 }
 
+.photo-comparison {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1.25rem;
+    padding: clamp(0.85rem, 2vw, 1.25rem);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-tertiary);
+}
+
+.photo-comparison h4,
+.photo-comparison p { margin: 0; }
+.photo-comparison p { color: var(--text-secondary); }
+
+.photo-comparison-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.photo-comparison-controls label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.photo-comparison-controls select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-color);
+}
+
+.photo-comparison-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.photo-comparison-images figure { min-width: 0; }
+.photo-comparison-images figure[hidden] { display: none; }
+.photo-comparison-images img {
+    display: block;
+    width: 100%;
+    height: clamp(170px, 28vw, 340px);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    object-fit: contain;
+}
+
+.photo-comparison-images figcaption {
+    margin-top: 0.4rem;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+    .photo-comparison-controls,
+    .photo-comparison-images { grid-template-columns: minmax(0, 1fr); }
+    .photo-comparison-images img { height: clamp(200px, 65vw, 360px); }
+}

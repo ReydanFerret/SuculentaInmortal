@@ -2300,6 +2300,9 @@ function renderizarDiario() {
     const ambiente = leerRegistrosLocales('suculenta-ambiente');
     contenedor.innerHTML = plantas.map((planta, index) => {
         const entradas = diarioNube.filter(entrada => entrada.planta === planta.id || entrada.plantaId === planta.id);
+        const fotosDiario = entradas
+            .filter(entrada => obtenerFotoDiarioURL(entrada))
+            .sort((a, b) => new Date(a.fecha || a.date || 0) - new Date(b.fecha || b.date || 0));
         const medicion = ambiente[planta.id] || {};
         const cuidados = registrosCuidado.filter(registro => (registro.planta === planta.id || registro.plantaId === planta.id)).slice(0, 12);
         return `<article class="diary-plant-card">
@@ -2326,8 +2329,52 @@ function renderizarDiario() {
                 ${obtenerFotoDiarioURL(entrada) ? `<button class="diary-photo-button" type="button" data-record-id="${escaparHTML(entrada.id)}"><img src="${escaparHTML(obtenerFotoDiarioURL(entrada))}" alt="Foto del diario de ${escaparHTML(planta.nombre)}"></button>` : ''}
                 <button class="diary-delete-button" type="button" data-record-id="${escaparHTML(entrada.id)}" data-plant-id="${escaparHTML(planta.id)}" data-entry-index="${entryIndex}">Eliminar entrada</button>
             </article>`).join('') : '<p class="empty-state">Todavía no hay entradas.</p>'}</div>
+            ${fotosDiario.length >= 2 ? `<section class="photo-comparison" data-plant-index="${index}" aria-label="Comparar fotos de ${escaparHTML(planta.nombre)}">
+                <h4>Comparar crecimiento</h4>
+                <p>Elige dos fechas para ver cómo cambió tu planta.</p>
+                <div class="photo-comparison-controls">
+                    <label>Foto anterior<select name="photo-before">${fotosDiario.map((foto, fotoIndex) => `<option value="${escaparHTML(foto.id)}" ${fotoIndex === 0 ? 'selected' : ''}>${escaparHTML(formatearFechaGuardada(foto.fecha || foto.date))}</option>`).join('')}</select></label>
+                    <label>Foto posterior<select name="photo-after">${fotosDiario.map((foto, fotoIndex) => `<option value="${escaparHTML(foto.id)}" ${fotoIndex === fotosDiario.length - 1 ? 'selected' : ''}>${escaparHTML(formatearFechaGuardada(foto.fecha || foto.date))}</option>`).join('')}</select></label>
+                </div>
+                <div class="photo-comparison-images">
+                    ${fotosDiario.map((foto, fotoIndex) => `<figure data-photo-index="${fotoIndex}" class="${fotoIndex === 0 ? 'selected' : ''}"><img src="${escaparHTML(obtenerFotoDiarioURL(foto))}" alt="${escaparHTML(planta.nombre)} el ${escaparHTML(formatearFechaGuardada(foto.fecha || foto.date))}" loading="lazy"><figcaption>${escaparHTML(formatearFechaGuardada(foto.fecha || foto.date))}</figcaption></figure>`).join('')}
+                </div>
+            </section>` : ''}
         </article>`;
     }).join('');
+
+    contenedor.querySelectorAll('.photo-comparison').forEach(comparison => {
+        const plantIndex = Number(comparison.dataset.plantIndex);
+        const plant = plantas[plantIndex];
+        const photos = diarioNube
+            .filter(entry => (entry.planta === plant?.id || entry.plantaId === plant?.id) && obtenerFotoDiarioURL(entry))
+            .sort((a, b) => new Date(a.fecha || a.date || 0) - new Date(b.fecha || b.date || 0));
+        const updateComparison = () => {
+            const before = comparison.querySelector('[name="photo-before"]');
+            const after = comparison.querySelector('[name="photo-after"]');
+            const beforePhoto = photos.find(entry => String(entry.id) === before.value);
+            const afterPhoto = photos.find(entry => String(entry.id) === after.value);
+            comparison.querySelectorAll('figure').forEach((figure, photoIndex) => {
+                const selected = String(photos[photoIndex]?.id) === before.value || String(photos[photoIndex]?.id) === after.value;
+                figure.classList.toggle('selected', selected);
+                figure.hidden = !selected;
+            });
+            const selectedPhotos = [beforePhoto, afterPhoto];
+            comparison.querySelectorAll('figure').forEach(figure => {
+                const photo = photos[Number(figure.dataset.photoIndex)];
+                if (!selectedPhotos.includes(photo)) return;
+                figure.querySelector('img').src = obtenerFotoDiarioURL(photo);
+                figure.querySelector('figcaption').textContent = formatearFechaGuardada(photo.fecha || photo.date);
+                figure.hidden = false;
+            });
+        };
+        comparison.querySelectorAll('select').forEach(select => select.addEventListener('change', () => {
+            const other = comparison.querySelector(select.name === 'photo-before' ? '[name="photo-after"]' : '[name="photo-before"]');
+            if (select.value === other.value) other.value = photos.find(photo => String(photo.id) !== select.value)?.id || other.value;
+            updateComparison();
+        }));
+        updateComparison();
+    });
 
     contenedor.querySelectorAll('.environment-form').forEach(form => form.addEventListener('submit', async e => {
         e.preventDefault();
