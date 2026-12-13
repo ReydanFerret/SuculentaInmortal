@@ -36,6 +36,8 @@ npm run build:web
 
 El comando prepara `www/` con los archivos web y sus dependencias. Sirve esa carpeta desde un servidor web. Para publicar la versión web, configura el servidor PocketBase y las claves de servicios que quieras usar. Algunas capacidades del navegador, como notificaciones y service worker, requieren HTTPS; las notificaciones del navegador funcionan mientras la app está abierta. El tema, el color y las fotos de fondo se conservan en el almacenamiento local de cada navegador o instalación.
 
+La web pública se publica en [GitHub Pages](https://reydanferret.github.io/SuculentaInmortal/) automáticamente al subir cambios web a la rama `pocketbase`. El workflow también se puede ejecutar manualmente desde la pestaña **Actions** de GitHub.
+
 ## Android
 
 ```sh

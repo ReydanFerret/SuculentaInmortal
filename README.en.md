@@ -36,6 +36,8 @@ npm run build:web
 
 This prepares `www/` with the web app and its dependencies. Serve that folder from a web server. To publish the web version, configure the PocketBase server and any service keys you want to use. Some browser features, such as notifications and the service worker, require HTTPS; browser notifications work while the app is open. The theme, color, and background photos are stored locally in each browser or installation.
 
+The public website is deployed to [GitHub Pages](https://reydanferret.github.io/SuculentaInmortal/) automatically when web changes are pushed to the `pocketbase` branch. You can also run the workflow manually from GitHub's **Actions** tab.
+
 ## Android
 
 ```sh
