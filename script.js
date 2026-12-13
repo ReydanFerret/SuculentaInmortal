@@ -167,6 +167,7 @@ function configurarNavegacionMovil() {
 
 // Botones para alternar entre el inicio de sesión y el registro.
 botonMostrarRegistro.addEventListener('click', () => {
+    document.getElementById('register-language').value = window.SuculentaI18n?.obtenerIdioma() || 'es';
     pantallaInicioSesion.classList.add('hidden');
     pantallaRegistro.classList.remove('hidden');
 });
@@ -182,6 +183,7 @@ formularioRegistro.addEventListener('submit', async (e) => {
     const usuario = document.getElementById('register-username').value.trim();
     const password = document.getElementById('register-password').value;
     const passwordConfirm = document.getElementById('register-password-confirm').value;
+    const idiomaCuenta = document.getElementById('register-language').value === 'en' ? 'en' : 'es';
 
     if (!usuario) {
         mostrarMensaje('register-message', 'Ingresa un usuario', true);
@@ -204,7 +206,8 @@ formularioRegistro.addEventListener('submit', async (e) => {
             email: `${usuario}@suculenta.local`,
             password: password,
             passwordConfirm: passwordConfirm,
-            usuario: usuario
+            usuario: usuario,
+            idioma: idiomaCuenta
         });
 
         mostrarMensaje(
@@ -213,6 +216,7 @@ formularioRegistro.addEventListener('submit', async (e) => {
         );
 
         formularioRegistro.reset();
+        window.SuculentaI18n?.establecerIdioma(idiomaCuenta);
 
         setTimeout(() => {
             pantallaRegistro.classList.add('hidden');
@@ -257,6 +261,7 @@ formularioInicioSesion.addEventListener('submit', async (e) => {
         );
 
         usuarioActual = authData.record;
+        aplicarIdiomaPreferido(usuarioActual);
         modoLocalActivo = false;
         localStorage.removeItem(CLAVE_MODO_LOCAL);
         migrarColaPerfilLocal(usuarioActual);
@@ -1739,7 +1744,8 @@ function obtenerActividadesManualesPlanta(planta) {
 
 // Abre el modal de un dia con tareas programadas y registro manual.
 function mostrarModalDia(fecha) {
-    const fechaTexto = new Intl.DateTimeFormat('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
+    const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+    const fechaTexto = new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : 'es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
     tituloModal.textContent = `Actividades para el ${fechaTexto}`;
     cuerpoModal.innerHTML = '';
 
@@ -2973,6 +2979,13 @@ function cancelarRecordatoriosAndroid() {
     return ejecutarEnColaRecordatoriosAndroid(cancelarPendientesRecordatoriosAndroid);
 }
 
+// Aplica el idioma guardado en la cuenta; las cuentas antiguas conservan la preferencia local.
+function aplicarIdiomaPreferido(registro) {
+    if (registro?.idioma === 'es' || registro?.idioma === 'en') {
+        window.SuculentaI18n?.establecerIdioma(registro.idioma);
+    }
+}
+
 // Inicialización: conecta los eventos, recupera la sesión y muestra la vista inicial.
 async function restaurarSesionPocketBase() {
     if (localStorage.getItem(CLAVE_MODO_LOCAL) === 'true') {
@@ -2996,6 +3009,7 @@ async function restaurarSesionPocketBase() {
     try {
         const sesion = await pb.collection('users').authRefresh();
         usuarioActual = sesion.record;
+        aplicarIdiomaPreferido(usuarioActual);
         migrarColaPerfilLocal(usuarioActual);
         mostrarNombreUsuario(usuarioActual.usuario);
         pantallaInicioSesion.classList.add('hidden');

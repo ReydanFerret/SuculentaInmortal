@@ -15,6 +15,12 @@ El archivo [pocketbase_mobile_import.json](pocketbase_mobile_import.json) está 
 
 La regla de creación de `plantas` exportada anteriormente solo comprobaba que hubiera una sesión autenticada; el JSON la endurece para comprobar también la relación `user`. La importación de PocketBase acepta configuraciones parciales; con `deleteMissing` activo puede borrar colecciones o campos omitidos. [Referencia oficial de importación](https://pocketbase.io/docs/api-collections/).
 
+## Idioma preferido de cada cuenta
+
+La app permite elegir español o inglés al crear una cuenta y guarda la preferencia en el campo opcional `idioma` de la colección de autenticación `users`. La migración [1794500000_suculenta_account_language.js](pb_migrations/1794500000_suculenta_account_language.js) agrega un campo de texto de hasta 2 caracteres que solo acepta `es` o `en`.
+
+Si puedes ejecutar migraciones en tu instancia, instala esta migración y aplícala. Si PocketBase Cloud no ofrece acceso al directorio de migraciones, abre `/_/`, edita la colección **users** (Authentication) y agrega un campo **Text** llamado `idioma`, opcional, con máximo de 2 caracteres y patrón `^(es|en)$`. No cambies las reglas de acceso. La versión nueva necesita ese campo para crear cuentas; sin él PocketBase rechazará el registro.
+
 Las secciones de esquejes y diario requieren `esquejes` e `incidentes_salud`. El JSON incluye ambas colecciones con reglas que limitan lectura y cambios al usuario autenticado y verifican que la planta relacionada también le pertenezca. Si ya tienes estas colecciones, vuelve a importar el JSON actualizado con `deleteMissing: false` para incorporar las fotos y la nueva etapa de los esquejes.
 
 ### `esquejes`

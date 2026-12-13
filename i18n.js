@@ -10,6 +10,7 @@
         'Las cuentas se guardan en la nube. Si aún no tienes una cuenta en esta instancia, selecciona «Crear cuenta».': 'Accounts are stored in the cloud. If you do not have an account on this server yet, select “Create account”.',
         'Crear Cuenta': 'Create account', 'Empieza a gestionar tus plantas': 'Start managing your plants',
         'Confirmar contraseña': 'Confirm password',
+        'Idioma de la cuenta': 'Account language',
         'Elige un usuario': 'Choose a username', 'Crea una contraseña': 'Create a password',
         'Repite la contraseña': 'Repeat your password', 'Volver a login': 'Back to sign in',
         'Abrir menú': 'Open menu', 'Panel de Control': 'Dashboard', 'Galería de Fotos': 'Photo gallery',
@@ -25,7 +26,7 @@
         'Añadir nueva planta': 'Add a new plant', 'Nombre de la planta': 'Plant name',
         'Nombre cientifico': 'Scientific name', 'Nombre científico': 'Scientific name',
         'Ubicación': 'Location', 'Notas': 'Notes', 'Imagen de la planta': 'Plant photo',
-        'Frecuencia de riego (días)': 'Watering frequency (days)', 'Necesidad de sol': 'Sunlight needs',
+        'Frecuencia de riego (días)': 'Watering frequency (days)', 'Necesidad de sol': 'Sunlight needs', 'Sol': 'Sun',
         'Poco sol': 'Low light', 'Sol indirecto': 'Indirect sunlight', 'Sol directo': 'Direct sunlight',
         'Avisos para esta planta': 'Reminders for this plant', 'Avisar riego': 'Watering reminder',
         'Avisar fertilización': 'Fertilizing reminder', 'Sin fertilizante seco': 'No dry fertilizer',
@@ -84,6 +85,12 @@
         'No hay tareas programadas para este día. Puedes registrar una actividad manualmente.': 'No tasks are scheduled for this day. You can log an activity manually.',
         'Detalle del día': 'Day details', 'Cerrar': 'Close', 'Foto del diario': 'Journal photo',
         'Registrar todos los cuidados': 'Log all care', 'Cuidado de suculenta': 'Succulent care',
+        'Registrar riego': 'Log watering', 'Registrar watering': 'Log watering',
+        'Registrar seco': 'Log dry fertilizer', 'Registrar liquido': 'Log liquid fertilizer',
+        'Registrar líquido': 'Log liquid fertilizer', 'Registrar ambos fertilizantes': 'Log both fertilizers',
+        'Registrar todo': 'Log all care', 'Registrar pendientes': 'Log due care',
+        'Aun no hay plantas cargadas.': 'No plants have been added yet.',
+        'Actividades para el': 'Activities for the',
         'Pl@ntNet respondió con error': 'Pl@ntNet returned an error',
         'Elige una planta para continuar.': 'Choose a plant to continue.',
         'Agrega una planta para registrar sus esquejes.': 'Add a plant before logging cuttings.',
@@ -276,7 +283,8 @@
             .replace(/^(.+) · Inicio: /, '$1 · Started: ')
             .replace(/^Etapa: /, 'Stage: ')
             .replace(/^Próxima revisión: /, 'Next check: ')
-            .replace(/^(\d+) días?$/, (_coincidencia, cantidad) => `${cantidad} ${cantidad === '1' ? 'day' : 'days'}`)
+            .replace(/^(\d+) d[ií]as?$/, (_coincidencia, cantidad) => `${cantidad} ${cantidad === '1' ? 'day' : 'days'}`)
+            .replace(/^Actividades para el\s*/, 'Activities for the ')
             .replace(/^Fotos de avance \((\d+)\)$/, 'Progress photos ($1)')
             .replace(/^Fotos de avance$/, 'Progress photos')
             .replace(/^Registrar riego para /, 'Log watering for ')
