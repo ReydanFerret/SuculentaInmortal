@@ -11,8 +11,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Registrar temperatura y humedad por planta. El diario muestra avisos orientativos de frío, calor y humedad elevada según la última medición y la ubicación registrada. No consulta pronósticos meteorológicos ni sensores automáticamente.
 - Registrar y seguir esquejes, plagas, enfermedades y tratamientos.
 - Identificar plantas con Pl@ntNet usando una clave API propia.
-- Configurar tema y color de la interfaz, y ajustar recordatorios de cuidado.
-- Exportar e importar respaldos de plantas, fotos, diario, cuidados y mediciones.
+- Configurar recordatorios de riego y fertilización, con hora general o por planta. Android puede avisar aunque la app esté cerrada; en el navegador los avisos funcionan mientras la app está abierta y requieren permiso de notificaciones.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
