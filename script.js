@@ -1211,12 +1211,24 @@ function renderizarPlantas() {
                 </div>
 
                 <div class="notes-preview ${planta.notas ? 'has-notes' : 'empty-notes'}">${notasPreview}</div>
-                <p class="environment-advice plant-care-tip">${generarConsejoPersonalizado(planta)}</p>
                 <div class="plant-actions">
                     <div class="plant-action-group">
-                        <button class="care-done-btn" data-index="${index}" data-care="riego" type="button">Regué</button>
-                        ${tieneFertilizanteSeco ? `<button class="care-done-btn" data-index="${index}" data-care="fertilizacion" type="button">Aboné</button>` : ''}
-                        ${tieneFertilizanteLiquido ? `<button class="care-done-btn" data-index="${index}" data-care="fertilizacion_liquida" type="button">Fertilizante líquido</button>` : ''}
+                        <button class="care-done-btn" data-index="${index}" data-care="riego" type="button" aria-label="Registrar riego para ${nombreSeguro}" title="Regué">
+                            <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5h10.2a3 3 0 0 1 3 3V19H7a3 3 0 0 1-3-3v-5.5Z"/><path d="M14 10.5V7.8A2.8 2.8 0 0 0 11.2 5H9.5M17.2 12h2.3l2.2 2.1M20 17.2v.1M22 19v.1M18.5 19.2v.1"/></svg>
+                            <span>Regué</span>
+                        </button>
+                        ${tieneFertilizanteSeco ? `<button class="care-done-btn" data-index="${index}" data-care="fertilizacion" type="button" aria-label="Registrar abonado para ${nombreSeguro}" title="Aboné">
+                            <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-45 12 12)"><rect x="5.5" y="2.5" width="13" height="19" rx="6.5"/><path d="M5.7 12h12.6"/></g></svg>
+                            <span>Aboné</span>
+                        </button>` : ''}
+                        ${tieneFertilizanteLiquido ? `<button class="care-done-btn" data-index="${index}" data-care="fertilizacion_liquida" type="button" aria-label="Registrar fertilizante líquido para ${nombreSeguro}" title="Fertilizante líquido">
+                            <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6v3l1.5 1.5V9h.5A2 2 0 0 1 19 11v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7.5L9 6V3Z"/><path d="M8 14h8M9 17h6"/></svg>
+                            <span>Fertilizante líquido</span>
+                        </button>` : ''}
+                        <button class="care-done-btn care-all-btn" data-index="${index}" data-care="todo" type="button" aria-label="Registrar todos los cuidados de ${nombreSeguro}" title="Registrar riego y fertilizantes">
+                            <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+                            <span>Todo</span>
+                        </button>
                         <button class="notes-btn" data-index="${index}" type="button" aria-label="Abrir notas de ${nombreSeguro}">📝</button>
                         <button class="plant-qr-btn" data-plant-id="${escaparHTML(planta.id)}" type="button">Etiqueta QR</button>
                         <button class="edit-btn" data-index="${index}" type="button">Editar</button>
@@ -2611,27 +2623,6 @@ function generarAlertasClimaticas(planta, medicion) {
 
     if (!alertas.length) return '<p class="climate-alert climate-alert-ok">Sin alertas con la última medición. Las condiciones pueden variar entre mediciones.</p>';
     return alertas.map(alerta => `<p class="climate-alert climate-alert-${alerta.nivel}" role="status">${escaparHTML(alerta.mensaje)}</p>`).join('');
-}
-
-function generarConsejoPersonalizado(planta) {
-    const proximo = calcularSiguienteFecha(planta.fechaultimoriego, planta.frecuenciariego);
-    const dias = Math.ceil((proximo - new Date()) / 86400000);
-    const hemisferioSur = [11, 0, 1, 2].includes(new Date().getMonth());
-    const temporada = hemisferioSur ? 'verano' : ([5, 6, 7, 8].includes(new Date().getMonth()) ? 'invierno' : 'transición');
-    const consejos = [];
-    const especie = `${planta.nombrecientifico || ''} ${planta.nombre || ''}`.toLocaleLowerCase();
-    if (/haworthia|haworthiopsis|gasteria/.test(especie)) consejos.push('Este género suele adaptarse a luz brillante indirecta o semisombra; deja secar el sustrato entre riegos.');
-    else if (/\baloe\b/.test(especie)) consejos.push('Para Aloe, busca luz brillante y deja secar bien el sustrato antes de regar.');
-    else if (/echeveria/.test(especie)) consejos.push('Echeveria suele necesitar mucha luz; aumenta el sol directo gradualmente para evitar quemaduras.');
-    else if (planta.nombrecientifico) consejos.push(`Especie registrada: ${planta.nombrecientifico}. La sugerencia usa datos de ubicación y luz; verifica los requisitos de la especie concreta.`);
-    if (dias <= 0) consejos.push('El riego figura como pendiente; comprueba que el sustrato esté seco antes de regar.');
-    else consejos.push(`Próximo riego estimado en ${dias} día${dias === 1 ? '' : 's'}; verifica el sustrato antes de hacerlo.`);
-    if (temporada === 'invierno') consejos.push('En invierno suele bajar la demanda de agua; evita regar por calendario si la tierra sigue húmeda.');
-    if (temporada === 'verano') consejos.push('En verano protege del sol intenso de la tarde y revisa el sustrato con más frecuencia.');
-    if (/balc[oó]n|exterior|patio|terraza/i.test(planta.ubicacion || '')) consejos.push('Al estar al exterior, considera lluvia, viento y cambios bruscos de temperatura.');
-    else if (/interior|ventana|living|habitaci[oó]n/i.test(planta.ubicacion || '')) consejos.push(`Para ${planta.ubicacion}, procura la luz ${obtenerInfoSol(planta.nivelsol).label.toLowerCase()} registrada y buena ventilación.`);
-    else consejos.push(`Luz registrada: ${obtenerInfoSol(planta.nivelsol).label.toLowerCase()}. Añade la ubicación para sugerencias más útiles.`);
-    return `${consejos.join(' ')} Orientación general por género y datos de la ficha; confirma siempre la humedad del sustrato.`;
 }
 
 async function archivoComoDataURL(url) {
