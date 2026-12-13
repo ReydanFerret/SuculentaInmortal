@@ -1,0 +1,66 @@
+name: Crear tag de versión
+
+on:
+  push:
+    branches:
+      - pocketbase
+    paths:
+      - package.json
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: version-tag-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  create-tag:
+    name: Crear tag y publicar versión
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar historial completo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Crear tag si cambió la versión
+        id: tag
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version_actual="$(node -p "require('./package.json').version")"
+          if [[ "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+            version_anterior=""
+          else
+            version_anterior="$(git show "$BEFORE:package.json" | node -e 'let raw=""; process.stdin.on("data", chunk => raw += chunk).on("end", () => console.log(JSON.parse(raw).version || ""))')"
+          fi
+
+          if [[ "$version_actual" == "$version_anterior" ]]; then
+            echo "La versión no cambió; no se crea un tag."
+            exit 0
+          fi
+
+          if [[ ! "$version_actual" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La versión debe usar el formato X.Y.Z; llegó: $version_actual"
+            exit 1
+          fi
+
+          tag="v$version_actual"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::El tag $tag ya existe. Incrementa la versión en package.json."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "Versión $version_actual de Suculenta Inmortal" -m "Tag creado automáticamente al actualizar package.json."
+          git push origin "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Iniciar publicación para el tag automático
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release-apps.yml --ref "${{ steps.tag.outputs.tag }}"

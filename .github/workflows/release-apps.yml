@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -129,3 +130,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" android/app/build/outputs/apk/release/app-release.apk --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Set Spanish release title and description
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Versión ${version} de Suculenta Inmortal" --notes "Actualización de Suculenta Inmortal a la versión ${version}. Incluye la aplicación Android firmada y los instaladores de Windows."

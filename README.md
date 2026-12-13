@@ -68,7 +68,9 @@ La identificación de plantas requiere una clave de [Pl@ntNet](https://my.plantn
 
 ## Compilaciones automáticas
 
-Los workflows de GitHub Actions generan builds de prueba en las ejecuciones de rama. Para publicar una actualización, sube `package.json` a la nueva versión y crea un tag que coincida, con prefijo `v` (por ejemplo, `v1.2.0`). El workflow de publicación genera una release de GitHub con el instalador NSIS, el portable y la APK firmada.
+Los workflows de GitHub Actions generan instaladores de Windows y APK de prueba en cada rama; quedan disponibles como artefactos de la ejecución (Windows por 30 días y Android por 14 días). Si faltan los secretos de firma, la APK de prueba es de depuración y no sirve para actualizar una instalación firmada.
+
+Para publicar una versión, incrementa `version` en `package.json` y sube el cambio a la rama `pocketbase`. El workflow crea automáticamente un tag `vX.Y.Z` y comienza la publicación. También se puede iniciar manualmente creando un tag que coincida con la versión, por ejemplo `v1.2.0`. La publicación genera una release de GitHub con el instalador NSIS, la versión portable y la APK firmada.
 
 La APK de publicación requiere que estén configurados los secretos estables `ANDROID_SIGNING_KEY_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Deben conservarse entre versiones para que Android acepte la actualización. La primera vez que uses el nuevo actualizador tendrás que instalar manualmente una APK firmada; luego la app comprobará si hay versiones nuevas, descargará la APK y abrirá el instalador de Android, que pide confirmar cada instalación.
 
