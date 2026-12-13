@@ -85,8 +85,8 @@ jobs:
         if: steps.signing.outputs.signed == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: suculenta-inmortal-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+          archive: false
           if-no-files-found: error
           retention-days: 14
 
@@ -94,7 +94,7 @@ jobs:
         if: steps.signing.outputs.signed != 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: suculenta-inmortal-apk-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
           if-no-files-found: error
           retention-days: 14
