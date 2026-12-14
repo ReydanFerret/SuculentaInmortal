@@ -139,6 +139,9 @@
                         <span aria-hidden="true">🖼️</span>
                     </label>
                     <span class="nav-control-caption">Fondo</span>
+                    <button id="clear-wallpapers" class="wallpaper-clear-btn" type="button" aria-label="Eliminar fotos del fondo" title="Eliminar fotos del fondo" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v7m4-7v7"/></svg>
+                    </button>
                 </div>
                 <button id="language-toggle" class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
                     <span id="language-flag" data-language-flag aria-hidden="true">🇺🇸</span>
@@ -389,6 +392,7 @@
     </div>
 
     <dialog id="care-confirm-dialog" class="care-confirm-dialog" aria-labelledby="care-confirm-title" aria-describedby="care-confirm-message">
+        <button id="close-app-dialog" class="app-dialog-close" type="button" aria-label="Cerrar">×</button>
         <h2 id="care-confirm-title">Confirmar cuidado</h2>
         <p id="care-confirm-message">¿Registrar este cuidado ahora?</p>
         <div class="care-confirm-actions">

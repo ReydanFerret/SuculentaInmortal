@@ -276,6 +276,22 @@ input:checked + .toggle-slider:before {
 }
 
 .wallpaper-control:hover { transform: scale(1.08); }
+.wallpaper-clear-btn {
+    display: inline-grid;
+    width: 27px;
+    height: 27px;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.wallpaper-clear-btn:hover { color: #c63838; border-color: #c63838; }
+.wallpaper-clear-btn[hidden] { display: none; }
+.wallpaper-clear-btn svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wallpaper-control input {
     position: absolute;
     inset: 0;
@@ -1916,6 +1932,21 @@ button:hover,
 .care-confirm-dialog::backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); }
 .care-confirm-dialog h2 { margin: 0 2rem 0.65rem 0; font-size: 1.15rem; }
 .care-confirm-dialog p { margin: 0; color: var(--text-secondary); line-height: 1.5; overflow-wrap: anywhere; }
+.app-dialog-close {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+.app-dialog-close:hover { background: var(--bg-tertiary); color: var(--text-color); }
+.care-dialog-cancel[hidden] { display: none; }
 .care-confirm-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.35rem; }
 .care-confirm-actions button { min-height: 42px; padding: 0.65rem 1rem; border-radius: 10px; font-size: 0.92rem; }
 .care-dialog-cancel { border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-color); }

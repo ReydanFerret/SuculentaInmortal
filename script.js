@@ -92,6 +92,7 @@ const contenedorCalendario = document.getElementById('calendar');
 const interruptorTema = document.getElementById('theme-switch');
 const selectorColor = document.getElementById('color-picker');
 const selectorFondo = document.getElementById('wallpaper-picker');
+const botonBorrarFondos = document.getElementById('clear-wallpapers');
 const botonesPestana = document.querySelectorAll('.tab-btn');
 const secciones = document.querySelectorAll('.section');
 const inputArchivoImagen = document.getElementById('plant-image-file');
@@ -119,14 +120,34 @@ function mostrarMensaje(elementId, mensaje, esError = false) {
     }
 }
 
-// Abre una confirmación de la app que se puede aceptar, cancelar o cerrar con Escape.
-function confirmarAccionCuidado(titulo, mensaje) {
-    tituloConfirmacionCuidado.textContent = titulo;
-    mensajeConfirmacionCuidado.textContent = mensaje;
+// Muestra avisos y confirmaciones centrados con botones de aceptar y cancelar.
+function abrirDialogoAplicacion(titulo, mensaje, opciones = {}) {
+    const botonCancelar = dialogoConfirmacionCuidado.querySelector('.care-dialog-cancel');
+    const botonConfirmar = dialogoConfirmacionCuidado.querySelector('.care-dialog-confirm');
+    const botonCerrar = document.getElementById('close-app-dialog');
+    const traducir = texto => window.SuculentaI18n?.traducir(String(texto)) ?? String(texto);
+    tituloConfirmacionCuidado.textContent = traducir(titulo);
+    mensajeConfirmacionCuidado.textContent = traducir(mensaje);
+    botonCancelar.hidden = !opciones.confirmacion;
+    botonCancelar.textContent = traducir(opciones.textoCancelar || 'Cancelar');
+    botonConfirmar.textContent = traducir(opciones.textoConfirmar || (opciones.confirmacion ? 'Confirmar' : 'Aceptar'));
     return new Promise(resolve => {
+        botonCancelar.onclick = () => dialogoConfirmacionCuidado.close('cancel');
+        botonConfirmar.onclick = () => dialogoConfirmacionCuidado.close('confirm');
+        botonCerrar.onclick = () => dialogoConfirmacionCuidado.close('cancel');
         dialogoConfirmacionCuidado.addEventListener('close', () => resolve(dialogoConfirmacionCuidado.returnValue === 'confirm'), { once: true });
         dialogoConfirmacionCuidado.showModal();
     });
+}
+
+// Expone el emergente para mensajes de la app y del actualizador nativo.
+window.mostrarEmergenteApp = mensaje => abrirDialogoAplicacion('Aviso', String(mensaje));
+window.confirmarEmergenteApp = (mensaje, titulo = 'Confirmar acción') =>
+    abrirDialogoAplicacion(titulo, String(mensaje), { confirmacion: true });
+
+// Conserva el nombre usado por las confirmaciones de cuidados ya existentes.
+function confirmarAccionCuidado(titulo, mensaje) {
+    return abrirDialogoAplicacion(titulo, mensaje, { confirmacion: true });
 }
 
 // Muestra un aviso temporal después de guardar y permite cerrarlo manualmente.
@@ -896,6 +917,7 @@ async function guardarFondos(files) {
     db.close();
     configuracion.wallpaperCount = files.length;
     guardarConfiguracion();
+    if (botonBorrarFondos) botonBorrarFondos.hidden = files.length === 0;
 }
 
 async function aplicarFondosGuardados() {
@@ -1370,7 +1392,7 @@ document.querySelectorAll('.delete-btn').forEach(btn => {
         const index = parseInt(e.target.dataset.index, 10);
         const plantaId = plantas[index].id;
 
-        if (!confirm(`¿Seguro que deseas eliminar "${plantas[index].nombre}"?`)) {
+        if (!await window.confirmarEmergenteApp(`¿Seguro que deseas eliminar "${plantas[index].nombre}"?`, 'Confirmar eliminación')) {
             return;
         }
 
@@ -1597,7 +1619,8 @@ async function manejarCargaFotosGaleria(e) {
             return;
         }
         const formData = new FormData();
-        archivos.forEach(archivo => formData.append("fotosgaleria", archivo));
+        // El sufijo + le indica a PocketBase que agregue las fotos sin reemplazar las existentes.
+        archivos.forEach(archivo => formData.append("fotosgaleria+", archivo));
         await pb.collection("plantas").update(planta.id, formData);
 
         entrada.value = "";
@@ -1644,7 +1667,7 @@ async function manejarEliminacionFotoGaleria(e) {
 
     if (!planta || !fotosActuales[indiceFoto]) return;
 
-    if (!confirm("¿Eliminar esta foto de la galería?")) return;
+    if (!await window.confirmarEmergenteApp("¿Eliminar esta foto de la galería?", 'Confirmar eliminación')) return;
 
     try {
 
@@ -2399,7 +2422,7 @@ async function procesarColaOffline() {
         if (!versionBase || modificadosEnEstaCola.has(idLocal)) return true;
         const remoto = await pb.collection('plantas').getOne(idRemoto);
         if (!remoto.updated || remoto.updated === versionBase) return true;
-        return confirm(`“${remoto.nombre}” cambió en otro dispositivo desde que guardaste sin conexión. Aceptar conserva esta versión; Cancelar descarta este cambio pendiente y carga la versión del servidor.`);
+        return window.confirmarEmergenteApp(`“${remoto.nombre}” cambió en otro dispositivo desde que guardaste sin conexión. Aceptar conserva esta versión; Cancelar descarta este cambio pendiente y carga la versión del servidor.`, 'Resolver conflicto');
     };
     for (let indice = 0; indice < cola.length; indice++) {
         const op = cola[indice];
@@ -2455,7 +2478,8 @@ async function procesarColaOffline() {
                 const remoteId = idsLocales[op.idLocal] || op.idLocal;
                 if (!await comprobarConflicto(op.idLocal, remoteId, op.versionBase)) continue;
                 const fd = new FormData();
-                (op.fotos || []).forEach((foto, i) => fd.append('fotosgaleria', archivoDesdeDataURL(foto, `galeria-${i + 1}.jpg`)));
+                // Mantiene las fotos anteriores al sincronizar cargas de galería hechas sin conexión.
+                (op.fotos || []).forEach((foto, i) => fd.append('fotosgaleria+', archivoDesdeDataURL(foto, `galeria-${i + 1}.jpg`)));
                 await pb.collection('plantas').update(remoteId, fd);
                 modificadosEnEstaCola.add(op.idLocal);
             } else if (op.tipo === 'galeria-eliminar') {
@@ -2668,7 +2692,7 @@ function renderizarDiario() {
         }
     }));
     contenedor.querySelectorAll('.diary-delete-button').forEach(button => button.addEventListener('click', async () => {
-        if (!confirm('¿Eliminar esta entrada del diario?')) return;
+        if (!await window.confirmarEmergenteApp('¿Eliminar esta entrada del diario?', 'Confirmar eliminación')) return;
         const id = button.dataset.recordId;
         const entrada = diarioNube.find(item => item.id === id);
         try {
@@ -2799,7 +2823,7 @@ async function exportarRespaldo() {
 async function importarRespaldo(archivo) {
     if (!archivo || !usuarioActual || !navigator.onLine) { alert('Para importar un respaldo necesitas iniciar sesión y tener conexión a PocketBase.'); return; }
     if (archivo.size > 40 * 1024 * 1024) { alert('El respaldo supera el límite de 40 MB.'); return; }
-    if (!confirm('Se agregarán copias de las plantas y registros de este respaldo a tu cuenta. Los datos existentes no se reemplazarán. ¿Continuar?')) return;
+    if (!await window.confirmarEmergenteApp('Se agregarán copias de las plantas y registros de este respaldo a tu cuenta. Los datos existentes no se reemplazarán. ¿Continuar?', 'Importar respaldo')) return;
     try {
         const respaldo = JSON.parse(await archivo.text());
         if (respaldo.formato !== 'suculenta-inmortal-respaldo' || respaldo.version !== 1) throw new Error('El archivo no es un respaldo compatible de Suculenta Inmortal.');
@@ -3306,7 +3330,7 @@ async function inicializar() {
     });
     document.querySelectorAll('.feature-records').forEach(lista => lista.addEventListener('click', async event => {
         const boton = event.target.closest('.feature-delete-btn');
-        if (!boton || !confirm('¿Eliminar este registro?')) return;
+        if (!boton || !await window.confirmarEmergenteApp('¿Eliminar este registro?', 'Confirmar eliminación')) return;
         const propiedad = boton.dataset.kind === 'cutting' ? 'esquejes' : 'incidentes_salud';
         const registros = boton.dataset.kind === 'cutting' ? esquejes : registrosSalud;
         try { if (modoLocalActivo || boton.dataset.id.startsWith('local-')) guardarEnColaOffline({ tipo: 'registro-eliminar', coleccion: propiedad, id: boton.dataset.id }); else await pb.collection(propiedad).delete(boton.dataset.id); const actualizados = registros.filter(item => item.id !== boton.dataset.id); if (propiedad === 'esquejes') esquejes = actualizados; else registrosSalud = actualizados; guardarCacheCaracteristica(propiedad === 'esquejes' ? 'esquejes' : 'salud', actualizados); if (propiedad === 'esquejes') renderizarEsquejes(); else renderizarSalud(); }
@@ -3374,16 +3398,30 @@ async function inicializar() {
             }
             botonPruebaWebPush.disabled = true;
             try {
+                if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+                    throw new Error('Permite las notificaciones de este sitio antes de probar el aviso web.');
+                }
+                // Muestra una prueba inmediata en el navegador además de encolar el push remoto.
+                const registroSW = await navigator.serviceWorker.ready;
+                const enIngles = window.SuculentaI18n?.obtenerIdioma() === 'en';
+                await registroSW.showNotification(enIngles ? 'Test notification' : 'Notificación de prueba', {
+                    body: enIngles ? 'Browser notifications are working on this device.' : 'Las notificaciones del navegador funcionan en este dispositivo.',
+                    icon: './img/logo.png',
+                    tag: `prueba-local-${Date.now()}`,
+                    data: { url: './' }
+                });
                 const suscripcion = await sincronizarSuscripcionPush();
-                if (!suscripcion) throw new Error('Inicia sesión para registrar la suscripción web.');
+                if (!suscripcion) throw new Error('Se mostró el aviso local, pero inicia sesión en PocketBase para probar el envío push.');
                 await pb.collection('notificaciones_push').update(suscripcion.id, {
                     user: usuarioActual.id,
                     solicitud_prueba: true
                 });
-                estado.textContent = 'Se solicitó un aviso de prueba; GitHub puede tardar unos minutos en enviarlo.';
+                estado.textContent = 'Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.';
+                await window.mostrarEmergenteApp('Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.');
             } catch (error) {
                 console.warn('No se pudo solicitar el aviso web de prueba.', error);
-                estado.textContent = 'No se pudo solicitar el aviso de prueba. Revisa PocketBase y los secretos de GitHub.';
+                estado.textContent = error.message || 'No se pudo solicitar el aviso de prueba. Revisa PocketBase y los secretos de GitHub.';
+                await window.mostrarEmergenteApp(error.message || 'No se pudo mostrar la notificación. Revisa el permiso de notificaciones del navegador.');
             } finally {
                 botonPruebaWebPush.disabled = false;
             }
@@ -3452,6 +3490,24 @@ async function inicializar() {
             console.error(error); alert('No se pudieron guardar las fotos en este dispositivo.');
         }
         selectorFondo.value = '';
+    });
+    botonBorrarFondos.hidden = !configuracion.wallpaperCount;
+    botonBorrarFondos.addEventListener('click', async () => {
+        if (!configuracion.wallpaperCount) return;
+        const confirmar = await window.confirmarEmergenteApp(
+            '¿Quitar todas las fotos seleccionadas para el fondo de este dispositivo?',
+            'Eliminar fotos del fondo'
+        );
+        if (!confirmar) return;
+        try {
+            await guardarFondos([]);
+            iniciarRotacionFondos([]);
+            document.body.style.removeProperty('--wallpaper-image');
+            await window.mostrarEmergenteApp('Se quitaron las fotos del fondo.');
+        } catch (error) {
+            console.error(error);
+            alert('No se pudieron eliminar las fotos del fondo.');
+        }
     });
     botonCerrarModalDia.addEventListener('click', cerrarModalDia);
     modalDia.addEventListener('click', (e) => {

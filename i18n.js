@@ -11,6 +11,19 @@
         'Crear Cuenta': 'Create account', 'Empieza a gestionar tus plantas': 'Start managing your plants',
         'Confirmar contraseña': 'Confirm password',
         'Idioma de la cuenta': 'Account language',
+        'Aviso': 'Notice', 'Confirmar acción': 'Confirm action',
+        'Confirmar cuidado': 'Confirm care', 'Deshacer cuidado': 'Undo care',
+        'Confirmar eliminación': 'Confirm deletion', 'Resolver conflicto': 'Resolve conflict',
+        'Aceptar': 'Accept', 'Cancelar': 'Cancel', 'Cerrar': 'Close', 'Eliminar fotos del fondo': 'Remove background photos',
+        '¿Quitar todas las fotos seleccionadas para el fondo de este dispositivo?': 'Remove all selected background photos from this device?',
+        'Se quitaron las fotos del fondo.': 'Background photos were removed.',
+        'Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.': 'A notification was shown on this device and a push test was requested. It may take a few minutes.',
+        'No se pudo mostrar la notificación. Revisa el permiso de notificaciones del navegador.': 'Could not show the notification. Check the browser notification permission.',
+        'Actualización disponible': 'Update available',
+        'Activa los recordatorios antes de solicitar la prueba web.': 'Enable reminders before requesting a web test.',
+        'Permite las notificaciones de este sitio antes de probar el aviso web.': 'Allow notifications for this site before testing the web alert.',
+        'Se mostró el aviso local, pero inicia sesión en PocketBase para probar el envío push.': 'The local notification was shown, but sign in to PocketBase to test push delivery.',
+        'No se pudo solicitar el aviso de prueba. Revisa PocketBase y los secretos de GitHub.': 'Could not request the test notification. Check PocketBase and the GitHub secrets.',
         'Elige un usuario': 'Choose a username', 'Crea una contraseña': 'Create a password',
         'Repite la contraseña': 'Repeat your password', 'Volver a login': 'Back to sign in',
         'Abrir menú': 'Open menu', 'Panel de Control': 'Dashboard', 'Galería de Fotos': 'Photo gallery',
@@ -398,7 +411,11 @@
 
     const alertaOriginal = window.alert.bind(window);
     const confirmacionOriginal = window.confirm.bind(window);
-    window.alert = mensaje => alertaOriginal(window.SuculentaI18n.traducir(mensaje));
+    window.alert = mensaje => {
+        const traducido = window.SuculentaI18n.traducir(mensaje);
+        if (typeof window.mostrarEmergenteApp === 'function') return window.mostrarEmergenteApp(traducido);
+        return alertaOriginal(traducido);
+    };
     window.confirm = mensaje => confirmacionOriginal(window.SuculentaI18n.traducir(mensaje));
 
     document.addEventListener('DOMContentLoaded', () => {

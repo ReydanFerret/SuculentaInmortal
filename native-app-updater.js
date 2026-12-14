@@ -28,7 +28,8 @@
         if (!permiso.allowed) {
             actualizacionPendiente = asset;
             abriendoAjustes = true;
-            alert('Android necesita permitir que Suculenta Inmortal instale actualizaciones. Activa “Permitir desde esta fuente” y vuelve a la app; la descarga continuará después.');
+            const mensaje = 'Android necesita permitir que Suculenta Inmortal instale actualizaciones. Activa “Permitir desde esta fuente” y vuelve a la app; la descarga continuará después.';
+            if (window.mostrarEmergenteApp) await window.mostrarEmergenteApp(mensaje); else alert(mensaje);
             await updater.openInstallSettings();
             return;
         }
@@ -60,7 +61,10 @@
                 throw new Error('La APK o su huella de verificación no está disponible en la última versión.');
             }
 
-            const aceptar = confirm(`Hay una actualización de Suculenta Inmortal (${version}). ¿Descargarla e iniciar la instalación? Android te pedirá confirmar la instalación.`);
+            const mensaje = `Hay una actualización de Suculenta Inmortal (${version}). ¿Descargarla e iniciar la instalación? Android te pedirá confirmar la instalación.`;
+            const aceptar = window.confirmarEmergenteApp
+                ? await window.confirmarEmergenteApp(mensaje, 'Actualización disponible')
+                : confirm(mensaje);
             if (!aceptar) {
                 // Posponer solo durante esta sesión y volver a comprobar al abrir la app de nuevo.
                 actualizacionPospuestaEnEstaSesion = true;
@@ -71,7 +75,8 @@
             try {
                 await instalarAPK(apk);
             } catch (error) {
-                alert(error.message || 'No se pudo descargar la actualización.');
+                const mensajeError = error.message || 'No se pudo descargar la actualización.';
+                if (window.mostrarEmergenteApp) await window.mostrarEmergenteApp(mensajeError); else alert(mensajeError);
                 return;
             }
         } catch (error) {
@@ -88,14 +93,16 @@
             const permiso = await updater.canInstallPackages();
             if (!permiso.allowed) {
                 actualizacionPendiente = null;
-                alert('No se habilitó la instalación desde esta fuente. Puedes volver a intentarlo cuando quieras.');
+                const mensaje = 'No se habilitó la instalación desde esta fuente. Puedes volver a intentarlo cuando quieras.';
+                if (window.mostrarEmergenteApp) await window.mostrarEmergenteApp(mensaje); else alert(mensaje);
                 return;
             }
             await instalarAPK(actualizacionPendiente);
         } catch (error) {
             actualizacionPendiente = null;
             console.warn('No se pudo instalar la actualización de Android.', error);
-            alert(error.message || 'No se pudo iniciar la actualización.');
+            const mensajeError = error.message || 'No se pudo iniciar la actualización.';
+            if (window.mostrarEmergenteApp) await window.mostrarEmergenteApp(mensajeError); else alert(mensajeError);
         }
     }
 
