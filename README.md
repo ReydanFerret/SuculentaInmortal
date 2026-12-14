@@ -7,7 +7,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 ## Qué puedes hacer
 
 - Registrar plantas con nombre, especie, ubicación, notas, foto, frecuencia de riego y fertilización y necesidad de luz.
-- Consultar el calendario de riego y fertilización, registrar cuidados realizados y ver el historial de cada planta.
+- Consultar el calendario de riego y fertilización, registrar cuidados realizados, deshacer el último registro por error y ver el historial de cada planta.
 - Buscar y filtrar plantas, y ver la galería de fotos.
 - Llevar un diario de crecimiento con texto y fotos. Cuando hay dos o más fotos, elegir dos fechas y compararlas lado a lado.
 - Registrar temperatura y humedad por planta. El diario muestra avisos orientativos de frío, calor y humedad elevada según la última medición y la ubicación registrada. No consulta pronósticos meteorológicos ni sensores automáticamente.

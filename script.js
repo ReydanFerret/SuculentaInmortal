@@ -47,6 +47,7 @@ const CLAVE_PERFIL_LOCAL = 'suculenta-perfil-local';
 const CLAVE_MODO_LOCAL = 'suculenta-modo-local';
 let plantas = [];
 let registrosCuidado = [];
+const PREFIJO_METADATOS_DESHACER_CUIDADO = '__suculenta-undo__:';
 let diarioNube = [];
 let medicionesAmbiente = [];
 let esquejes = [];
@@ -464,8 +465,110 @@ function mezclarDiariosPendientes() {
 function mezclarCuidadosPendientes() {
     leerColaOffline().filter(op => op.tipo === 'cuidado').forEach(op => {
         const existe = registrosCuidado.some(item => item.pending && item.planta === op.plantaId && item.fecha === op.fecha && item.tipo === op.tipoCuidado);
-        if (!existe) registrosCuidado.push({ id: `local-${op.queuedAt || op.fecha}-${op.tipoCuidado}`, planta: op.plantaId, fecha: op.fecha, tipo: op.tipoCuidado, pending: true });
+        if (!existe) registrosCuidado.push({ id: `local-${op.queuedAt || op.fecha}-${op.tipoCuidado}`, planta: op.plantaId, fecha: op.fecha, tipo: op.tipoCuidado, nota: op.nota || '', grupoDeshacer: op.grupoDeshacer, pending: true });
     });
+}
+
+// Lee el dato interno que permite restaurar la fecha anterior sin mostrarlo en el historial.
+function leerMetadatosDeshacerCuidado(registro) {
+    if (typeof registro?.nota !== 'string' || !registro.nota.startsWith(PREFIJO_METADATOS_DESHACER_CUIDADO)) return null;
+    try { return JSON.parse(registro.nota.slice(PREFIJO_METADATOS_DESHACER_CUIDADO.length)); }
+    catch { return null; }
+}
+
+// Crea metadatos privados dentro del campo de nota que ya existe en la colección cuidados.
+function crearNotaDeshacerCuidado(grupo, tipo, fechaAnterior) {
+    return `${PREFIJO_METADATOS_DESHACER_CUIDADO}${JSON.stringify({ grupo, fechaAnterior: fechaAnterior || null })}`;
+}
+
+// Deshace el último grupo de cuidados registrado para una planta.
+async function deshacerUltimoCuidado(plantaId) {
+    const planta = plantas.find(item => item.id === plantaId);
+    if (!planta) return;
+
+    const historico = registrosCuidado
+        .filter(registro => registro.planta === plantaId || registro.plantaId === plantaId)
+        .sort((a, b) => new Date(b.created || b.fecha || 0) - new Date(a.created || a.fecha || 0));
+    const ultimo = historico[0];
+    if (!ultimo) return;
+
+    const metadatosUltimo = leerMetadatosDeshacerCuidado(ultimo);
+    const registrosADeshacer = metadatosUltimo?.grupo
+        ? historico.filter(registro => leerMetadatosDeshacerCuidado(registro)?.grupo === metadatosUltimo.grupo)
+        : historico.filter(registro => registro.fecha === ultimo.fecha);
+    if (!registrosADeshacer.length) return;
+
+    const fechaTexto = formatearFechaGuardada(ultimo.fecha);
+    if (!confirm(`¿Deshacer el último cuidado de “${planta.nombre}” registrado el ${fechaTexto}?`)) return;
+
+    const camposPorTipo = {
+        riego: 'fechaultimoriego',
+        fertilizacion: 'fechaultimafertilizacion',
+        fertilizacion_liquida: 'fechaultimafertilizacionliquida'
+    };
+    const restaurar = {};
+    const anteriores = {};
+    for (const registro of registrosADeshacer) {
+        const campo = camposPorTipo[registro.tipo];
+        if (!campo) continue;
+        const meta = leerMetadatosDeshacerCuidado(registro);
+        let fechaAnterior = meta?.fechaAnterior;
+        if (!meta) {
+            const instanteRegistro = new Date(registro.created || registro.fecha);
+            const anterior = historico.find(item => item.tipo === registro.tipo && new Date(item.created || item.fecha) < instanteRegistro);
+            fechaAnterior = anterior?.fecha || planta.created || planta.fechacreacion || null;
+        }
+        restaurar[campo] = fechaAnterior || null;
+        anteriores[campo] = planta[campo] || null;
+    }
+    if (!Object.keys(restaurar).length) return;
+
+    const cola = leerColaOffline();
+    const todasPendientes = registrosADeshacer.every(registro => registro.pending);
+    if (todasPendientes) {
+        const grupos = new Set(registrosADeshacer.map(registro => leerMetadatosDeshacerCuidado(registro)?.grupo).filter(Boolean));
+        const tipos = new Set(registrosADeshacer.map(registro => registro.tipo));
+        guardarRegistrosLocales('suculenta-cola-offline', cola.filter(op => !(op.tipo === 'cuidado' && op.plantaId === plantaId && (grupos.has(op.grupoDeshacer) || (!op.grupoDeshacer && tipos.has(op.tipoCuidado) && op.fecha === ultimo.fecha)))));
+        actualizarEstadoSincronizacion();
+        registrosCuidado = registrosCuidado.filter(registro => !registrosADeshacer.includes(registro));
+        Object.assign(planta, restaurar);
+        localStorage.setItem(claveLocal('suculenta-cuidados-cache'), JSON.stringify(registrosCuidado));
+        localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
+        renderizarVistasPrincipales();
+        return;
+    }
+
+    if (modoLocalActivo || !navigator.onLine) {
+        alert('Este cuidado ya está sincronizado y necesitas conexión para deshacerlo.');
+        return;
+    }
+
+    try {
+        await pb.collection('plantas').update(plantaId, restaurar);
+        try {
+            for (const registro of registrosADeshacer) {
+                if (!registro.pending && !String(registro.id).startsWith('local-')) {
+                    await pb.collection('cuidados').delete(registro.id);
+                }
+            }
+        } catch (error) {
+            await pb.collection('plantas').update(plantaId, anteriores);
+            throw error;
+        }
+        if (registrosADeshacer.some(registro => registro.pending)) {
+            const grupos = new Set(registrosADeshacer.map(registro => leerMetadatosDeshacerCuidado(registro)?.grupo).filter(Boolean));
+            const tipos = new Set(registrosADeshacer.map(registro => registro.tipo));
+            guardarRegistrosLocales('suculenta-cola-offline', cola.filter(op => !(op.tipo === 'cuidado' && op.plantaId === plantaId && (grupos.has(op.grupoDeshacer) || (!op.grupoDeshacer && tipos.has(op.tipoCuidado) && op.fecha === ultimo.fecha)))));
+            actualizarEstadoSincronizacion();
+        }
+        Object.assign(planta, restaurar);
+        registrosCuidado = registrosCuidado.filter(registro => !registrosADeshacer.includes(registro));
+        localStorage.setItem(claveLocal('suculenta-cuidados-cache'), JSON.stringify(registrosCuidado));
+        renderizarVistasPrincipales();
+    } catch (error) {
+        console.error('No se pudo deshacer el último cuidado.', error);
+        alert('No se pudo deshacer el cuidado. Comprueba la conexión e inténtalo de nuevo.');
+    }
 }
 
 async function migrarDiarioLocalAntiguo() {
@@ -1095,6 +1198,7 @@ function renderizarPlantas() {
         const ultimoRiegoTexto = formatearFechaGuardada(planta.fechaultimoriego);
         const ultimaFertilizacionSecaTexto = formatearFechaGuardada(planta.fechaultimafertilizacion);
         const ultimaFertilizacionLiquidaTexto = formatearFechaGuardada(planta.fechaultimafertilizacionliquida);
+        const tieneCuidadosParaDeshacer = registrosCuidado.some(registro => registro.planta === planta.id || registro.plantaId === planta.id);
         const card = document.createElement('div');
 
         card.className = 'plant-card';
@@ -1175,6 +1279,12 @@ function renderizarPlantas() {
                         </button>
                         <span class="care-action-label">Todo</span>
                         </div>
+                        <div class="care-action-item">
+                            <button class="undo-care-btn" data-plant-id="${escaparHTML(planta.id)}" type="button" aria-label="Deshacer el último cuidado de ${nombreSeguro}" title="Deshacer cuidado" ${tieneCuidadosParaDeshacer ? '' : 'disabled'}>
+                                <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7v6h6M4 13a8 8 0 1 0 2.4-5.7L3 10"/></svg>
+                            </button>
+                            <span class="care-action-label">Deshacer</span>
+                        </div>
                         <button class="edit-btn" data-index="${index}" type="button">Editar</button>
                         <button class="delete-btn" data-index="${index}" type="button">Eliminar</button>
                     </div>
@@ -1189,6 +1299,8 @@ function renderizarPlantas() {
         const idx = Number(btn.dataset.index);
         await marcarAccionRealizada(idx, btn.dataset.care, new Date());
     }));
+
+    document.querySelectorAll('.undo-care-btn').forEach(btn => btn.addEventListener('click', () => deshacerUltimoCuidado(btn.dataset.plantId)));
 
 document.querySelectorAll('.delete-btn').forEach(btn => {
     btn.addEventListener('click', async (e) => {
@@ -1893,6 +2005,7 @@ async function marcarAccionRealizada(index, tipo, fecha) {
     if (!planta) return;
 
     const fechaISO = fecha.toISOString();
+    const grupoDeshacer = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
     const cambios = {};
 
@@ -1916,21 +2029,24 @@ async function marcarAccionRealizada(index, tipo, fecha) {
     const eventos = [];
 
     if (registrarRiego) {
+        const fechaAnterior = planta.fechaultimoriego || null;
         planta.fechaultimoriego = fechaISO;
         cambios.fechaultimoriego = fechaISO;
-        eventos.push('riego');
+        eventos.push({ tipo: 'riego', campo: 'fechaultimoriego', fechaAnterior });
     }
 
     if (registrarSeco && usaFertilizanteSeco(planta)) {
+        const fechaAnterior = planta.fechaultimafertilizacion || null;
         planta.fechaultimafertilizacion = fechaISO;
         cambios.fechaultimafertilizacion = fechaISO;
-        eventos.push('fertilizacion');
+        eventos.push({ tipo: 'fertilizacion', campo: 'fechaultimafertilizacion', fechaAnterior });
     }
 
     if (registrarLiquido && usaFertilizanteLiquido(planta)) {
+        const fechaAnterior = planta.fechaultimafertilizacionliquida || null;
         planta.fechaultimafertilizacionliquida = fechaISO;
         cambios.fechaultimafertilizacionliquida = fechaISO;
-        eventos.push('fertilizacion_liquida');
+        eventos.push({ tipo: 'fertilizacion_liquida', campo: 'fechaultimafertilizacionliquida', fechaAnterior });
     }
 
     if (Object.keys(cambios).length === 0) return;
@@ -1942,25 +2058,36 @@ async function marcarAccionRealizada(index, tipo, fecha) {
             cambios
         );
         planta.updated = actualizado.updated;
-        for (const tipoCuidado of eventos) {
-            const registro = await pb.collection('cuidados').create({ user: usuarioActual.id, planta: planta.id, tipo: tipoCuidado, fecha: fechaISO, nota: '' });
+        for (const evento of eventos) {
+            const nota = crearNotaDeshacerCuidado(grupoDeshacer, evento.tipo, evento.fechaAnterior);
+            const registro = await pb.collection('cuidados').create({ user: usuarioActual.id, planta: planta.id, tipo: evento.tipo, fecha: fechaISO, nota });
             registrosCuidado.unshift(registro);
         }
         localStorage.setItem(claveLocal('suculenta-cuidados-cache'), JSON.stringify(registrosCuidado));
 
         renderizarVistasPrincipales();
-
-        mostrarModalDia(fecha);
+        cerrarModalDia();
+        alert('Cuidado registrado correctamente.');
 
     } catch (error) {
 
         console.error(error);
         if (modoLocalActivo || !navigator.onLine || error.status === 0 || error.name === 'TypeError') {
-            eventos.forEach(tipoCuidado => guardarEnColaOffline({ tipo: 'cuidado', plantaId: planta.id, tipoCuidado, fecha: fechaISO, cambios, versionBase: planta.updated }));
+            eventos.forEach(evento => guardarEnColaOffline({
+                tipo: 'cuidado',
+                plantaId: planta.id,
+                tipoCuidado: evento.tipo,
+                fecha: fechaISO,
+                nota: crearNotaDeshacerCuidado(grupoDeshacer, evento.tipo, evento.fechaAnterior),
+                grupoDeshacer,
+                cambios,
+                versionBase: planta.updated
+            }));
             mezclarCuidadosPendientes();
             localStorage.setItem(claveLocal('suculenta-cuidados-cache'), JSON.stringify(registrosCuidado));
             localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
             renderizarVistasPrincipales();
+            cerrarModalDia();
             alert('Cuidado guardado en este dispositivo; se sincronizará cuando vuelva la conexión.');
             return;
         }
@@ -2351,7 +2478,10 @@ function renderizarDiario() {
                 <button type="submit">Guardar entrada</button>
             </form>
             <h4>Historial de cuidados</h4>
-            <div class="care-history">${cuidados.length ? cuidados.map(c => `<p><time>${escaparHTML(formatearFechaGuardada(c.fecha))}</time> · ${escaparHTML(obtenerTextoTipoActividad(c.tipo))}${c.pending ? ' · pendiente de sincronizar' : ''}${c.nota ? ` · <span data-no-translate>${escaparHTML(c.nota)}</span>` : ''}</p>`).join('') : '<p class="empty-state">Todavía no hay cuidados registrados.</p>'}</div>
+            <div class="care-history">${cuidados.length ? cuidados.map(c => {
+                const notaVisible = c.nota && !c.nota.startsWith(PREFIJO_METADATOS_DESHACER_CUIDADO) ? ` · <span data-no-translate>${escaparHTML(c.nota)}</span>` : '';
+                return `<p><time>${escaparHTML(formatearFechaGuardada(c.fecha))}</time> · ${escaparHTML(obtenerTextoTipoActividad(c.tipo))}${c.pending ? ' · pendiente de sincronizar' : ''}${notaVisible}</p>`;
+            }).join('') : '<p class="empty-state">Todavía no hay cuidados registrados.</p>'}</div>
             <div class="diary-entries">${entradas.length ? entradas.map((entrada, entryIndex) => `<article class="diary-entry">
                 <time>${escaparHTML(formatearFechaGuardada(entrada.fecha || entrada.date))}</time>${entrada.pending ? '<small> · pendiente de sincronizar</small>' : ''}<p data-no-translate>${escaparHTML(entrada.texto ?? entrada.text ?? '')}</p>
                 ${obtenerFotoDiarioURL(entrada) ? `<button class="diary-photo-button" type="button" data-record-id="${escaparHTML(entrada.id)}"><img src="${escaparHTML(obtenerFotoDiarioURL(entrada))}" alt="Foto del diario de ${escaparHTML(planta.nombre)}"></button>` : ''}

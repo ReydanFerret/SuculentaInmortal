@@ -1869,6 +1869,9 @@ button:hover,
 .care-history p { margin: 0; padding: 0.55rem 0.7rem; border-radius: 8px; background: var(--bg-tertiary); }
 .care-history time { color: var(--text-secondary); }
 .care-done-btn { display: inline-flex; width: 44px; height: 44px; min-width: 44px; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); cursor: pointer; }
+.undo-care-btn { display: inline-flex; width: 44px; height: 44px; min-width: 44px; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); cursor: pointer; }
+.undo-care-btn:hover:not(:disabled) { border-color: var(--accent); }
+.undo-care-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .care-done-btn:hover { border-color: var(--accent); }
 .care-action-icon { width: 1.5rem; height: 1.5rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .care-all-btn { border-color: #d6ad32; background: #fff8dc; color: #735600; }

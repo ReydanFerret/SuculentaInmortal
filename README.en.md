@@ -7,7 +7,7 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 ## Features
 
 - Keep plant records with names, species, locations, notes, photos, watering and fertilizing schedules, and light needs.
-- View watering and fertilizing schedules, log completed care, and review each plant's history.
+- View watering and fertilizing schedules, log completed care, undo the latest care entry if needed, and review each plant's history.
 - Search and filter plants, and browse the photo gallery.
 - Keep a growth journal with notes and photos. When a plant has at least two photos, compare two dates side by side.
 - Record temperature and humidity for each plant. The journal shows general cold, heat, and high-humidity notices based on the latest measurement and saved location. It does not use weather forecasts or automatically read sensors.
