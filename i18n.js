@@ -130,6 +130,8 @@
         'Próximo riego estimado en': 'Next watering estimated in',
         'Todavía no registraste': 'You have not logged',
         '¿Eliminar este registro?': 'Delete this record?',
+        '¿Eliminar esta foto de la galería?': 'Delete this photo from the gallery?',
+        '¿Eliminar esta entrada del diario?': 'Delete this journal entry?',
         '¿Seguro que deseas eliminar': 'Are you sure you want to delete',
         'Planta eliminada': 'Plant deleted', 'Corte reciente': 'Fresh cutting',
         'Organiza tus plantas y lleva el control de sus riegos, fertilización, cuidados y salud.': 'Organize your plants and track watering, fertilizing, care, and health.',

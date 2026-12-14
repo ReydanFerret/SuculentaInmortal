@@ -2778,17 +2778,29 @@ function generarAlertasClimaticas(planta, medicion) {
     return alertas.map(alerta => `<p class="climate-alert climate-alert-${alerta.nivel}" role="status">${escaparHTML(alerta.mensaje)}</p>`).join('');
 }
 
-async function archivoComoDataURL(url) {
+async function archivoComoDataURL(url, nombreArchivo = 'archivo') {
     const opciones = url.startsWith(POCKETBASE_URL)
-        ? { headers: cabecerasAccesoTunel() }
-        : undefined;
-    const respuesta = await fetch(url, opciones);
-    if (!respuesta.ok) throw new Error('No se pudo incluir una foto en el respaldo.');
+        ? { headers: cabecerasAccesoTunel(), cache: 'no-store' }
+        : { cache: 'no-store' };
+    let respuesta;
+    // Reintenta fallos transitorios para evitar que una foto deje incompleto todo el respaldo.
+    for (let intento = 0; intento < 3; intento++) {
+        try {
+            respuesta = await fetch(url, opciones);
+            if (respuesta.ok) break;
+            if (respuesta.status < 500 || intento === 2) {
+                throw new Error(`No se pudo incluir la foto "${nombreArchivo}" en el respaldo (HTTP ${respuesta.status}).`);
+            }
+        } catch (error) {
+            if (intento === 2 || error.message.includes('No se pudo incluir')) throw error;
+        }
+        await new Promise(resolve => setTimeout(resolve, 350 * (intento + 1)));
+    }
     const blob = await respuesta.blob();
     return await new Promise((resolve, reject) => {
         const lector = new FileReader();
         lector.onload = () => resolve(lector.result);
-        lector.onerror = reject;
+        lector.onerror = () => reject(new Error(`No se pudo leer la foto "${nombreArchivo}" para el respaldo.`));
         lector.readAsDataURL(blob);
     });
 }
@@ -2804,14 +2816,25 @@ async function exportarRespaldo() {
             const archivos = {};
             for (const campo of campos) {
                 const nombres = Array.isArray(registro[campo]) ? registro[campo] : (registro[campo] ? [registro[campo]] : []);
-                archivos[campo] = await Promise.all(nombres.map(async nombre => ({ nombre, data: await archivoComoDataURL(pb.files.getURL(registro, nombre)) })));
+                archivos[campo] = [];
+                // Descarga cada archivo por turno para no saturar la conexión en galerías con varias fotos.
+                for (const nombre of nombres) {
+                    archivos[campo].push({ nombre, data: await archivoComoDataURL(pb.files.getURL(registro, nombre), nombre) });
+                }
             }
             return archivos;
         };
-        const plantasExportadas = await Promise.all(registrosPlantas.map(async registro => ({ ...registro, __archivos: await adjuntarArchivos(registro, ['imagen', 'fotosgaleria']) })));
-        const diarioExportado = await Promise.all(diarioNube.map(async registro => registro.fotoData
-            ? ({ ...registro, __archivos: { foto: [{ nombre: 'diario.jpg', data: registro.fotoData }] } })
-            : ({ ...registro, __archivos: await adjuntarArchivos(registro, ['foto']) })));
+        const plantasExportadas = [];
+        for (const registro of registrosPlantas) {
+            plantasExportadas.push({ ...registro, __archivos: await adjuntarArchivos(registro, ['imagen', 'fotosgaleria']) });
+        }
+        const diarioExportado = [];
+        for (const registro of diarioNube) {
+            const copia = registro.fotoData
+                ? { ...registro, __archivos: { foto: [{ nombre: 'diario.jpg', data: registro.fotoData }] } }
+                : { ...registro, __archivos: await adjuntarArchivos(registro, ['foto']) };
+            diarioExportado.push(copia);
+        }
         const respaldo = {
             formato: 'suculenta-inmortal-respaldo', version: 1, generado: new Date().toISOString(),
             plantas: plantasExportadas,
