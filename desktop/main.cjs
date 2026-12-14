@@ -191,24 +191,33 @@ function configurarActualizacionesWindows(window) {
     const intervaloReintento = 15 * 60 * 1000;
     let ultimaComprobacionExitosa = 0;
     let comprobacionEnCurso = false;
+    let dialogoActualizacionAbierto = false;
+    let versionListaNotificada = null;
 
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.logger = console;
     autoUpdater.on('error', error => console.warn('No se pudo comprobar o descargar una actualización de Windows.', error));
     autoUpdater.on('update-downloaded', async info => {
-        const options = {
-            type: 'info',
-            title: 'Actualización lista',
-            message: `Suculenta Inmortal ${info.version} ya está descargada.`,
-            detail: 'Reinicia ahora para instalarla o elige “Más tarde”; la actualización se instalará al cerrar la app.',
-            buttons: ['Reiniciar y actualizar', 'Más tarde'],
-            defaultId: 0,
-            cancelId: 1,
-            noLink: true
-        };
-        const result = await dialog.showMessageBox(window.isDestroyed() ? undefined : window, options);
-        if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+        if (dialogoActualizacionAbierto || versionListaNotificada === info.version) return;
+        dialogoActualizacionAbierto = true;
+        versionListaNotificada = info.version;
+        try {
+            const options = {
+                type: 'info',
+                title: 'Actualización lista',
+                message: `Suculenta Inmortal ${info.version} ya está descargada.`,
+                detail: 'Reinicia ahora para instalarla o elige “Más tarde”; la actualización se instalará al cerrar la app.',
+                buttons: ['Reiniciar y actualizar', 'Más tarde'],
+                defaultId: 0,
+                cancelId: 1,
+                noLink: true
+            };
+            const result = await dialog.showMessageBox(window.isDestroyed() ? undefined : window, options);
+            if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+        } finally {
+            dialogoActualizacionAbierto = false;
+        }
     });
 
     const comprobarActualizacion = async (forzar = false) => {
