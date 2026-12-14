@@ -118,6 +118,35 @@ for (const suscripcion of suscripciones) {
         fechaHora = fechaYHoraLocales('America/Montevideo');
     }
 
+    // Atiende primero las pruebas solicitadas desde la interfaz, sin depender de plantas vencidas.
+    if (suscripcion.solicitud_prueba === true || suscripcion.solicitud_prueba === 'true') {
+        const enIngles = suscripcion.idioma === 'en';
+        try {
+            await webpush.sendNotification({
+                endpoint: suscripcion.endpoint,
+                keys: { p256dh: suscripcion.clave_publica, auth: suscripcion.clave_auth }
+            }, JSON.stringify({
+                title: enIngles ? 'Test notification' : 'Notificación de prueba',
+                body: enIngles ? 'Web push notifications are reaching this device.' : 'Los avisos web están llegando a este dispositivo.',
+                tag: `prueba-${fechaHora.fecha}`,
+                url: './'
+            }), { TTL: 3600 });
+            await solicitudPocketBase(`/api/collections/notificaciones_push/records/${suscripcion.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ solicitud_prueba: false })
+            }, tokenAdmin);
+            totalEnviadas++;
+        } catch (error) {
+            if ([404, 410].includes(error.statusCode)) {
+                await solicitudPocketBase(`/api/collections/notificaciones_push/records/${suscripcion.id}`, { method: 'DELETE' }, tokenAdmin);
+            } else {
+                totalFallidas++;
+                console.warn(`No se pudo entregar la prueba a la suscripción ${suscripcion.id}.`);
+            }
+        }
+        continue;
+    }
+
     const plantasUsuario = plantas.filter(planta => planta.user === suscripcion.user);
     const clavesEnviadas = new Set(JSON.parse(suscripcion.avisos_enviados || '[]'));
     const tareas = plantasUsuario.flatMap(planta => {

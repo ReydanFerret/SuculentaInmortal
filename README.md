@@ -14,6 +14,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Seguir esquejes con hasta 10 fotos de progreso y registrar si sobrevivieron al trasplante. Anotar plagas, enfermedades y tratamientos desde «Diario y ambiente».
 - Identificar plantas con Pl@ntNet usando una clave API propia.
 - Configurar recordatorios de riego y fertilización, con hora general o por planta. Android usa notificaciones locales; la web puede recibir push con la pestaña cerrada y Windows permanece en la bandeja mientras avisa.
+- Probar el envío de notificaciones web con el botón «Probar aviso web»; los recordatorios normales solo se envían si hay algún cuidado vencido.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
@@ -71,7 +72,7 @@ La app usa [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbas
 
 Consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) para preparar el esquema y las reglas de acceso de las colecciones.
 
-Para enviar avisos web con la app cerrada, importa también la colección `notificaciones_push` desde `pocketbase_mobile_import.json` con `deleteMissing` desactivado. En GitHub, agrega los secretos `POCKETBASE_SUPERUSER_EMAIL`, `POCKETBASE_SUPERUSER_PASSWORD` y `VAPID_PRIVATE_KEY` siguiendo [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). El repositorio público ejecuta el workflow gratuito `Enviar recordatorios web` cada cinco minutos; las ejecuciones programadas pueden demorarse. Android no depende de GitHub Actions y programa avisos locales en el dispositivo.
+Para enviar avisos web con la app cerrada, importa también la colección `notificaciones_push` desde `pocketbase_mobile_import.json` con `deleteMissing` desactivado. En GitHub, agrega los secretos `POCKETBASE_SUPERUSER_EMAIL`, `POCKETBASE_SUPERUSER_PASSWORD` y `VAPID_PRIVATE_KEY` siguiendo [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). El botón «Probar aviso web» permite comprobar el push sin preparar una planta vencida. El repositorio público ejecuta el workflow gratuito `Enviar recordatorios web` cada cinco minutos; las ejecuciones programadas pueden demorarse. Android no depende de GitHub Actions y programa avisos locales en el dispositivo.
 
 La identificación de plantas requiere una clave de [Pl@ntNet](https://my.plantnet.org/), que se guarda en el dispositivo. La foto seleccionada se envía a ese servicio para su análisis.
 

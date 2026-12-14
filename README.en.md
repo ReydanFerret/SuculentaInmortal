@@ -14,6 +14,7 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 - Track cuttings with up to 10 progress photos and record whether they survived transplanting. Log pests, diseases, and treatments in “Journal and Environment.”
 - Identify plants with Pl@ntNet using your own API key.
 - Set watering and fertilizing reminders for all plants or individual plants. Android uses local notifications; the web app can receive push notifications with its tab closed, and Windows stays in the system tray while sending reminders.
+- Test web push delivery with the “Test web notification” button; regular reminders are sent only when a care task is due.
 - Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
 - Switch the interface between Spanish and English with the US flag button.
 - Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
@@ -71,7 +72,7 @@ The app uses [this PocketBase instance](https://kewfzeqnb8obr0b.ba7w.pocketbasec
 
 See [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) to prepare the collections schema and access rules.
 
-To send web notifications while the app is closed, import the `notificaciones_push` collection from `pocketbase_mobile_import.json` with `deleteMissing` disabled. Add the `POCKETBASE_SUPERUSER_EMAIL`, `POCKETBASE_SUPERUSER_PASSWORD`, and `VAPID_PRIVATE_KEY` secrets in GitHub as described in [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The public repository runs the free `Enviar recordatorios web` workflow every five minutes; scheduled runs may be delayed. Android schedules local notifications on the device and does not depend on GitHub Actions.
+To send web notifications while the app is closed, import the `notificaciones_push` collection from `pocketbase_mobile_import.json` with `deleteMissing` disabled. Add the `POCKETBASE_SUPERUSER_EMAIL`, `POCKETBASE_SUPERUSER_PASSWORD`, and `VAPID_PRIVATE_KEY` secrets in GitHub as described in [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). Use the “Test web notification” button to verify push without preparing an overdue plant. The public repository runs the free `Enviar recordatorios web` workflow every five minutes; scheduled runs may be delayed. Android schedules local notifications on the device and does not depend on GitHub Actions.
 
 Plant identification requires a [Pl@ntNet](https://my.plantnet.org/) API key, which is stored on the device. The selected photo is sent to that service for analysis.
 

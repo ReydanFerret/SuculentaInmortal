@@ -1097,6 +1097,15 @@
       },
       {
         "hidden": false,
+        "id": "bool920000001",
+        "name": "solicitud_prueba",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "bool"
+      },
+      {
+        "hidden": false,
         "id": "autodate920000001",
         "name": "created",
         "onCreate": true,

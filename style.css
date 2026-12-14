@@ -46,6 +46,12 @@ body {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Evita que el contenido detrás del inicio de sesión agregue una segunda barra de desplazamiento. */
+body:has(#login-screen:not(.hidden)),
+body:has(#register-screen:not(.hidden)) {
+    overflow: hidden;
+}
+
 body::before {
     content: '';
     position: fixed;
@@ -663,6 +669,20 @@ button:hover,
     mask-image: url("img/regar.png");
 }
 
+.care-action-mask {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 auto;
+    background-color: #111111;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
 .fertilizing-icon {
     -webkit-mask-image: url("img/abonar.png");
     mask-image: url("img/abonar.png");
@@ -1159,8 +1179,7 @@ button:hover,
     height: 17px;
 }
 
-.liquid-day-icon,
-.liquid-fertilizing-icon {
+.liquid-day-icon {
     border-radius: 50%;
     background: #2563eb;
     color: white;
@@ -1171,15 +1190,8 @@ button:hover,
 }
 
 .liquid-fertilizing-icon {
-    -webkit-mask-image: none;
-    mask-image: none;
-}
-
-.liquid-fertilizing-icon::after {
-    content: 'L';
-    color: white;
-    font-size: 0.78rem;
-    font-weight: 800;
+    -webkit-mask-image: url("img/fertilizante-liquido.svg");
+    mask-image: url("img/fertilizante-liquido.svg");
 }
 
 #galeria-grid {

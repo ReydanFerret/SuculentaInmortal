@@ -1157,13 +1157,13 @@ function renderizarPlantas() {
                     <div class="plant-action-group">
                         <div class="care-action-item">
                             <button class="care-done-btn" data-index="${index}" data-care="riego" type="button" aria-label="Registrar riego para ${nombreSeguro}" title="Regué">
-                                <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5h10.2a3 3 0 0 1 3 3V19H7a3 3 0 0 1-3-3v-5.5Z"/><path d="M14 10.5V7.8A2.8 2.8 0 0 0 11.2 5H9.5M17.2 12h2.3l2.2 2.1M20 17.2v.1M22 19v.1M18.5 19.2v.1"/></svg>
+                                <span class="care-action-mask watering-icon" aria-hidden="true"></span>
                             </button>
                             <span class="care-action-label">Riego</span>
                         </div>
                         ${tieneFertilizanteSeco ? `<div class="care-action-item">
                         <button class="care-done-btn" data-index="${index}" data-care="fertilizacion" type="button" aria-label="Registrar abonado para ${nombreSeguro}" title="Aboné">
-                            <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-45 12 12)"><rect x="5.5" y="2.5" width="13" height="19" rx="6.5"/><path d="M5.7 12h12.6"/></g></svg>
+                            <span class="care-action-mask fertilizing-icon" aria-hidden="true"></span>
                         </button><span class="care-action-label">Abono</span></div>` : ''}
                         ${tieneFertilizanteLiquido ? `<div class="care-action-item">
                         <button class="care-done-btn" data-index="${index}" data-care="fertilizacion_liquida" type="button" aria-label="Registrar fertilizante líquido para ${nombreSeguro}" title="Fertilizante líquido">
@@ -2821,8 +2821,8 @@ async function sincronizarSuscripcionPush() {
         avisos_enviados: existentes.find(item => item.endpoint === suscripcion.endpoint)?.avisos_enviados || '[]'
     };
     const existente = existentes.find(item => item.endpoint === suscripcion.endpoint);
-    if (existente) await coleccion.update(existente.id, datos);
-    else await coleccion.create(datos);
+    if (existente) return coleccion.update(existente.id, datos);
+    return coleccion.create(datos);
 }
 
 function obtenerHoraRecordatorio() {
@@ -3170,6 +3170,32 @@ async function inicializar() {
         }
         document.getElementById('reminder-status').textContent = 'Hora de recordatorio guardada.';
     });
+    const botonPruebaWebPush = document.getElementById('test-web-push');
+    if (botonPruebaWebPush) {
+        botonPruebaWebPush.hidden = location.protocol !== 'https:' || esAndroidCapacitor() || !('PushManager' in window);
+        botonPruebaWebPush.addEventListener('click', async () => {
+            const estado = document.getElementById('reminder-status');
+            if (localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) !== 'true') {
+                estado.textContent = 'Activa los recordatorios antes de solicitar la prueba web.';
+                return;
+            }
+            botonPruebaWebPush.disabled = true;
+            try {
+                const suscripcion = await sincronizarSuscripcionPush();
+                if (!suscripcion) throw new Error('Inicia sesión para registrar la suscripción web.');
+                await pb.collection('notificaciones_push').update(suscripcion.id, {
+                    user: usuarioActual.id,
+                    solicitud_prueba: true
+                });
+                estado.textContent = 'Se solicitó un aviso de prueba; GitHub puede tardar unos minutos en enviarlo.';
+            } catch (error) {
+                console.warn('No se pudo solicitar el aviso web de prueba.', error);
+                estado.textContent = 'No se pudo solicitar el aviso de prueba. Revisa PocketBase y los secretos de GitHub.';
+            } finally {
+                botonPruebaWebPush.disabled = false;
+            }
+        });
+    }
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
         navigator.serviceWorker.register('./sw.js').catch(error => console.warn('No se pudo registrar el service worker.', error));
     }
