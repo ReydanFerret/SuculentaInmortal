@@ -2761,6 +2761,18 @@ function esAndroidCapacitor() {
     return window.Capacitor?.isNativePlatform?.() === true && window.Capacitor?.getPlatform?.() === 'android';
 }
 
+// Detecta Electron para explicar que la app de Windows queda activa en la bandeja.
+function esElectronEscritorio() {
+    return /Electron/i.test(navigator.userAgent);
+}
+
+// Devuelve el estado correcto según el tipo de instalación.
+function mensajeRecordatoriosEnSegundoPlano() {
+    return esElectronEscritorio()
+        ? 'Recordatorios activos mientras la app permanezca en la bandeja.'
+        : 'Avisos de este navegador habilitados, incluso en segundo plano.';
+}
+
 function obtenerPluginNotificaciones() {
     return window.SuculentaLocalNotifications || null;
 }
@@ -2943,6 +2955,12 @@ async function actualizarEstadoRecordatorios() {
     if (!estado) return;
     const activos = localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) === 'true';
     if (boton) boton.textContent = activos ? 'Desactivar recordatorios' : 'Activar recordatorios';
+    if (esElectronEscritorio() && activos && typeof Notification !== 'undefined') {
+        estado.textContent = Notification.permission === 'granted'
+            ? mensajeRecordatoriosEnSegundoPlano()
+            : 'Permite las notificaciones para recibir avisos en la bandeja.';
+        return;
+    }
     if (esAndroidCapacitor()) {
         const plugin = obtenerPluginNotificaciones();
         if (!plugin) { estado.textContent = 'No se pudo inicializar el servicio de notificaciones Android.'; return; }
@@ -3133,7 +3151,7 @@ async function inicializar() {
         await actualizarEstadoRecordatorios();
         try {
             await sincronizarSuscripcionPush();
-            document.getElementById('reminder-status').textContent = 'Avisos de este navegador habilitados, incluso en segundo plano.';
+            document.getElementById('reminder-status').textContent = mensajeRecordatoriosEnSegundoPlano();
         } catch (error) {
             console.warn('No se pudo activar el envío web en segundo plano.', error);
             document.getElementById('reminder-status').textContent = 'Avisos locales activos; no se pudo registrar la entrega en segundo plano. Revisa la colección de notificaciones push en PocketBase.';
@@ -3167,7 +3185,7 @@ async function inicializar() {
     actualizarEstadoRecordatorios();
     if (usuarioActual && localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) === 'true') {
         sincronizarSuscripcionPush().then(() => {
-            document.getElementById('reminder-status').textContent = 'Avisos de este navegador habilitados, incluso en segundo plano.';
+            document.getElementById('reminder-status').textContent = mensajeRecordatoriosEnSegundoPlano();
         }).catch(error => console.warn('No se pudo actualizar la suscripción push.', error));
     }
     window.setInterval(revisarRecordatorios, 15 * 60 * 1000);

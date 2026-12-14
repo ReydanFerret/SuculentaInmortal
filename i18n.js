@@ -230,6 +230,8 @@
         ['Permite las notificaciones para recibir avisos Android.', 'Allow notifications to receive Android reminders.'],
         ['Recordatorios activos mientras la app esté abierta.', 'Reminders are active while the app is open.'],
         ['Avisos de este navegador habilitados, incluso en segundo plano.', 'Browser notifications enabled, including in the background.'],
+        ['Recordatorios activos mientras la app permanezca en la bandeja.', 'Reminders stay active while the app remains in the system tray.'],
+        ['Permite las notificaciones para recibir avisos en la bandeja.', 'Allow notifications to receive reminders in the system tray.'],
         ['No se pudieron activar avisos en segundo plano. Revisa la colección de notificaciones push en PocketBase.', 'Background notifications could not be enabled. Check the push notifications collection in PocketBase.'],
         ['Avisos locales activos; no se pudo registrar la entrega en segundo plano. Revisa la colección de notificaciones push en PocketBase.', 'Local reminders are active, but background delivery could not be registered. Check the push notifications collection in PocketBase.'],
         ['Permiso bloqueado en el navegador.', 'Permission is blocked in the browser.'],
