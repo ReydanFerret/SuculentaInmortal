@@ -2066,6 +2066,7 @@ async function marcarAccionRealizada(index, tipo, fecha) {
         localStorage.setItem(claveLocal('suculenta-cuidados-cache'), JSON.stringify(registrosCuidado));
 
         renderizarVistasPrincipales();
+        // Confirma el registro sin volver a abrir el panel completo del calendario.
         cerrarModalDia();
         alert('Cuidado registrado correctamente.');
 
