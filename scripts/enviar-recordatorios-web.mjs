@@ -138,7 +138,7 @@ for (const suscripcion of suscripciones) {
     const mensaje = JSON.stringify({
         title: enIngles ? 'Plant care reminders' : 'Recordatorios de cuidado',
         body: lineas.join('\n'),
-        tag: `cuidados-${fechaHora.fecha}-${Math.floor(fechaHora.minutos / 5)}`,
+        tag: `cuidados-${fechaHora.fecha}`,
         url: './'
     });
 
