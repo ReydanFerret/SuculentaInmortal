@@ -4,6 +4,10 @@
 
 A responsive web app for organizing succulent care. It can also run as an Android app with Capacitor or as a Windows desktop app with Electron.
 
+## User guide
+
+[Open or download the PDF user guide](output/pdf/Manual_de_usuario_Suculenta_Inmortal.pdf). It has separate Spanish and English indexes and screenshots of the web app, including confirmations, reminders, backups, and the gallery.
+
 ## Features
 
 - Keep plant records with names, species, locations, notes, photos, watering and fertilizing schedules, and light needs.
@@ -18,7 +22,7 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 - Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
 - Switch the interface between Spanish and English with the US flag button.
 - Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
-- Export and import backups of plants and their photos, journal entries, care logs, and measurements. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data. Cuttings and health logs are not included in backups.
+- Export and import JSON backups of plants and their photos, journal entries, care logs, and measurements. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data. Backups are limited to 40 MB, and the app prevents exporting files above that size. Cuttings and health logs are not included in backups.
 - Continue using local data offline and sync pending changes when the connection returns.
 
 ## Requirements

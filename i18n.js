@@ -19,6 +19,7 @@
         'Se quitaron las fotos del fondo.': 'Background photos were removed.',
         'Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.': 'A notification was shown on this device and a push test was requested. It may take a few minutes.',
         'No se pudo mostrar la notificación. Revisa el permiso de notificaciones del navegador.': 'Could not show the notification. Check the browser notification permission.',
+        'El respaldo supera el límite de 40 MB. Quita algunas fotos e inténtalo de nuevo.': 'The backup exceeds the 40 MB limit. Remove some photos and try again.',
         'Actualización disponible': 'Update available',
         'Activa los recordatorios antes de solicitar la prueba web.': 'Enable reminders before requesting a web test.',
         'Permite las notificaciones de este sitio antes de probar el aviso web.': 'Allow notifications for this site before testing the web alert.',

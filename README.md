@@ -4,6 +4,10 @@
 
 Aplicación web adaptable para organizar el cuidado de suculentas. También se puede ejecutar como aplicación Android con Capacitor o como aplicación de escritorio para Windows con Electron.
 
+## Manual de usuario
+
+[Abrir o descargar el manual en PDF](output/pdf/Manual_de_usuario_Suculenta_Inmortal.pdf). Incluye un índice por idioma y capturas de las funciones web en español e inglés, con confirmaciones, recordatorios, respaldo y galería.
+
 ## Qué puedes hacer
 
 - Registrar plantas con nombre, especie, ubicación, notas, foto, frecuencia de riego y fertilización y necesidad de luz.
@@ -18,7 +22,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
-- Exportar e importar respaldos de plantas y sus fotos, diario, cuidados y mediciones. Se requiere iniciar sesión y tener conexión con PocketBase; la importación agrega copias sin reemplazar los datos existentes. Los esquejes y los registros de salud no forman parte del respaldo.
+- Exportar e importar respaldos JSON de plantas y sus fotos, diario, cuidados y mediciones. Se requiere iniciar sesión y tener conexión con PocketBase; la importación agrega copias sin reemplazar los datos existentes. Los respaldos están limitados a 40 MB y la app no permite exportar archivos que superen ese tamaño. Los esquejes y los registros de salud no forman parte del respaldo.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
 
 ## Requisitos

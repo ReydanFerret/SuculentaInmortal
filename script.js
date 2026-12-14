@@ -2844,6 +2844,9 @@ async function exportarRespaldo() {
             ambiente: leerRegistrosLocales('suculenta-ambiente')
         };
         const blob = new Blob([JSON.stringify(respaldo)], { type: 'application/json' });
+        if (blob.size > 40 * 1024 * 1024) {
+            throw new Error('El respaldo supera el límite de 40 MB. Quita algunas fotos e inténtalo de nuevo.');
+        }
         const enlace = document.createElement('a');
         enlace.href = URL.createObjectURL(blob);
         enlace.download = `suculenta-inmortal-${fechaAString(new Date())}.json`;
