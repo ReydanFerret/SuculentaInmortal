@@ -251,6 +251,7 @@
         ['¿Registrar este cuidado ahora?', 'Log this care now?'],
         ['Cuidado registrado correctamente.', 'Care logged successfully.'],
         ['Cerrar aviso', 'Dismiss notice'],
+        ['Mostrar contraseña', 'Show password'], ['Ocultar contraseña', 'Hide password'],
         ['Este cuidado ya está sincronizado y necesitas conexión para deshacerlo.', 'This care is already synced; connect to the internet to undo it.'],
         ['No se pudo deshacer el cuidado. Comprueba la conexión e inténtalo de nuevo.', 'Could not undo the care. Check your connection and try again.'],
         ['riego', 'watering'], ['fertilización', 'fertilizing'], ['fertilizacion', 'fertilizing'],

@@ -153,6 +153,20 @@ function mostrarAvisoCuidado(mensaje) {
     temporizadorAvisoCuidado = setTimeout(() => aviso.classList.remove('visible'), 4000);
 }
 
+// Permite mostrar u ocultar cada contraseña desde su propio campo.
+document.querySelectorAll('.password-toggle').forEach(boton => {
+    boton.addEventListener('click', () => {
+        const campo = boton.parentElement.querySelector('input');
+        const mostrar = campo.type === 'password';
+        campo.type = mostrar ? 'text' : 'password';
+        const etiqueta = mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña';
+        boton.dataset.visible = String(mostrar);
+        boton.setAttribute('aria-pressed', String(mostrar));
+        boton.setAttribute('aria-label', etiqueta);
+        boton.title = etiqueta;
+    });
+});
+
 dialogoConfirmacionCuidado.querySelector('.care-dialog-cancel').addEventListener('click', () => dialogoConfirmacionCuidado.close('cancel'));
 dialogoConfirmacionCuidado.querySelector('.care-dialog-confirm').addEventListener('click', () => dialogoConfirmacionCuidado.close('confirm'));
 dialogoConfirmacionCuidado.addEventListener('cancel', event => {

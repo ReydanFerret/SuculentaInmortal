@@ -1543,6 +1543,31 @@ button:hover,
     transition: all 0.3s ease;
 }
 
+/* Alinea el control de vista dentro de los campos de contraseña. */
+.password-field { position: relative; width: 100%; }
+.login-screen .password-field input { width: 100%; padding-right: 3.1rem; }
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    display: inline-flex;
+    width: 2.2rem;
+    height: 2.2rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.password-toggle:hover { background: var(--border); color: var(--text-color); }
+.password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.password-toggle svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.password-toggle[data-visible="true"] .password-eye-slash { display: none; }
+
 .login-screen .form-group input:focus {
     outline: none;
     border-color: var(--accent);
@@ -1874,13 +1899,22 @@ button:hover,
 .undo-care-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Confirmación accesible de cuidados y aviso breve del resultado. */
 .care-confirm-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
     width: min(440px, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    margin: 0;
     padding: 1.4rem;
+    overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--bg-secondary);
     color: var(--text-color);
     box-shadow: 0 22px 60px rgba(15, 23, 42, 0.28);
+    transform: translate(-50%, -50%);
 }
 .care-confirm-dialog::backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); }
 .care-confirm-dialog h2 { margin: 0 2rem 0.65rem 0; font-size: 1.15rem; }
@@ -1894,8 +1928,8 @@ button:hover,
 .care-action-toast {
     position: fixed;
     z-index: 1000;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    top: 50%;
+    left: 50%;
     display: flex;
     align-items: center;
     gap: 0.8rem;
@@ -1907,11 +1941,11 @@ button:hover,
     color: var(--text-color);
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translate(-50%, calc(-50% + 0.5rem));
     pointer-events: none;
     transition: opacity 0.18s ease, transform 0.18s ease;
 }
-.care-action-toast.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.care-action-toast.visible { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
 .care-action-toast button { flex: 0 0 auto; padding: 0.3rem 0.5rem; border-radius: 8px; background: transparent; color: var(--text-secondary); }
 .care-action-toast button:hover { background: var(--bg-tertiary); color: var(--text-color); }
 .care-done-btn:hover { border-color: var(--accent); }
