@@ -4,6 +4,8 @@ La app usa el servidor PocketBase Mobile indicado en `script.js`. Para activar h
 
 **No ejecutes SQL `CREATE TABLE` directamente contra PocketBase.** PocketBase crea las tablas y mantiene sus reglas y metadatos cuando guardas colecciones. La migración oficial [1794400000_suculenta_features.js](pb_migrations/1794400000_suculenta_features.js) automatiza los cambios si puedes copiarla al directorio `pb_migrations` de la instancia y aplicar migraciones con el ejecutable PocketBase (`migrate up`, o reiniciando una instancia con migraciones automáticas). Si PocketBase Mobile no ofrece acceso a ese directorio ni a `migrate up`, usa las instrucciones de este documento en el panel. Haz una copia de seguridad antes de modificar el esquema.
 
+La migración [1794600000_suculenta_gallery_health_photos.js](pb_migrations/1794600000_suculenta_gallery_health_photos.js) agrega fechas para las fotos de galería y hasta 10 fotos a cada registro de salud. Si no puedes aplicar migraciones, vuelve a importar el JSON actualizado con `deleteMissing: false`.
+
 ## Importación desde PocketBase Mobile
 
 El archivo [pocketbase_mobile_import.json](pocketbase_mobile_import.json) está preparado con el esquema exportado de esta instancia: conserva `plantas` y sus campos existentes, agrega los campos de cuidados y crea `cuidados`, `diario`, `mediciones_ambiente`, `esquejes` e `incidentes_salud` con relaciones a los IDs correctos.
@@ -47,7 +49,7 @@ Incluye relaciones `user` y `planta`, nombre opcional, fecha de inicio, etapa (`
 
 ### `incidentes_salud`
 
-Incluye relaciones `user` y `planta`, tipo (`plaga`, `enfermedad`, `deficiencia`, `otro`), problema, fecha detectada, síntomas, tratamiento, fecha opcional de seguimiento y estado (`activo`, `observacion`, `resuelto`).
+Incluye relaciones `user` y `planta`, tipo (`plaga`, `enfermedad`, `deficiencia`, `otro`), problema, fecha detectada, síntomas, tratamiento, fecha opcional de seguimiento, estado (`activo`, `observacion`, `resuelto`) y hasta 10 fotos iniciales o de evolución (JPG, PNG o WebP; máximo 10 MB por archivo).
 
 ## Campos nuevos en `plantas`
 
@@ -59,6 +61,7 @@ Agrega los siguientes campos a la colección existente:
 | `avisoriego` | Bool | No | Activar o desactivar los avisos de riego |
 | `avisoabono` | Bool | No | Activar o desactivar los avisos de fertilización |
 | `horaaviso` | Text | No | Hora local `HH:mm`, por ejemplo `09:00`; si queda vacío en una planta antigua, la app mantiene avisos activos y usa 09:00 |
+| `fotosgaleriafechas` | JSON | No | Fechas ISO (`YYYY-MM-DD`) asociadas por posición a `fotosgaleria` |
 
 También ajusta el **Create rule** existente de `plantas` para que un usuario solo pueda asignar plantas a su propia cuenta:
 
@@ -124,4 +127,4 @@ Aplica las mismas reglas de acceso que `diario`: list/view/delete por propietari
 2. Registra un riego, una entrada de diario y una medición ambiental; comprueba que aparecen en las colecciones `cuidados`, `diario` y `mediciones_ambiente`.
 3. Si quieres usar la app sin conexión, vuelve a abrirla una vez con conexión para descargar los datos. Los cambios pendientes se guardan en el dispositivo y se sincronizan cuando vuelve la conexión.
 
-El respaldo JSON exporta fotos de plantas y diario. La importación agrega copias a la cuenta actual; no borra ni reemplaza los registros que ya existen. Para proteger los datos, importa respaldos solo de confianza.
+El respaldo JSON calcula el tamaño antes de descargar y permite incluir o excluir fotos. Incluye plantas, galería, diario, cuidados, mediciones, esquejes, plagas y tratamientos. La importación agrega copias a la cuenta actual; no borra ni reemplaza los registros que ya existen. Para proteger los datos, importa respaldos solo de confianza.

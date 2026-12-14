@@ -270,6 +270,16 @@
         "hidden": false,
         "presentable": false,
         "system": false
+      },
+      {
+        "name": "fotosgaleriafechas",
+        "type": "json",
+        "required": false,
+        "id": "json9000000001",
+        "help": "Fechas alineadas con fotosgaleria",
+        "hidden": false,
+        "presentable": false,
+        "system": false
       }
     ],
     "indexes": [],
@@ -753,7 +763,11 @@
         "required": false,
         "maxSelect": 10,
         "maxSize": 10485760,
-        "mimeTypes": ["image/jpeg", "image/png", "image/webp"],
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ],
         "thumbs": [],
         "protected": false,
         "id": "file9754260849",
@@ -974,6 +988,25 @@
         "presentable": false,
         "system": false,
         "type": "autodate"
+      },
+      {
+        "name": "fotos",
+        "type": "file",
+        "required": false,
+        "maxSelect": 10,
+        "maxSize": 10485760,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ],
+        "id": "file9000000001",
+        "help": "Fotos de evolución",
+        "hidden": false,
+        "presentable": false,
+        "protected": false,
+        "system": false,
+        "thumbs": []
       }
     ],
     "indexes": [

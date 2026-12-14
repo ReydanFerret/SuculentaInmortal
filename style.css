@@ -348,6 +348,28 @@ main {
     font-size: 1.05rem;
 }
 
+.care-overview {
+    margin: 0 0 2rem;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 18px;
+    background: var(--bg-secondary);
+    box-shadow: 0 8px 24px var(--shadow);
+}
+
+.care-overview-heading h3 { color: var(--text-color); font-size: 1.25rem; }
+.care-overview-heading p { color: var(--text-secondary); margin-top: 0.15rem; }
+.care-overview-content { margin-top: 1rem; }
+.care-overview-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.care-overview-stat { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg-tertiary); }
+.care-overview-stat strong { color: var(--accent); font-size: 1.45rem; line-height: 1.25; }
+.care-overview-stat span { color: var(--text-secondary); font-size: 0.9rem; }
+.care-overview-list { display: grid; gap: 0.45rem; margin-top: 0.85rem; padding: 0; list-style: none; }
+.care-overview-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.75rem; border-radius: 9px; background: var(--bg-tertiary); color: var(--text-color); }
+.care-overview-list time { flex: 0 0 auto; color: var(--text-secondary); }
+.care-overview-clear, .care-overview-more { margin-top: 0.8rem; color: var(--text-secondary); }
+
 /* Ordena el calendario encima del formulario en la columna principal. */
 .control-grid {
     display: grid;
@@ -823,6 +845,9 @@ button:hover,
     flex-wrap: wrap;
     gap: 0.75rem;
 }
+
+.calendar-care-filter { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; color: var(--text-secondary); }
+.calendar-care-filter select { min-height: 40px; padding: 0.45rem 0.75rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-tertiary); color: var(--text-color); font: inherit; }
 
 .calendar-grid {
     display: grid;
@@ -1897,7 +1922,7 @@ button:hover,
     color: var(--text-color);
 }
 
-.backup-import-label { display: inline-flex; align-items: center; cursor: pointer; }
+.backup-import-label { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .backup-import-label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .sync-status { min-height: 1.2rem; margin: 0.35rem 0 0.8rem; color: var(--text-secondary); font-size: 0.9rem; }
 .plant-location { margin: 0.35rem 0 0.8rem; color: var(--text-secondary); font-size: 0.92rem; }
@@ -2023,6 +2048,37 @@ button:hover,
 .feature-record-card h3, .feature-record-card p { margin: 0 0 0.35rem; }
 .feature-record-card label { margin: 0; }
 .feature-delete-btn { align-self: flex-end; min-height: 40px; padding: 0.5rem 1rem; border: 1px solid #bb3f3f; border-radius: 10px; background: transparent; color: #bb3f3f; }
+.backup-panel { display: grid; gap: .65rem; margin: 1rem 0 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-tertiary); }
+.backup-panel h4, .backup-panel p { margin: 0; }
+.backup-photos-toggle { display: flex; align-items: center; gap: .65rem; width: fit-content; margin: 0; padding: .7rem .8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); cursor: pointer; }
+.backup-photos-toggle input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; accent-color: var(--accent); }
+.backup-help { color: var(--text-secondary); font-size: .92rem; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.backup-actions > * { flex: 1 1 180px; }
+.backup-estimate { margin: 0; color: var(--text-secondary); }
+.health-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: 1rem 0; }
+.health-tools p { margin: 0; color: var(--text-secondary); }
+.health-tools label { display: flex; align-items: center; gap: .5rem; }
+.health-tools select { min-height: 42px; padding: .5rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); }
+.health-follow-up-overdue { border-color: #d97706; box-shadow: 0 0 0 2px #d9770622; }
+.health-overdue-badge { display: inline-block; margin-left: .5rem; padding: .15rem .5rem; border-radius: 999px; background: #fff1db; color: #9a5800; font-size: .82em; font-weight: 700; }
+.health-photo-field small { color: var(--text-secondary); }
+.health-photo-gallery { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.health-photo-link { width: 76px; height: 76px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; }
+.health-photo-link img { width: 100%; height: 100%; object-fit: cover; }
+.health-photo-add { position: relative; display: inline-flex !important; width: fit-content; align-items: center; gap: .5rem; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); cursor: pointer; }
+.health-photo-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.health-photo-add small { pointer-events: none; }
+.photo-date-badge { position: absolute; z-index: 2; left: .45rem; bottom: .45rem; padding: .15rem .4rem; border-radius: 6px; background: #0009; color: white; font-size: .75rem; }
+.photo-tile { position: relative; }
+.gallery-lightbox { position: fixed; z-index: 2000; inset: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: 1rem; padding: 4rem 1rem 1rem; background: #111d; backdrop-filter: blur(5px); }
+.gallery-lightbox.hidden { display: none; }
+.gallery-lightbox figure { display: grid; justify-items: center; max-width: min(90vw, 1100px); max-height: 88vh; margin: 0; }
+.gallery-lightbox figure img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 12px; }
+.gallery-lightbox figcaption { padding: .7rem; color: white; text-align: center; }
+.gallery-lightbox button { min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; background: white; color: #172033; font-size: 1.6rem; cursor: pointer; }
+.gallery-lightbox-close { position: absolute; top: 1rem; right: 1rem; }
+body.gallery-lightbox-open { overflow: hidden; }
 .health-panel { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 .cutting-photo-field small,
 .cutting-photo-add small { color: var(--text-secondary); font-size: 0.82rem; }
@@ -2034,11 +2090,35 @@ button:hover,
 .cutting-photo-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .cutting-photo-add small { margin-left: 0.45rem; pointer-events: none; }
 .cutting-photo-add:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+.cutting-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-secondary); }
+.cutting-tools label { display: flex; align-items: center; gap: 0.55rem; margin: 0; }
+.cutting-tools select, .cutting-review-edit input { min-height: 42px; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-tertiary); color: var(--text-color); font: inherit; }
+.cutting-review-summary { color: var(--text-secondary); }
+.cutting-review-overdue { border-color: #d99a35; box-shadow: 0 0 0 2px rgba(217, 154, 53, 0.12), 0 8px 22px var(--shadow); }
+.cutting-review-date { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.cutting-overdue-badge { padding: 0.15rem 0.5rem; border-radius: 999px; background: #fff4d6; color: #8a5200; font-size: 0.82rem; font-weight: 700; }
+.cutting-review-edit { margin-top: 0.3rem !important; }
+.identifier-panel { display: grid; gap: 0.75rem; }
+.identifier-panel input:not([type="file"]), .identifier-panel select { width: 100%; min-height: 44px; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-color); font: inherit; }
+.identifier-panel > button { min-height: 44px; }
+.identify-photo-preview { max-width: 320px; max-height: 240px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-tertiary); }
+.identify-photo-preview img { display: block; max-width: 100%; max-height: 240px; object-fit: contain; }
+.identify-results { line-height: 1.65; }
+.identify-results ol { padding-left: 1.4rem; }
+.identify-history { margin-top: 0.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.identify-history-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
+.identify-history-heading h3 { font-size: 1.15rem; }
+.identify-history-entry { display: grid; gap: 0.3rem; margin: 0.5rem 0; padding: 0.75rem; border-radius: 10px; background: var(--bg-tertiary); }
+.identify-history-entry > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; color: var(--text-secondary); }
+.identify-history-entry ol { padding-left: 1.25rem; }
 @media (max-width: 768px) {
     .reminder-controls { flex-direction: column; }
     .plant-tools { align-items: stretch; }
     .plant-tools > * { width: 100%; }
     .feature-form { grid-template-columns: 1fr; }
+    .cutting-tools, .cutting-tools label { align-items: stretch; flex-direction: column; }
+    .cutting-tools select { width: 100%; }
+    .identify-history-heading { align-items: stretch; flex-direction: column; }
 }
 
 /* Navegación compacta para pantallas Android. */
@@ -2263,10 +2343,16 @@ code {
     .sunlight-option { justify-content: center; padding-inline: 0.35rem; font-size: 0.85rem; }
     .calendar-header { gap: 0.5rem; }
     .calendar-header h3 { text-align: center; }
+    .calendar-care-filter { align-items: stretch; flex-direction: column; gap: 0.25rem; }
+    .calendar-care-filter select { width: 100%; }
     .day { min-height: 48px; padding: 0.2rem; }
     .day-icons { flex-wrap: wrap; gap: 0.1rem; }
     .day-icon { width: 15px; height: 15px; }
     .plant-tools > * { flex-basis: 100%; }
+    .care-overview { padding: 1rem; }
+    .care-overview-stats { grid-template-columns: 1fr; gap: 0.5rem; }
+    .care-overview-stat { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    .care-overview-list li { align-items: flex-start; flex-direction: column; gap: 0.1rem; }
     .login-screen { padding: 0.5rem 0; }
     .login-container { width: calc(100% - 1rem); padding: 1.1rem; }
 }

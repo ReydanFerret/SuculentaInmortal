@@ -12,17 +12,18 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 
 - Keep plant records with names, species, locations, notes, photos, watering and fertilizing schedules, and light needs.
 - View watering and fertilizing schedules, log completed care, and undo a plant's latest group of care entries if needed. The app confirms each log without reopening the calendar; undoing synced care requires an internet connection.
-- Search and filter plants, and browse the photo gallery.
+- Search plants by name, species, location, or notes (accent-insensitive); filter and sort them, and browse dated gallery photos in a navigable full-screen viewer.
 - Keep a growth journal with notes and photos. When a plant has at least two photos, compare two dates side by side.
 - Record temperature and humidity for each plant. The journal shows general cold, heat, and high-humidity notices based on the latest measurement and saved location. It does not use weather forecasts or automatically read sensors.
-- Track cuttings with up to 10 progress photos and record whether they survived transplanting. Log pests, diseases, and treatments in “Journal and Environment.”
-- Identify plants with Pl@ntNet using your own API key.
+- Track cuttings with up to 10 progress photos, see how long they have been growing, highlight overdue reviews, filter the list, and update each next review date. Record whether they survived transplanting.
+- Track pests, diseases, and treatments with progress photos, filters, and overdue follow-up reminders.
+- Identify plants with Pl@ntNet using your own API key, choose a photo from the gallery, and browse the 20 most recent identifications saved on the device.
 - Set watering and fertilizing reminders for all plants or individual plants. Android uses local notifications; the web app can receive push notifications with its tab closed, and Windows stays in the system tray while sending reminders.
 - Test web push delivery with the “Test web notification” button; regular reminders are sent only when a care task is due.
 - Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
 - Switch the interface between Spanish and English with the US flag button.
 - Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
-- Export and import JSON backups of plants and their photos, journal entries, care logs, and measurements. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data. Backups are limited to 40 MB, and the app prevents exporting files above that size. Cuttings and health logs are not included in backups.
+- Estimate and export/import JSON backups of plants, photos, journals, care logs, measurements, cuttings, and health records. Photos can be excluded to reduce file size. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data; backups are limited to 40 MB.
 - Continue using local data offline and sync pending changes when the connection returns.
 
 ## Requirements

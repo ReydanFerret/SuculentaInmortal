@@ -57,6 +57,12 @@ let cargaPlantasExitosa = false;
 let colaRecordatoriosAndroid = Promise.resolve();
 let mesActual = new Date().getMonth();
 let anioActual = new Date().getFullYear();
+let filtroCalendario = 'todos';
+let filtroEsquejes = 'todos';
+let urlPreviaIdentificacion = '';
+let filtroSalud = 'todos';
+let respaldoPreparado = null;
+let galeriaLightboxEstado = { planta: -1, foto: 0, fotos: [] };
 let indiceEdicionActual = null;
 let configuracion = {
     theme: 'light',
@@ -102,6 +108,7 @@ const modalDia = document.getElementById('day-modal');
 const tituloModal = document.getElementById('modal-date-title');
 const cuerpoModal = document.getElementById('modal-body');
 const botonCerrarModalDia = document.getElementById('close-day-modal');
+const modalGaleria = document.getElementById('gallery-lightbox');
 const dialogoConfirmacionCuidado = document.getElementById('care-confirm-dialog');
 const tituloConfirmacionCuidado = document.getElementById('care-confirm-title');
 const mensajeConfirmacionCuidado = document.getElementById('care-confirm-message');
@@ -440,6 +447,7 @@ async function cargarPlantas() {
                     pb.files.getURL(planta, f)
                 )
                 : [],
+            fotosgaleriafechas: planta.fotosgaleriafechas || [],
             frecuenciariego: Number(planta.frecuenciariego),
             frecuenciafertilizante: planta.frecuenciafertilizante,
             frecuenciafertilizanteliquido: planta.frecuenciafertilizanteliquido,
@@ -794,6 +802,7 @@ function normalizarPlanta(planta) {
     planta.avisoabono = !avisosConfigurados || (planta.avisoabono !== false && planta.avisoabono !== 'false');
     planta.horaaviso = planta.horaaviso || '09:00';
     planta.fotosgaleria = normalizarFotosGaleria(planta.fotosgaleria);
+    planta.fotosgaleriafechas = normalizarFechasGaleria(planta.fotosgaleriafechas, planta.fotosgaleria.length);
     planta.nivelsol = obtenerNivelSol(planta.nivelsol || planta.nivelSol);
 
     // Convierte la frecuencia del fertilizante a un número.
@@ -888,6 +897,19 @@ function normalizarPlanta(planta) {
     }
 
     return planta;
+}
+
+// Las fechas se guardan por índice para conservar la relación con el orden de PocketBase.
+function normalizarFechasGaleria(valor, cantidadFotos) {
+    let fechas = valor;
+    if (typeof fechas === 'string') {
+        try { fechas = JSON.parse(fechas); } catch { fechas = []; }
+    }
+    if (!Array.isArray(fechas)) fechas = [];
+    return Array.from({ length: cantidadFotos }, (_, indice) => {
+        const fecha = String(fechas[indice] || '').slice(0, 10);
+        return /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : '';
+    });
 }
 
 function cargarConfiguracion() {
@@ -1224,8 +1246,61 @@ function obtenerPlantasParaFecha(fecha) {
     return tareas;
 }
 
+// Resume los cuidados que vencieron o corresponden al día actual.
+function renderizarResumenCuidados() {
+    const resumen = document.getElementById('care-overview-content');
+    if (!resumen) return;
+    if (!plantas.length) {
+        resumen.innerHTML = '<p class="empty-state">Añade una planta para ver sus cuidados pendientes.</p>';
+        return;
+    }
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const tareas = [];
+    const agregarTareaSiPendiente = (planta, tipo, fechaAnterior, frecuencia) => {
+        if (!fechaAnterior || !Number.isFinite(Number(frecuencia)) || Number(frecuencia) <= 0) return;
+        const fecha = calcularSiguienteFecha(fechaAnterior, Number(frecuencia));
+        if (!Number.isFinite(fecha.getTime()) || fecha > hoy) return;
+        tareas.push({ planta: planta.nombre, tipo, fecha });
+    };
+
+    plantas.forEach(planta => {
+        agregarTareaSiPendiente(planta, 'Riego', planta.fechaultimoriego, planta.frecuenciariego);
+        if (usaFertilizanteSeco(planta)) {
+            agregarTareaSiPendiente(planta, 'Fertilización seca', planta.fechaultimafertilizacion, planta.frecuenciafertilizante);
+        }
+        if (usaFertilizanteLiquido(planta)) {
+            agregarTareaSiPendiente(planta, 'Fertilización líquida', planta.fechaultimafertilizacionliquida, planta.frecuenciafertilizanteliquido);
+        }
+    });
+
+    const riegos = tareas.filter(tarea => tarea.tipo === 'Riego').length;
+    const fertilizaciones = tareas.length - riegos;
+    const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+    const formatoFecha = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
+    const listaTareas = tareas
+        .sort((a, b) => a.fecha - b.fecha || String(a.planta).localeCompare(String(b.planta), locale))
+        .slice(0, 6);
+
+    resumen.innerHTML = `
+        <div class="care-overview-stats">
+            <article class="care-overview-stat"><strong>${riegos}</strong><span>Riegos pendientes</span></article>
+            <article class="care-overview-stat"><strong>${fertilizaciones}</strong><span>Fertilizaciones pendientes</span></article>
+            <article class="care-overview-stat"><strong>${plantas.length}</strong><span>Plantas registradas</span></article>
+        </div>
+        ${listaTareas.length ? `
+            <ul class="care-overview-list">
+                ${listaTareas.map(tarea => `<li><span><strong data-no-translate>${escaparHTML(tarea.planta)}</strong> · ${tarea.tipo}</span><time datetime="${fechaAString(tarea.fecha)}">${formatoFecha.format(tarea.fecha)}</time></li>`).join('')}
+            </ul>
+            ${tareas.length > listaTareas.length ? `<p class="care-overview-more">+${tareas.length - listaTareas.length} cuidados pendientes</p>` : ''}
+        ` : '<p class="care-overview-clear">No hay cuidados vencidos ni programados para hoy.</p>'}
+    `;
+}
+
 // Genera el contenido visible a partir del estado que está en memoria.
 function renderizarPlantas() {
+    renderizarResumenCuidados();
     grillaPlantas.innerHTML = '';
 
     if (plantas.length === 0) {
@@ -1233,17 +1308,31 @@ function renderizarPlantas() {
         return;
     }
 
-    const consulta = (document.getElementById('plant-search')?.value || '').trim().toLocaleLowerCase();
+    const normalizarBusqueda = texto => String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+    const terminosBusqueda = normalizarBusqueda(document.getElementById('plant-search')?.value || '').trim().split(/\s+/).filter(Boolean);
     const filtro = document.getElementById('plant-filter')?.value || 'todas';
+    const orden = document.getElementById('plant-sort')?.value || 'nombre';
     plantasMostradas = plantas.filter(planta => {
-        const base = `${planta.nombre} ${planta.nombrecientifico || ''} ${planta.ubicacion || ''}`.toLocaleLowerCase();
-        if (consulta && !base.includes(consulta)) return false;
+        const base = normalizarBusqueda(`${planta.nombre} ${planta.nombrecientifico || ''} ${planta.ubicacion || ''} ${planta.notas || ''}`);
+        if (!terminosBusqueda.every(termino => base.includes(termino))) return false;
         const riegoVencido = calcularSiguienteFecha(planta.fechaultimoriego, planta.frecuenciariego) <= new Date();
         const abonoVencido = (usaFertilizanteSeco(planta) && calcularSiguienteFecha(planta.fechaultimafertilizacion, planta.frecuenciafertilizante) <= new Date()) || (usaFertilizanteLiquido(planta) && calcularSiguienteFecha(planta.fechaultimafertilizacionliquida, planta.frecuenciafertilizanteliquida) <= new Date());
         if (filtro === 'pendientes' && !riegoVencido && !abonoVencido) return false;
         if (filtro === 'riego' && !riegoVencido) return false;
         if (filtro === 'fertilizacion' && !abonoVencido) return false;
         return true;
+    });
+    const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+    plantasMostradas.sort((a, b) => {
+        if (orden === 'riego') {
+            return calcularSiguienteFecha(a.fechaultimoriego, a.frecuenciariego) - calcularSiguienteFecha(b.fechaultimoriego, b.frecuenciariego)
+                || String(a.nombre || '').localeCompare(String(b.nombre || ''), locale);
+        }
+        if (orden === 'ubicacion') {
+            return String(a.ubicacion || '').localeCompare(String(b.ubicacion || ''), locale)
+                || String(a.nombre || '').localeCompare(String(b.nombre || ''), locale);
+        }
+        return String(a.nombre || '').localeCompare(String(b.nombre || ''), locale);
     });
     if (!plantasMostradas.length) {
         grillaPlantas.innerHTML = '<p class="empty-state">No hay plantas que coincidan con la búsqueda o el filtro.</p>';
@@ -1473,25 +1562,72 @@ function renderizarEsquejes() {
     const lista = document.getElementById('cuttings-list');
     if (!form || !lista) return;
     form.elements.planta.innerHTML = opcionesPlantasHTML();
-    if (!plantas.length) { lista.innerHTML = '<p class="empty-state">Agrega una planta para registrar sus esquejes.</p>'; return; }
-    lista.innerHTML = esquejes.map(item => {
+    if (!plantas.length) {
+        const mensajeVacio = window.SuculentaI18n?.traducir('Agrega una planta para registrar sus esquejes.') || 'Agrega una planta para registrar sus esquejes.';
+        const resumenVacio = document.getElementById('cutting-review-summary');
+        if (resumenVacio) resumenVacio.textContent = mensajeVacio;
+        lista.innerHTML = `<p class="empty-state">${mensajeVacio}</p>`;
+        return;
+    }
+    const hoy = fechaAString(new Date());
+    const filtro = document.getElementById('cutting-filter')?.value || filtroEsquejes;
+    filtroEsquejes = filtro;
+    const revisionVencida = item => Boolean(item.fecha_revision && String(item.fecha_revision).slice(0, 10) <= hoy && !['sobrevivio_trasplante', 'fallido'].includes(item.etapa));
+    const revisionesPendientes = esquejes.filter(revisionVencida);
+    const resumen = document.getElementById('cutting-review-summary');
+    const traducir = texto => window.SuculentaI18n?.traducir(texto) || texto;
+    if (resumen) resumen.textContent = revisionesPendientes.length
+        ? window.SuculentaI18n?.obtenerIdioma() === 'en'
+            ? `${revisionesPendientes.length} cutting${revisionesPendientes.length === 1 ? '' : 's'} need${revisionesPendientes.length === 1 ? 's' : ''} review.`
+            : `${revisionesPendientes.length} esqueje${revisionesPendientes.length === 1 ? '' : 's'} requiere${revisionesPendientes.length === 1 ? '' : 'n'} revisión.`
+        : traducir('No hay revisiones vencidas.');
+    const esquejesFiltrados = esquejes.filter(item => {
+        if (filtro === 'revision') return revisionVencida(item);
+        if (filtro === 'sin-revision') return !item.fecha_revision && !['sobrevivio_trasplante', 'fallido'].includes(item.etapa);
+        return true;
+    });
+    lista.innerHTML = esquejesFiltrados.map(item => {
         const madre = plantas.find(p => p.id === item.planta);
         const fotosRemotas = normalizarFotosGaleria(item.fotos);
         const fotosLocales = Array.isArray(item.fotosLocal) ? item.fotosLocal : [];
         const fotosHTML = [...fotosRemotas.map(nombre => ({ src: pb.files.getURL(item, nombre), alt: nombre })), ...fotosLocales.map((src, i) => ({ src, alt: `Foto local ${i + 1}` }))]
             .map(foto => `<a class="cutting-photo-link" href="${escaparHTML(foto.src)}" target="_blank" rel="noopener noreferrer"><img class="cutting-progress-photo" src="${escaparHTML(foto.src)}" alt="${escaparHTML(foto.alt)}" loading="lazy"></a>`).join('');
         const cantidadFotos = fotosRemotas.length + fotosLocales.length;
+        const fechaInicioCorte = String(item.fecha_inicio || '').slice(0, 10);
+        const fechaRevisionCorte = String(item.fecha_revision || '').slice(0, 10);
+        const diasSeguimiento = item.fecha_inicio ? Math.max(0, Math.floor((parsearFechaYMD(hoy) - parsearFechaYMD(String(item.fecha_inicio).slice(0, 10))) / 86400000)) : 0;
+        const revisionAtrasada = revisionVencida(item);
         const tituloEsqueje = item.nombre
             ? `<h3 data-no-translate>${escaparHTML(item.nombre)}</h3>`
             : `<h3>Esqueje de <span data-no-translate>${escaparHTML(madre?.nombre || 'planta')}</span></h3>`;
-        return `<article class="feature-record-card"><div>${tituloEsqueje}<p><span data-no-translate>${escaparHTML(madre?.nombre || 'Planta eliminada')}</span> · Inicio: ${escaparHTML(formatearFechaGuardada(item.fecha_inicio))}</p><p>Etapa: <strong>${ETAPAS_ESQUEJE[item.etapa] || escaparHTML(item.etapa)}</strong></p>${item.fecha_revision ? `<p>Próxima revisión: ${escaparHTML(formatearFechaGuardada(item.fecha_revision))}</p>` : ''}${item.notas ? `<p data-no-translate>${escaparHTML(item.notas)}</p>` : ''}<h4 class="cutting-photos-title">Fotos de avance (${cantidadFotos})</h4><div class="cutting-photo-gallery">${fotosHTML || '<span class="empty-state">Todavía no hay fotos.</span>'}</div><label class="cutting-photo-add">Agregar fotos de avance<input class="cutting-photo-input" data-id="${escaparHTML(item.id)}" type="file" accept="image/*" multiple ${cantidadFotos >= 10 ? 'disabled' : ''}><small>${cantidadFotos}/10 fotos</small></label></div><label>Actualizar etapa<select class="cutting-stage" data-id="${escaparHTML(item.id)}">${Object.entries(ETAPAS_ESQUEJE).map(([key, label]) => `<option value="${key}" ${item.etapa === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button class="feature-delete-btn" data-kind="cutting" data-id="${escaparHTML(item.id)}" type="button">Eliminar</button></article>`;
-    }).join('') || '<p class="empty-state">Todavía no registraste esquejes.</p>';
+        return `<article class="feature-record-card ${revisionAtrasada ? 'cutting-review-overdue' : ''}"><div>${tituloEsqueje}<p><span data-no-translate>${escaparHTML(madre?.nombre || 'Planta eliminada')}</span> · Inicio: ${escaparHTML(fechaInicioCorte || 'Sin registro')}</p><p>Tiempo de seguimiento: <strong>${diasSeguimiento} días</strong></p><p>Etapa: <strong>${ETAPAS_ESQUEJE[item.etapa] || escaparHTML(item.etapa)}</strong></p>${item.fecha_revision ? `<p class="cutting-review-date">Próxima revisión: <strong>${escaparHTML(fechaRevisionCorte)}</strong>${revisionAtrasada ? '<span class="cutting-overdue-badge">Revisión pendiente</span>' : ''}</p>` : ''}${item.notas ? `<p data-no-translate>${escaparHTML(item.notas)}</p>` : ''}<h4 class="cutting-photos-title">Fotos de avance (${cantidadFotos})</h4><div class="cutting-photo-gallery">${fotosHTML || '<span class="empty-state">Todavía no hay fotos.</span>'}</div><label class="cutting-photo-add">Agregar fotos de avance<input class="cutting-photo-input" data-id="${escaparHTML(item.id)}" type="file" accept="image/*" multiple ${cantidadFotos >= 10 ? 'disabled' : ''}><small>${cantidadFotos}/10 fotos</small></label></div><label>Actualizar etapa<select class="cutting-stage" data-id="${escaparHTML(item.id)}">${Object.entries(ETAPAS_ESQUEJE).map(([key, label]) => `<option value="${key}" ${item.etapa === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label><label class="cutting-review-edit">Programar revisión<input class="cutting-review-date-input" data-id="${escaparHTML(item.id)}" type="date" value="${escaparHTML(fechaRevisionCorte)}"></label><button class="feature-delete-btn" data-kind="cutting" data-id="${escaparHTML(item.id)}" type="button">Eliminar</button></article>`;
+    }).join('') || `<p class="empty-state">${traducir(esquejes.length ? 'No hay esquejes que coincidan con este filtro.' : 'Todavía no registraste esquejes.')}</p>`;
     enlazarCambioRegistroCaracteristica(lista, '.cutting-stage', {
         coleccion: 'esquejes', campo: 'etapa', registros: esquejes,
         asignarRegistros: actualizados => { esquejes = actualizados; },
         renderizar: renderizarEsquejes,
         mensajeError: 'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.'
     });
+    lista.querySelectorAll('.cutting-review-date-input').forEach(input => input.addEventListener('change', async () => {
+        const item = esquejes.find(esqueje => esqueje.id === input.dataset.id);
+        if (!item) return;
+        try {
+            const valor = input.value;
+            if (modoLocalActivo || item.id.startsWith('local-')) {
+                guardarEnColaOffline({ tipo: 'registro-actualizar', coleccion: 'esquejes', id: item.id, cambios: { fecha_revision: valor } });
+                item.fecha_revision = valor;
+                item.pending = true;
+            } else {
+                const actualizado = await pb.collection('esquejes').update(item.id, { fecha_revision: valor });
+                esquejes = esquejes.map(esqueje => esqueje.id === item.id ? actualizado : esqueje);
+            }
+            guardarCacheCaracteristica('esquejes', esquejes);
+            renderizarEsquejes();
+        } catch (error) {
+            alert('No se pudo actualizar la fecha de revisión.');
+            renderizarEsquejes();
+        }
+    }));
     lista.querySelectorAll('.cutting-photo-input').forEach(input => input.addEventListener('change', () => agregarFotosAvanceEsqueje(input)));
 }
 
@@ -1531,16 +1667,68 @@ function renderizarSalud() {
     if (!form || !lista) return;
     form.elements.planta.innerHTML = opcionesPlantasHTML();
     if (!plantas.length) { lista.innerHTML = '<p class="empty-state">Agrega una planta para registrar problemas de salud.</p>'; return; }
-    lista.innerHTML = registrosSalud.map(item => {
+    const hoy = fechaAString(new Date());
+    const seguimientoVencido = item => Boolean(item.fecha_seguimiento && String(item.fecha_seguimiento).slice(0, 10) <= hoy && item.estado !== 'resuelto');
+    const vencidos = registrosSalud.filter(seguimientoVencido).length;
+    const resumen = document.getElementById('health-follow-up-summary');
+    const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+    if (resumen) resumen.textContent = vencidos
+        ? idioma === 'en' ? `${vencidos} follow-up${vencidos === 1 ? '' : 's'} overdue.` : `${vencidos} seguimiento${vencidos === 1 ? '' : 's'} vencido${vencidos === 1 ? '' : 's'}.`
+        : (window.SuculentaI18n?.traducir('No hay seguimientos vencidos.') || 'No hay seguimientos vencidos.');
+    const filtro = document.getElementById('health-filter')?.value || filtroSalud;
+    filtroSalud = filtro;
+    const registrosFiltrados = registrosSalud.filter(item => {
+        if (filtro === 'seguimiento') return seguimientoVencido(item);
+        if (filtro === 'activos') return item.estado !== 'resuelto';
+        return true;
+    });
+    lista.innerHTML = registrosFiltrados.map(item => {
         const planta = plantas.find(p => p.id === item.planta);
-        return `<article class="feature-record-card"><div><h3 data-no-translate>${escaparHTML(item.problema)}</h3><p><span data-no-translate>${escaparHTML(planta?.nombre || 'Planta eliminada')}</span> · ${escaparHTML(item.tipo)} · Detectado: ${escaparHTML(formatearFechaGuardada(item.fecha_detectado))}</p><p>Estado: <strong>${ESTADOS_SALUD[item.estado] || escaparHTML(item.estado)}</strong></p>${item.sintomas ? `<p><b>Síntomas:</b> <span data-no-translate>${escaparHTML(item.sintomas)}</span></p>` : ''}${item.tratamiento ? `<p><b>Tratamiento:</b> <span data-no-translate>${escaparHTML(item.tratamiento)}</span></p>` : ''}${item.fecha_seguimiento ? `<p>Seguimiento: ${escaparHTML(formatearFechaGuardada(item.fecha_seguimiento))}</p>` : ''}</div><label>Estado<select class="health-state" data-id="${escaparHTML(item.id)}">${Object.entries(ESTADOS_SALUD).map(([key, label]) => `<option value="${key}" ${item.estado === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button class="feature-delete-btn" data-kind="health" data-id="${escaparHTML(item.id)}" type="button">Eliminar</button></article>`;
-    }).join('') || '<p class="empty-state">Todavía no hay problemas registrados.</p>';
+        const fotos = normalizarFotosGaleria(item.fotos);
+        const fotosLocales = Array.isArray(item.fotosLocal) ? item.fotosLocal : [];
+        const fotosHTML = [...fotos.map(nombre => ({ src: pb.files.getURL(item, nombre), nombre })), ...fotosLocales.map(src => ({ src, nombre: '' }))]
+            .map(foto => `<a class="health-photo-link" href="${escaparHTML(foto.src)}" target="_blank" rel="noopener noreferrer"><img src="${escaparHTML(foto.src)}" alt="Foto de seguimiento de ${escaparHTML(item.problema)}" loading="lazy"></a>`).join('');
+        const cantidadFotos = fotos.length + fotosLocales.length;
+        const atraso = seguimientoVencido(item);
+        return `<article class="feature-record-card health-record-card ${atraso ? 'health-follow-up-overdue' : ''}"><div><h3 data-no-translate>${escaparHTML(item.problema)}</h3><p><span data-no-translate>${escaparHTML(planta?.nombre || 'Planta eliminada')}</span> · ${escaparHTML(item.tipo)} · Detectado: ${escaparHTML(String(item.fecha_detectado || '').slice(0, 10))}</p><p>Estado: <strong>${ESTADOS_SALUD[item.estado] || escaparHTML(item.estado)}</strong></p>${item.sintomas ? `<p><b>Síntomas:</b> <span data-no-translate>${escaparHTML(item.sintomas)}</span></p>` : ''}${item.tratamiento ? `<p><b>Tratamiento:</b> <span data-no-translate>${escaparHTML(item.tratamiento)}</span></p>` : ''}${item.fecha_seguimiento ? `<p>Seguimiento: <strong>${escaparHTML(String(item.fecha_seguimiento).slice(0, 10))}</strong>${atraso ? '<span class="health-overdue-badge">Seguimiento vencido</span>' : ''}</p>` : ''}<h4>Fotos de evolución (${cantidadFotos})</h4><div class="health-photo-gallery">${fotosHTML || '<span class="empty-state">Todavía no hay fotos.</span>'}</div><label class="health-photo-add">Agregar fotos de evolución<input class="health-photo-input" data-id="${escaparHTML(item.id)}" type="file" accept="image/*" multiple ${cantidadFotos >= 10 ? 'disabled' : ''}><small>${cantidadFotos}/10 fotos</small></label></div><label>Estado<select class="health-state" data-id="${escaparHTML(item.id)}">${Object.entries(ESTADOS_SALUD).map(([key, label]) => `<option value="${key}" ${item.estado === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button class="feature-delete-btn" data-kind="health" data-id="${escaparHTML(item.id)}" type="button">Eliminar</button></article>`;
+    }).join('') || `<p class="empty-state">${window.SuculentaI18n?.traducir(registrosSalud.length ? 'No hay problemas que coincidan con este filtro.' : 'Todavía no hay problemas registrados.') || 'Todavía no hay problemas registrados.'}</p>`;
     enlazarCambioRegistroCaracteristica(lista, '.health-state', {
         coleccion: 'incidentes_salud', campo: 'estado', registros: registrosSalud,
         asignarRegistros: actualizados => { registrosSalud = actualizados; },
         renderizar: renderizarSalud,
         mensajeError: 'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.'
     });
+    lista.querySelectorAll('.health-photo-input').forEach(input => input.addEventListener('change', () => agregarFotosEvolucionSalud(input)));
+}
+
+async function agregarFotosEvolucionSalud(input) {
+    const item = registrosSalud.find(registro => registro.id === input.dataset.id);
+    const archivos = Array.from(input.files || []);
+    if (!item || !archivos.length) return;
+    const cantidadActual = normalizarFotosGaleria(item.fotos).length + (item.fotosLocal?.length || 0);
+    if (cantidadActual + archivos.length > 10) {
+        alert(`Este registro admite hasta 10 fotos; ya tiene ${cantidadActual}.`);
+        input.value = '';
+        return;
+    }
+    try {
+        const fotos = await Promise.all(archivos.map(archivo => comprimirFotoDiario(archivo, 900, 0.7)));
+        if (modoLocalActivo || !navigator.onLine || item.id.startsWith('local-')) {
+            guardarEnColaOffline({ tipo: 'registro-fotos', coleccion: 'incidentes_salud', id: item.id, fotos });
+            item.fotosLocal = [...(item.fotosLocal || []), ...fotos];
+            item.pending = true;
+        } else {
+            const datos = new FormData();
+            fotos.forEach((foto, indice) => datos.append('fotos+', archivoDesdeDataURL(foto, `evolucion-${Date.now()}-${indice + 1}.jpg`)));
+            const actualizado = await pb.collection('incidentes_salud').update(item.id, datos);
+            registrosSalud = registrosSalud.map(registro => registro.id === item.id ? actualizado : registro);
+        }
+        guardarCacheCaracteristica('salud', registrosSalud);
+        renderizarSalud();
+    } catch (error) {
+        console.error(error);
+        alert('No se pudieron guardar las fotos de evolución. Revisa la conexión y el esquema de PocketBase.');
+    } finally { input.value = ''; }
 }
 
 function guardarCacheCaracteristica(tipo, registros) {
@@ -1590,10 +1778,74 @@ function renderizarGaleria() {
     document.querySelectorAll('.gallery-delete-photo').forEach(boton => {
         boton.addEventListener('click', manejarEliminacionFotoGaleria);
     });
+    galeriaGrid.querySelectorAll('.photo-tile').forEach((tile, indiceFoto) => {
+        const imagen = tile.querySelector('img');
+        const etiquetaFecha = document.createElement('small');
+        etiquetaFecha.className = 'photo-date-badge';
+        const plantaCard = tile.closest('.galeria-item');
+        const indicePlanta = [...galeriaGrid.querySelectorAll('.galeria-item')].indexOf(plantaCard);
+        const planta = plantas[indicePlanta];
+        const fechas = normalizarFechasGaleria(planta?.fotosgaleriafechas, normalizarFotosGaleria(planta?.fotosgaleria).length);
+        const fecha = fechas[indiceFoto] || (!normalizarFotosGaleria(planta?.fotosgaleria).length ? String(planta?.fechacreacion || '').slice(0, 10) : '');
+        etiquetaFecha.textContent = fecha || 'Fecha no registrada';
+        tile.appendChild(etiquetaFecha);
+        imagen?.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            abrirGaleriaLightbox(indicePlanta, indiceFoto);
+        });
+    });
+}
+
+function obtenerFotosFechaGaleria(planta) {
+    const fotos = obtenerFotosPlanta(planta);
+    const fechasGuardadas = normalizarFechasGaleria(planta?.fotosgaleriafechas, normalizarFotosGaleria(planta?.fotosgaleria).length);
+    const esFotoPrincipal = normalizarFotosGaleria(planta?.fotosgaleria).length === 0;
+    return fotos.map((url, indice) => ({
+        url,
+        fecha: esFotoPrincipal ? String(planta?.fechacreacion || '').slice(0, 10) : (fechasGuardadas[indice] || '')
+    }));
+}
+
+function mostrarFotoGaleriaLightbox() {
+    const planta = plantas[galeriaLightboxEstado.planta];
+    const foto = galeriaLightboxEstado.fotos[galeriaLightboxEstado.foto];
+    if (!planta || !foto || !modalGaleria) return;
+    const imagen = document.getElementById('gallery-lightbox-image');
+    imagen.src = foto.url;
+    imagen.alt = `${planta.nombre} · ${galeriaLightboxEstado.foto + 1}`;
+    const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+    const fecha = foto.fecha
+        ? new Intl.DateTimeFormat(idioma === 'en' ? 'en' : 'es', { dateStyle: 'medium' }).format(parsearFechaYMD(foto.fecha))
+        : (idioma === 'en' ? 'Date not recorded' : 'Fecha no registrada');
+    document.getElementById('gallery-lightbox-caption').textContent = `${planta.nombre} · ${fecha} · ${galeriaLightboxEstado.foto + 1}/${galeriaLightboxEstado.fotos.length}`;
+}
+
+function abrirGaleriaLightbox(indicePlanta, indiceFoto) {
+    galeriaLightboxEstado = { planta: indicePlanta, foto: indiceFoto, fotos: obtenerFotosFechaGaleria(plantas[indicePlanta]) };
+    if (!galeriaLightboxEstado.fotos.length) return;
+    mostrarFotoGaleriaLightbox();
+    modalGaleria.classList.remove('hidden');
+    document.body.classList.add('gallery-lightbox-open');
+    document.getElementById('gallery-lightbox-close').focus();
+}
+
+function moverGaleriaLightbox(delta) {
+    if (modalGaleria?.classList.contains('hidden') || !galeriaLightboxEstado.fotos.length) return;
+    galeriaLightboxEstado.foto = (galeriaLightboxEstado.foto + delta + galeriaLightboxEstado.fotos.length) % galeriaLightboxEstado.fotos.length;
+    mostrarFotoGaleriaLightbox();
+}
+
+function cerrarGaleriaLightbox() {
+    if (!modalGaleria) return;
+    modalGaleria.classList.add('hidden');
+    document.body.classList.remove('gallery-lightbox-open');
 }
 
 function renderizarVistasPrincipales() {
     renderizarPlantas();
+    renderizarSelectorGaleriaIdentificar();
+    renderizarHistorialIdentificaciones();
     renderizarCalendario();
     renderizarGaleria();
     renderizarDiario();
@@ -1604,6 +1856,31 @@ function renderizarVistasPrincipales() {
     actualizarEstadoSincronizacion();
     renderizarEsquejes();
     renderizarSalud();
+}
+
+function renderizarSelectorGaleriaIdentificar() {
+    const selector = document.getElementById('identify-gallery-photo');
+    if (!selector) return;
+    const seleccionAnterior = selector.value;
+    const opciones = ['<option value="">Selecciona una foto de tus plantas</option>'];
+    plantas.forEach((planta, indicePlanta) => {
+        const fotos = normalizarFotosGaleria(planta.fotosgaleria);
+        const fuentes = fotos.length ? fotos : (planta.imagen && planta.imagen !== IMAGEN_PREDETERMINADA ? [planta.imagen] : []);
+        fuentes.forEach((url, indiceFoto) => {
+            const indiceOriginal = fotos.length ? indiceFoto : -1;
+            opciones.push(`<option value="${indicePlanta}:${indiceOriginal}">${escaparHTML(planta.nombre)} · Foto ${indiceFoto + 1}</option>`);
+        });
+    });
+    selector.innerHTML = opciones.join('');
+    if ([...selector.options].some(opcion => opcion.value === seleccionAnterior)) selector.value = seleccionAnterior;
+}
+
+function obtenerURLFotoGaleriaIdentificacion(valor) {
+    const [indicePlanta, indiceFoto] = String(valor || '').split(':').map(Number);
+    const planta = plantas[indicePlanta];
+    if (!planta || !Number.isInteger(indiceFoto)) return '';
+    if (indiceFoto < 0) return planta.imagen && planta.imagen !== IMAGEN_PREDETERMINADA ? planta.imagen : '';
+    return normalizarFotosGaleria(planta.fotosgaleria)[indiceFoto] || '';
 }
 
 async function manejarCargaFotosGaleria(e) {
@@ -1617,10 +1894,13 @@ async function manejarCargaFotosGaleria(e) {
     if (!planta || archivos.length === 0) return;
 
     try {
+        const fechasNuevas = archivos.map(() => fechaAString(new Date()));
         if (modoLocalActivo || !navigator.onLine) {
             const fotos = await Promise.all(archivos.map(comprimirFotoDiario));
-            guardarEnColaOffline({ tipo: 'galeria-agregar', idLocal: planta.id, fotos, versionBase: planta.updated });
+            guardarEnColaOffline({ tipo: 'galeria-agregar', idLocal: planta.id, fotos, fechas: fechasNuevas, versionBase: planta.updated });
+            const fechasAnteriores = normalizarFechasGaleria(planta.fotosgaleriafechas, normalizarFotosGaleria(planta.fotosgaleria).length);
             planta.fotosgaleria = normalizarFotosGaleria(planta.fotosgaleria).concat(fotos);
+            planta.fotosgaleriafechas = fechasAnteriores.concat(fechasNuevas);
             localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
             entrada.value = '';
             renderizarVistasPrincipales();
@@ -1630,6 +1910,8 @@ async function manejarCargaFotosGaleria(e) {
         const formData = new FormData();
         // El sufijo + le indica a PocketBase que agregue las fotos sin reemplazar las existentes.
         archivos.forEach(archivo => formData.append("fotosgaleria+", archivo));
+        const fechasAnteriores = normalizarFechasGaleria(planta.fotosgaleriafechas, normalizarFotosGaleria(planta.fotosgaleria).length);
+        formData.append('fotosgaleriafechas', JSON.stringify(fechasAnteriores.concat(fechasNuevas)));
         await pb.collection("plantas").update(planta.id, formData);
 
         entrada.value = "";
@@ -1648,8 +1930,10 @@ async function manejarCargaFotosGaleria(e) {
     if (modoLocalActivo || !navigator.onLine || error.status === 0 || error.name === 'TypeError') {
         try {
             const fotos = await Promise.all(archivos.map(comprimirFotoDiario));
-            guardarEnColaOffline({ tipo: 'galeria-agregar', idLocal: planta.id, fotos, versionBase: planta.updated });
+            guardarEnColaOffline({ tipo: 'galeria-agregar', idLocal: planta.id, fotos, fechas: fechasNuevas, versionBase: planta.updated });
+            const fechasAnteriores = normalizarFechasGaleria(planta.fotosgaleriafechas, normalizarFotosGaleria(planta.fotosgaleria).length);
             planta.fotosgaleria = normalizarFotosGaleria(planta.fotosgaleria).concat(fotos);
+            planta.fotosgaleriafechas = fechasAnteriores.concat(fechasNuevas);
             localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
             entrada.value = '';
             renderizarVistasPrincipales();
@@ -1695,20 +1979,26 @@ async function manejarEliminacionFotoGaleria(e) {
 
 async function actualizarFotosGaleria(planta, fotosgaleria, fotoEliminada) {
     const localImage = fotoEliminada?.startsWith('data:');
+    const fotosAnteriores = normalizarFotosGaleria(planta.fotosgaleria);
+    const indiceEliminado = fotosAnteriores.indexOf(fotoEliminada);
+    const fechasActualizadas = normalizarFechasGaleria(planta.fotosgaleriafechas, fotosAnteriores.length).filter((_, indice) => indice !== indiceEliminado);
     if (modoLocalActivo || !navigator.onLine || localImage) {
         if (localImage) {
             const cola = leerColaOffline();
             const indexOp = cola.findIndex(op => op.tipo === 'galeria-agregar' && op.idLocal === planta.id && op.fotos.includes(fotoEliminada));
             if (indexOp >= 0) {
+                const indiceLocal = cola[indexOp].fotos.indexOf(fotoEliminada);
                 cola[indexOp].fotos = cola[indexOp].fotos.filter(foto => foto !== fotoEliminada);
+                if (Array.isArray(cola[indexOp].fechas)) cola[indexOp].fechas.splice(indiceLocal, 1);
                 if (!cola[indexOp].fotos.length) cola.splice(indexOp, 1);
                 localStorage.setItem(claveLocal('suculenta-cola-offline'), JSON.stringify(cola));
             }
         } else {
             const nombreArchivo = decodeURIComponent(new URL(fotoEliminada, location.href).pathname.split('/').pop());
-            guardarEnColaOffline({ tipo: 'galeria-eliminar', idLocal: planta.id, nombreArchivo, versionBase: planta.updated });
+            guardarEnColaOffline({ tipo: 'galeria-eliminar', idLocal: planta.id, nombreArchivo, fechas: fechasActualizadas, versionBase: planta.updated });
         }
         planta.fotosgaleria = fotosgaleria;
+        planta.fotosgaleriafechas = fechasActualizadas;
         localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
         renderizarVistasPrincipales();
         return;
@@ -1716,12 +2006,14 @@ async function actualizarFotosGaleria(planta, fotosgaleria, fotoEliminada) {
     const nombreArchivo = decodeURIComponent(new URL(fotoEliminada, location.href).pathname.split('/').pop());
     const formData = new FormData();
     formData.append('fotosgaleria-', nombreArchivo);
+    formData.append('fotosgaleriafechas', JSON.stringify(fechasActualizadas));
     try {
         await pb.collection('plantas').update(planta.id, formData);
     } catch (error) {
         if (modoLocalActivo || !navigator.onLine || error.status === 0 || error.name === 'TypeError') {
-            guardarEnColaOffline({ tipo: 'galeria-eliminar', idLocal: planta.id, nombreArchivo, versionBase: planta.updated });
+            guardarEnColaOffline({ tipo: 'galeria-eliminar', idLocal: planta.id, nombreArchivo, fechas: fechasActualizadas, versionBase: planta.updated });
             planta.fotosgaleria = fotosgaleria;
+            planta.fotosgaleriafechas = fechasActualizadas;
             localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
             renderizarVistasPrincipales();
             return;
@@ -1729,6 +2021,7 @@ async function actualizarFotosGaleria(planta, fotosgaleria, fotoEliminada) {
         throw error;
     }
     planta.fotosgaleria = fotosgaleria;
+    planta.fotosgaleriafechas = fechasActualizadas;
     localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
     renderizarVistasPrincipales();
 }
@@ -1749,27 +2042,41 @@ function renderizarCalendario() {
                 <button id="next-month" type="button">Siguiente →</button>
             </div>
         </div>
+        <label class="calendar-care-filter" for="calendar-care-filter">Mostrar en calendario
+            <select id="calendar-care-filter">
+                <option value="todos" ${filtroCalendario === 'todos' ? 'selected' : ''}>Todos los cuidados</option>
+                <option value="riego" ${filtroCalendario === 'riego' ? 'selected' : ''}>Riego</option>
+                <option value="fertilizacion" ${filtroCalendario === 'fertilizacion' ? 'selected' : ''}>Fertilización seca</option>
+                <option value="fertilizacion_liquida" ${filtroCalendario === 'fertilizacion_liquida' ? 'selected' : ''}>Fertilización líquida</option>
+            </select>
+        </label>
         <div class="calendar-grid">
             ${DIAS_SEMANA.map(dia => `<div class="day-name">${dia}</div>`).join('')}
             ${Array(diaSemanaInicio).fill('<div class="day"></div>').join('')}
             ${dias.map(fecha => {
                 const marcaciones = obtenerMarcacionesDia(fecha);
+                const verRiego = filtroCalendario === 'todos' || filtroCalendario === 'riego';
+                const verSeco = filtroCalendario === 'todos' || filtroCalendario === 'fertilizacion';
+                const verLiquido = filtroCalendario === 'todos' || filtroCalendario === 'fertilizacion_liquida';
+                const tieneRiegoVisible = verRiego && marcaciones.riego;
+                const tieneSecoVisible = verSeco && marcaciones.fertilizacion;
+                const tieneLiquidoVisible = verLiquido && marcaciones.fertilizacionLiquida;
                 const esHoy = fecha.toDateString() === new Date().toDateString();
                 const clases = ['day'];
                 if (esHoy) clases.push('today');
-                const tieneFertilizante = marcaciones.fertilizacion || marcaciones.fertilizacionLiquida;
-                if (marcaciones.riego && tieneFertilizante) clases.push('both');
-                else if (marcaciones.riego) clases.push('watering');
+                const tieneFertilizante = tieneSecoVisible || tieneLiquidoVisible;
+                if (tieneRiegoVisible && tieneFertilizante) clases.push('both');
+                else if (tieneRiegoVisible) clases.push('watering');
                 else if (tieneFertilizante) clases.push('fertilizing');
-                if (marcaciones.fertilizacionLiquida) clases.push('liquid-fertilizing');
+                if (tieneLiquidoVisible) clases.push('liquid-fertilizing');
                 const iconos = [];
-                if (marcaciones.riego) iconos.push('<img src="img/regar.png" alt="Riego" class="day-icon">');
-                if (marcaciones.fertilizacion) iconos.push('<img src="img/abonar.png" alt="Seco" class="day-icon">');
-                if (marcaciones.fertilizacionLiquida) iconos.push('<span class="day-icon liquid-day-icon" role="img" aria-label="Fertilizante líquido" title="Fertilizante líquido"></span>');
+                if (tieneRiegoVisible) iconos.push('<img src="img/regar.png" alt="Riego" class="day-icon">');
+                if (tieneSecoVisible) iconos.push('<img src="img/abonar.png" alt="Seco" class="day-icon">');
+                if (tieneLiquidoVisible) iconos.push('<span class="day-icon liquid-day-icon" role="img" aria-label="Fertilizante líquido" title="Fertilizante líquido"></span>');
                 const etiquetas = [];
-                if (marcaciones.riego) etiquetas.push('Riego');
-                if (marcaciones.fertilizacion) etiquetas.push('Seco');
-                if (marcaciones.fertilizacionLiquida) etiquetas.push('Liquido');
+                if (tieneRiegoVisible) etiquetas.push('Riego');
+                if (tieneSecoVisible) etiquetas.push('Seco');
+                if (tieneLiquidoVisible) etiquetas.push('Liquido');
                 const etiqueta = etiquetas.join(' + ');
                 return `
                     <div class="${clases.join(' ')}" data-date="${fechaAString(fecha)}">
@@ -1807,9 +2114,14 @@ function renderizarCalendario() {
         renderizarCalendario();
     });
 
+    document.getElementById('calendar-care-filter').addEventListener('change', event => {
+        filtroCalendario = event.target.value;
+        renderizarCalendario();
+    });
+
     contenedorCalendario.querySelectorAll('.day[data-date]').forEach(day => {
         day.addEventListener('click', () => {
-            mostrarModalDia(parsearFechaYMD(day.dataset.date));
+            mostrarModalDia(parsearFechaYMD(day.dataset.date), filtroCalendario);
         });
     });
 }
@@ -1949,13 +2261,13 @@ function obtenerActividadesManualesPlanta(planta) {
 }
 
 // Abre el modal de un dia con tareas programadas y registro manual.
-function mostrarModalDia(fecha) {
+function mostrarModalDia(fecha, filtro = 'todos') {
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
     const fechaTexto = new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : 'es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
     tituloModal.textContent = `Actividades para el ${fechaTexto}`;
     cuerpoModal.innerHTML = '';
 
-    const tareas = obtenerPlantasParaFecha(fecha);
+    const tareas = obtenerPlantasParaFecha(fecha).filter(tarea => filtro === 'todos' || tarea.tipo === filtro);
     if (plantas.length === 0) {
         cuerpoModal.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Aun no hay plantas cargadas.</p>';
     } else {
@@ -2486,16 +2798,26 @@ async function procesarColaOffline() {
             } else if (op.tipo === 'galeria-agregar') {
                 const remoteId = idsLocales[op.idLocal] || op.idLocal;
                 if (!await comprobarConflicto(op.idLocal, remoteId, op.versionBase)) continue;
+                const remota = await pb.collection('plantas').getOne(remoteId);
+                const fechasExistentes = normalizarFechasGaleria(remota.fotosgaleriafechas, normalizarFotosGaleria(remota.fotosgaleria).length);
+                const fechasNuevas = op.fechas || (op.fotos || []).map(() => fechaAString(new Date()));
                 const fd = new FormData();
                 // Mantiene las fotos anteriores al sincronizar cargas de galería hechas sin conexión.
                 (op.fotos || []).forEach((foto, i) => fd.append('fotosgaleria+', archivoDesdeDataURL(foto, `galeria-${i + 1}.jpg`)));
+                fd.append('fotosgaleriafechas', JSON.stringify(fechasExistentes.concat(fechasNuevas)));
                 await pb.collection('plantas').update(remoteId, fd);
                 modificadosEnEstaCola.add(op.idLocal);
             } else if (op.tipo === 'galeria-eliminar') {
                 const remoteId = idsLocales[op.idLocal] || op.idLocal;
                 if (!await comprobarConflicto(op.idLocal, remoteId, op.versionBase)) continue;
                 const fd = new FormData();
+                const remota = await pb.collection('plantas').getOne(remoteId);
+                const fotosRemotas = normalizarFotosGaleria(remota.fotosgaleria);
+                const fechasRemotas = normalizarFechasGaleria(remota.fotosgaleriafechas, fotosRemotas.length);
+                const indiceFoto = fotosRemotas.indexOf(op.nombreArchivo);
+                const fechasNuevas = op.fechas || fechasRemotas.filter((_, indice) => indice !== indiceFoto);
                 fd.append('fotosgaleria-', op.nombreArchivo);
+                fd.append('fotosgaleriafechas', JSON.stringify(fechasNuevas));
                 await pb.collection('plantas').update(remoteId, fd);
                 modificadosEnEstaCola.add(op.idLocal);
             } else if (op.tipo === 'cuidado') {
@@ -2805,54 +3127,91 @@ async function archivoComoDataURL(url, nombreArchivo = 'archivo') {
     });
 }
 
-async function exportarRespaldo() {
-    if (!usuarioActual || !navigator.onLine) { alert('Conéctate a PocketBase para crear un respaldo completo.'); return; }
+async function prepararRespaldo(incluirFotos) {
+    if (!usuarioActual || !navigator.onLine) throw new Error('Conéctate a PocketBase para crear un respaldo completo.');
+    await procesarColaOffline();
+    if (leerColaOffline().length) throw new Error('Hay cambios pendientes. Espera a que se sincronicen antes de exportar.');
+    await cargarRegistrosSincronizados();
+    const registrosPlantas = await pb.collection('plantas').getFullList({ sort: 'created', filter: `user="${usuarioActual.id}"` });
+    const [registrosEsquejes, registrosSaludBackup] = await Promise.all([
+        pb.collection('esquejes').getFullList({ sort: 'created', filter: `user="${usuarioActual.id}"` }),
+        pb.collection('incidentes_salud').getFullList({ sort: 'created', filter: `user="${usuarioActual.id}"` })
+    ]);
+    const adjuntarArchivos = async (registro, campos) => {
+        const archivos = {};
+        for (const campo of campos) {
+            const nombres = Array.isArray(registro[campo]) ? registro[campo] : (registro[campo] ? [registro[campo]] : []);
+            archivos[campo] = [];
+            for (const nombre of nombres) archivos[campo].push({ nombre, data: await archivoComoDataURL(pb.files.getURL(registro, nombre), nombre) });
+        }
+        return archivos;
+    };
+    const plantasExportadas = [];
+    for (const original of registrosPlantas) {
+        const copia = { ...original };
+        if (incluirFotos) copia.__archivos = await adjuntarArchivos(original, ['imagen', 'fotosgaleria']);
+        else { delete copia.imagen; delete copia.fotosgaleria; }
+        plantasExportadas.push(copia);
+    }
+    const diarioExportado = [];
+    for (const registro of diarioNube) {
+        const copia = { ...registro };
+        if (incluirFotos) copia.__archivos = registro.fotoData
+            ? { foto: [{ nombre: 'diario.jpg', data: registro.fotoData }] }
+            : await adjuntarArchivos(registro, ['foto']);
+        else delete copia.foto;
+        delete copia.fotoData;
+        diarioExportado.push(copia);
+    }
+    // Mantiene los metadatos de los registros, pero omite los binarios si el usuario desactiva las fotos.
+    const respaldarRegistrosConFotos = async (registros, campoFoto) => {
+        const resultado = [];
+        for (const original of registros) {
+            const copia = { ...original };
+            if (incluirFotos) copia.__archivos = await adjuntarArchivos(original, [campoFoto]);
+            else delete copia[campoFoto];
+            resultado.push(copia);
+        }
+        return resultado;
+    };
+    const respaldo = {
+        formato: 'suculenta-inmortal-respaldo', version: 1, generado: new Date().toISOString(),
+        plantas: plantasExportadas, cuidados: registrosCuidado, mediciones: medicionesAmbiente,
+        diario: diarioExportado, esquejes: await respaldarRegistrosConFotos(registrosEsquejes, 'fotos'),
+        salud: await respaldarRegistrosConFotos(registrosSaludBackup, 'fotos'),
+        ambiente: leerRegistrosLocales('suculenta-ambiente')
+    };
+    const blob = new Blob([JSON.stringify(respaldo)], { type: 'application/json' });
+    if (blob.size > 40 * 1024 * 1024) throw new Error('El respaldo supera el límite de 40 MB. Excluye fotos o reduce su cantidad.');
+    return blob;
+}
+
+async function estimarRespaldo() {
+    const boton = document.getElementById('estimate-backup');
+    const botonDescarga = document.getElementById('export-backup');
+    const estado = document.getElementById('backup-estimate');
+    const incluirFotos = document.getElementById('backup-include-photos').checked;
+    const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+    boton.disabled = true; botonDescarga.disabled = true; estado.textContent = idioma === 'en' ? 'Calculating size…' : 'Calculando tamaño…';
     try {
-        await procesarColaOffline();
-        if (leerColaOffline().length) throw new Error('Hay cambios pendientes. Espera a que se sincronicen antes de exportar.');
-        await cargarRegistrosSincronizados();
-        const registrosPlantas = await pb.collection('plantas').getFullList({ sort: 'created', filter: `user="${usuarioActual.id}"` });
-        const adjuntarArchivos = async (registro, campos) => {
-            const archivos = {};
-            for (const campo of campos) {
-                const nombres = Array.isArray(registro[campo]) ? registro[campo] : (registro[campo] ? [registro[campo]] : []);
-                archivos[campo] = [];
-                // Descarga cada archivo por turno para no saturar la conexión en galerías con varias fotos.
-                for (const nombre of nombres) {
-                    archivos[campo].push({ nombre, data: await archivoComoDataURL(pb.files.getURL(registro, nombre), nombre) });
-                }
-            }
-            return archivos;
-        };
-        const plantasExportadas = [];
-        for (const registro of registrosPlantas) {
-            plantasExportadas.push({ ...registro, __archivos: await adjuntarArchivos(registro, ['imagen', 'fotosgaleria']) });
-        }
-        const diarioExportado = [];
-        for (const registro of diarioNube) {
-            const copia = registro.fotoData
-                ? { ...registro, __archivos: { foto: [{ nombre: 'diario.jpg', data: registro.fotoData }] } }
-                : { ...registro, __archivos: await adjuntarArchivos(registro, ['foto']) };
-            diarioExportado.push(copia);
-        }
-        const respaldo = {
-            formato: 'suculenta-inmortal-respaldo', version: 1, generado: new Date().toISOString(),
-            plantas: plantasExportadas,
-            cuidados: registrosCuidado,
-            mediciones: medicionesAmbiente,
-            diario: diarioExportado,
-            ambiente: leerRegistrosLocales('suculenta-ambiente')
-        };
-        const blob = new Blob([JSON.stringify(respaldo)], { type: 'application/json' });
-        if (blob.size > 40 * 1024 * 1024) {
-            throw new Error('El respaldo supera el límite de 40 MB. Quita algunas fotos e inténtalo de nuevo.');
-        }
-        const enlace = document.createElement('a');
-        enlace.href = URL.createObjectURL(blob);
-        enlace.download = `suculenta-inmortal-${fechaAString(new Date())}.json`;
-        enlace.click();
-        URL.revokeObjectURL(enlace.href);
-    } catch (error) { console.error(error); alert(error.message || 'No se pudo crear el respaldo.'); }
+        respaldoPreparado = { blob: await prepararRespaldo(incluirFotos), incluirFotos };
+        const tamano = (respaldoPreparado.blob.size / (1024 * 1024)).toFixed(2);
+        estado.textContent = idioma === 'en'
+            ? `Estimated backup size: ${tamano} MB${incluirFotos ? '' : ' (photos excluded)'}.`
+            : `Tamaño estimado del respaldo: ${tamano} MB${incluirFotos ? '' : ' (fotos excluidas)'}.`;
+        botonDescarga.disabled = false;
+    } catch (error) { console.error(error); respaldoPreparado = null; estado.textContent = error.message || 'No se pudo calcular el tamaño del respaldo.'; }
+    finally { boton.disabled = false; }
+}
+
+function exportarRespaldo() {
+    const incluirFotos = document.getElementById('backup-include-photos').checked;
+    if (!respaldoPreparado || respaldoPreparado.incluirFotos !== incluirFotos) { alert('Calcula el tamaño del respaldo después de cambiar la opción de fotos.'); return; }
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(respaldoPreparado.blob);
+    enlace.download = `suculenta-inmortal-${fechaAString(new Date())}.json`;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
 }
 
 async function importarRespaldo(archivo) {
@@ -2866,7 +3225,7 @@ async function importarRespaldo(archivo) {
         const subirArchivos = (fd, archivos = {}) => Object.entries(archivos).forEach(([campo, lista]) => (lista || []).forEach(item => fd.append(campo, archivoDesdeDataURL(item.data, item.nombre))));
         for (const original of respaldo.plantas || []) {
             const fd = new FormData();
-            for (const [key, value] of Object.entries(original)) if (!['id', 'collectionId', 'collectionName', 'created', 'updated', 'expand', 'user', '__archivos'].includes(key) && !Object.hasOwn(original.__archivos || {}, key) && value !== null && value !== undefined) fd.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+            for (const [key, value] of Object.entries(original)) if (!['id', 'collectionId', 'collectionName', 'created', 'updated', 'expand', 'user', '__archivos', 'imagen', 'fotosgaleria'].includes(key) && !Object.hasOwn(original.__archivos || {}, key) && value !== null && value !== undefined) fd.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
             fd.append('user', usuarioActual.id);
             subirArchivos(fd, original.__archivos);
             const nuevo = await pb.collection('plantas').create(fd);
@@ -2880,6 +3239,20 @@ async function importarRespaldo(archivo) {
             fd.append('fecha', original.fecha || new Date().toISOString()); fd.append('texto', original.texto || '');
             subirArchivos(fd, original.__archivos);
             await pb.collection('diario').create(fd);
+        }
+        for (const [clave, coleccion] of [['esquejes', 'esquejes'], ['salud', 'incidentes_salud']]) {
+            for (const original of respaldo[clave] || []) {
+                const plantaId = mapa[original.planta] || original.planta;
+                if (!mapa[original.planta] && !plantas.some(planta => planta.id === plantaId)) continue;
+                const fd = new FormData();
+                for (const [key, value] of Object.entries(original)) {
+                    if (['id', 'collectionId', 'collectionName', 'created', 'updated', 'expand', 'user', 'planta', '__archivos', 'fotos'].includes(key) || value === null || value === undefined) continue;
+                    fd.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+                }
+                fd.append('user', usuarioActual.id); fd.append('planta', plantaId);
+                subirArchivos(fd, original.__archivos);
+                await pb.collection(coleccion).create(fd);
+            }
         }
         for (const original of respaldo.cuidados || []) {
             const plantaId = mapa[original.planta] || original.planta;
@@ -2925,10 +3298,25 @@ function comprimirFotoDiario(archivo, ladoMaximo = 1000, calidad = 0.72) {
 
 async function identificarPlanta() {
     const clave = localStorage.getItem('suculenta-plantnet-key') || '';
-    const imagen = document.getElementById('identify-image').files[0];
+    const selectorGaleria = document.getElementById('identify-gallery-photo');
+    const opcionGaleria = selectorGaleria?.selectedOptions?.[0];
+    const origenImagen = opcionGaleria?.value ? opcionGaleria.textContent.trim() : '';
+    let imagen = document.getElementById('identify-image').files[0];
     const resultado = document.getElementById('identify-results');
     if (!clave) { resultado.textContent = 'Guarda primero tu clave API de Pl@ntNet.'; return; }
-    if (!imagen) { resultado.textContent = 'Elige una foto JPG o PNG.'; return; }
+    const urlGaleria = obtenerURLFotoGaleriaIdentificacion(opcionGaleria?.value);
+    if (!imagen && urlGaleria) {
+        try {
+            const url = urlGaleria;
+            const blob = url.startsWith('data:') ? await (await fetch(url)).blob() : await descargarImagenPocketBase(url);
+            const archivoGaleria = new File([blob], 'foto-galeria.jpg', { type: blob.type || 'image/jpeg' });
+            imagen = archivoDesdeDataURL(await comprimirFotoDiario(archivoGaleria, 1400, 0.82), 'foto-galeria.jpg');
+        } catch (error) {
+            resultado.textContent = 'No se pudo cargar la foto guardada. Prueba a seleccionarla desde tu dispositivo.';
+            return;
+        }
+    }
+    if (!imagen) { resultado.textContent = 'Elige una foto JPG o PNG, o una de la galería.'; return; }
     const boton = document.getElementById('identify-button');
     resultado.textContent = 'Analizando foto…';
     boton.disabled = true;
@@ -2941,7 +3329,8 @@ async function identificarPlanta() {
         // En Capacitor, fetch se reemplaza por HTTP nativo. Pl@ntNet requiere una
         // solicitud CORS con Origin; se usa el fetch original del WebView solo aquí.
         const fetchConCors = window.CapacitorWebFetch || window.fetch.bind(window);
-        const respuesta = await fetchConCors(`https://my-api.plantnet.org/v2/identify/all?api-key=${encodeURIComponent(clave)}&lang=es&nb-results=3`, { method: 'POST', body: datos, signal: controlador.signal });
+        const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+        const respuesta = await fetchConCors(`https://my-api.plantnet.org/v2/identify/all?api-key=${encodeURIComponent(clave)}&lang=${idioma}&nb-results=3`, { method: 'POST', body: datos, signal: controlador.signal });
         const textoRespuesta = await respuesta.text();
         let json;
         try { json = textoRespuesta ? JSON.parse(textoRespuesta) : {}; }
@@ -2955,6 +3344,12 @@ async function identificarPlanta() {
         }
         const candidatos = (json.results || []).slice(0, 3);
         resultado.innerHTML = candidatos.length ? `<h3>Posibles resultados</h3><ol>${candidatos.map(item => `<li><strong>${escaparHTML(item.species?.scientificNameWithoutAuthor || item.species?.scientificName || 'Especie')}</strong> — ${Math.round((item.score || 0) * 100)}%${item.species?.family?.scientificName ? ` · ${escaparHTML(item.species.family.scientificName)}` : ''}</li>`).join('')}</ol><small>Servicio de identificación: Pl@ntNet.</small>` : 'No se encontraron coincidencias. Prueba con una foto clara de hojas o flores.';
+        if (candidatos.length) {
+            const historial = leerHistorialIdentificaciones();
+            historial.unshift({ fecha: new Date().toISOString(), origen: origenImagen || 'Foto del dispositivo', especies: candidatos.map(item => ({ nombre: item.species?.scientificNameWithoutAuthor || item.species?.scientificName || 'Especie', score: Math.round((item.score || 0) * 100) })) });
+            guardarHistorialIdentificaciones(historial.slice(0, 20));
+            renderizarHistorialIdentificaciones();
+        }
     } catch (error) {
         if (error.name === 'AbortError') resultado.textContent = 'Pl@ntNet tardó demasiado en responder. Prueba con otra foto o vuelve a intentarlo con mejor conexión.';
         else if (error.message.includes('Failed to fetch') || error.name === 'TypeError') resultado.textContent = 'No se pudo conectar con Pl@ntNet. Comprueba tu conexión y que la clave API esté activa.';
@@ -2963,6 +3358,41 @@ async function identificarPlanta() {
         window.clearTimeout(timeout);
         boton.disabled = false;
     }
+}
+
+function leerHistorialIdentificaciones() {
+    try { return JSON.parse(localStorage.getItem(claveLocal('suculenta-identificaciones')) || '[]'); }
+    catch { return []; }
+}
+
+function guardarHistorialIdentificaciones(historial) {
+    localStorage.setItem(claveLocal('suculenta-identificaciones'), JSON.stringify(historial));
+}
+
+function renderizarHistorialIdentificaciones() {
+    const contenedor = document.getElementById('identify-history-list');
+    if (!contenedor) return;
+    const historial = leerHistorialIdentificaciones();
+    if (!historial.length) {
+        contenedor.innerHTML = '<p class="empty-state">Todavía no hay identificaciones guardadas.</p>';
+        return;
+    }
+    const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+    contenedor.innerHTML = historial.map(item => {
+        const fecha = new Date(item.fecha);
+        const fechaTexto = Number.isFinite(fecha.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(fecha) : '';
+        return `<article class="identify-history-entry"><div><time>${escaparHTML(fechaTexto)}</time><span data-no-translate>${escaparHTML(item.origen || 'Foto')}</span></div><ol>${(item.especies || []).map(especie => `<li><strong data-no-translate>${escaparHTML(especie.nombre)}</strong> · ${Number(especie.score) || 0}%</li>`).join('')}</ol></article>`;
+    }).join('');
+}
+
+function actualizarVistaPreviaIdentificacion(url) {
+    const contenedor = document.getElementById('identify-photo-preview');
+    const imagen = document.getElementById('identify-photo-preview-image');
+    if (!contenedor || !imagen) return;
+    if (urlPreviaIdentificacion.startsWith('blob:')) URL.revokeObjectURL(urlPreviaIdentificacion);
+    urlPreviaIdentificacion = url || '';
+    contenedor.hidden = !url;
+    imagen.src = url || '';
 }
 
 function tareasDeHoy() {
@@ -3316,6 +3746,54 @@ async function inicializar() {
 
     const claveGuardada = localStorage.getItem('suculenta-plantnet-key');
     if (claveGuardada) document.getElementById('plantnet-api-key').value = claveGuardada;
+    renderizarSelectorGaleriaIdentificar();
+    renderizarHistorialIdentificaciones();
+    document.querySelectorAll('[data-language-toggle]').forEach(boton => boton.addEventListener('click', () => {
+        window.setTimeout(() => {
+            renderizarHistorialIdentificaciones();
+            renderizarEsquejes();
+        }, 0);
+    }));
+    document.getElementById('identify-image').addEventListener('change', event => {
+        const archivo = event.target.files?.[0];
+        if (archivo) {
+            document.getElementById('identify-gallery-photo').value = '';
+            actualizarVistaPreviaIdentificacion(URL.createObjectURL(archivo));
+        } else actualizarVistaPreviaIdentificacion('');
+    });
+    document.getElementById('identify-gallery-photo').addEventListener('change', event => {
+        const url = obtenerURLFotoGaleriaIdentificacion(event.target.value);
+        if (url) document.getElementById('identify-image').value = '';
+        actualizarVistaPreviaIdentificacion(url);
+    });
+    document.getElementById('clear-identify-history').addEventListener('click', async () => {
+        if (!leerHistorialIdentificaciones().length) return;
+        if (!await window.confirmarEmergenteApp('¿Borrar el historial de identificaciones de este dispositivo?', 'Confirmar eliminación')) return;
+        guardarHistorialIdentificaciones([]);
+        renderizarHistorialIdentificaciones();
+    });
+    document.getElementById('gallery-lightbox-close').addEventListener('click', cerrarGaleriaLightbox);
+    document.getElementById('gallery-lightbox-previous').addEventListener('click', () => moverGaleriaLightbox(-1));
+    document.getElementById('gallery-lightbox-next').addEventListener('click', () => moverGaleriaLightbox(1));
+    modalGaleria.addEventListener('click', event => { if (event.target === modalGaleria) cerrarGaleriaLightbox(); });
+    window.addEventListener('keydown', event => {
+        if (modalGaleria.classList.contains('hidden')) return;
+        if (event.key === 'Escape') cerrarGaleriaLightbox();
+        if (event.key === 'ArrowLeft') moverGaleriaLightbox(-1);
+        if (event.key === 'ArrowRight') moverGaleriaLightbox(1);
+    });
+    modalGaleria.addEventListener('touchstart', event => { modalGaleria.dataset.touchX = String(event.touches[0]?.clientX || 0); }, { passive: true });
+    modalGaleria.addEventListener('touchend', event => {
+        const inicio = Number(modalGaleria.dataset.touchX || 0);
+        const delta = (event.changedTouches[0]?.clientX || inicio) - inicio;
+        if (Math.abs(delta) > 45) moverGaleriaLightbox(delta < 0 ? 1 : -1);
+    }, { passive: true });
+    window.addEventListener('keydown', event => {
+        if (modalGaleria.classList.contains('hidden')) return;
+        if (event.key === 'Escape') cerrarGaleriaLightbox();
+        else if (event.key === 'ArrowRight') moverGaleriaLightbox(1);
+        else if (event.key === 'ArrowLeft') moverGaleriaLightbox(-1);
+    });
     document.getElementById('save-plantnet-key').addEventListener('click', () => {
         const clave = document.getElementById('plantnet-api-key').value.trim();
         if (clave) localStorage.setItem('suculenta-plantnet-key', clave);
@@ -3325,6 +3803,10 @@ async function inicializar() {
     document.getElementById('identify-button').addEventListener('click', identificarPlanta);
     const formularioEsqueje = document.getElementById('cutting-form');
     formularioEsqueje.elements.fecha_inicio.value = fechaAString(new Date());
+    document.getElementById('cutting-filter').addEventListener('change', event => {
+        filtroEsquejes = event.target.value;
+        renderizarEsquejes();
+    });
     formularioEsqueje.addEventListener('submit', async event => {
         event.preventDefault();
         if (!usuarioActual) return;
@@ -3350,6 +3832,7 @@ async function inicializar() {
     });
     const formularioSalud = document.getElementById('health-form');
     formularioSalud.elements.fecha_detectado.value = fechaAString(new Date());
+    document.getElementById('health-filter').addEventListener('change', event => { filtroSalud = event.target.value; renderizarSalud(); });
     formularioSalud.addEventListener('submit', async event => {
         event.preventDefault();
         if (!usuarioActual) return;
@@ -3357,8 +3840,12 @@ async function inicializar() {
         try {
             const payload = { user: usuarioActual.id, planta: data.get('planta'), tipo: data.get('tipo'), problema: String(data.get('problema') || '').trim(), fecha_detectado: data.get('fecha_detectado'), sintomas: String(data.get('sintomas') || '').trim(), tratamiento: String(data.get('tratamiento') || '').trim(), estado: data.get('estado') };
             if (data.get('fecha_seguimiento')) payload.fecha_seguimiento = data.get('fecha_seguimiento');
+            const archivosFoto = Array.from(formularioSalud.elements.fotos.files || []);
+            if (archivosFoto.length > 10) throw new Error('Puedes adjuntar hasta 10 fotos por registro.');
+            const fotos = await Promise.all(archivosFoto.map(archivo => comprimirFotoDiario(archivo, 900, 0.7)));
             let record;
-            if (modoLocalActivo) { record = { ...payload, id: `local-${crypto.randomUUID()}`, pending: true }; guardarEnColaOffline({ tipo: 'registro-crear', coleccion: 'incidentes_salud', datos: payload, idLocal: record.id }); }
+            if (modoLocalActivo || !navigator.onLine) { record = { ...payload, id: `local-${crypto.randomUUID()}`, pending: true, fotosLocal: fotos }; guardarEnColaOffline({ tipo: 'registro-crear', coleccion: 'incidentes_salud', datos: payload, idLocal: record.id, fotos }); }
+            else if (fotos.length) { const datosRegistro = new FormData(); Object.entries(payload).forEach(([campo, valor]) => datosRegistro.append(campo, String(valor))); fotos.forEach((foto, indice) => datosRegistro.append('fotos', archivoDesdeDataURL(foto, `salud-${Date.now()}-${indice + 1}.jpg`))); record = await pb.collection('incidentes_salud').create(datosRegistro); }
             else record = await pb.collection('incidentes_salud').create(payload);
             registrosSalud.unshift(record); guardarCacheCaracteristica('salud', registrosSalud); formularioSalud.reset(); formularioSalud.elements.fecha_detectado.value = fechaAString(new Date()); renderizarSalud();
         } catch (error) { console.error(error); alert('No se pudo guardar. Importa la colección incidentes_salud desde el JSON de PocketBase Mobile y revisa sus reglas.'); }
@@ -3560,6 +4047,13 @@ async function inicializar() {
     cambiarPestana('control');
     document.getElementById('plant-search').addEventListener('input', renderizarPlantas);
     document.getElementById('plant-filter').addEventListener('change', renderizarPlantas);
+    document.getElementById('plant-sort').addEventListener('change', renderizarPlantas);
+    document.getElementById('estimate-backup').addEventListener('click', estimarRespaldo);
+    document.getElementById('backup-include-photos').addEventListener('change', () => {
+        respaldoPreparado = null;
+        document.getElementById('export-backup').disabled = true;
+        document.getElementById('backup-estimate').textContent = 'Vuelve a calcular el tamaño tras cambiar esta opción.';
+    });
     document.getElementById('export-backup').addEventListener('click', exportarRespaldo);
     document.getElementById('import-backup').addEventListener('change', async event => {
         const archivo = event.target.files?.[0];

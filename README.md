@@ -12,17 +12,18 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 
 - Registrar plantas con nombre, especie, ubicación, notas, foto, frecuencia de riego y fertilización y necesidad de luz.
 - Consultar el calendario de riego y fertilización, registrar cuidados realizados y deshacer el último grupo de cuidados de una planta si hubo un error. La app confirma cada registro sin abrir el calendario; deshacer un cuidado sincronizado requiere conexión.
-- Buscar y filtrar plantas, y ver la galería de fotos.
+- Buscar por nombre, especie, ubicación o notas (sin importar las tildes), filtrar y ordenar plantas; consultar su galería con fechas y vista ampliada navegable.
 - Llevar un diario de crecimiento con texto y fotos. Cuando hay dos o más fotos, elegir dos fechas y compararlas lado a lado.
 - Registrar temperatura y humedad por planta. El diario muestra avisos orientativos de frío, calor y humedad elevada según la última medición y la ubicación registrada. No consulta pronósticos meteorológicos ni sensores automáticamente.
-- Seguir esquejes con hasta 10 fotos de progreso y registrar si sobrevivieron al trasplante. Anotar plagas, enfermedades y tratamientos desde «Diario y ambiente».
-- Identificar plantas con Pl@ntNet usando una clave API propia.
+- Seguir esquejes con hasta 10 fotos de progreso, consultar el tiempo desde el inicio, resaltar revisiones vencidas, filtrar esquejes y cambiar su próxima fecha de revisión. Registrar si sobrevivieron al trasplante.
+- Anotar plagas, enfermedades y tratamientos; adjuntar fotos de evolución, filtrar problemas y ver seguimientos vencidos.
+- Identificar plantas con Pl@ntNet usando una clave API propia, seleccionar una foto de la galería y consultar las 20 identificaciones recientes guardadas en el dispositivo.
 - Configurar recordatorios de riego y fertilización, con hora general o por planta. Android usa notificaciones locales; la web puede recibir push con la pestaña cerrada y Windows permanece en la bandeja mientras avisa.
 - Probar el envío de notificaciones web con el botón «Probar aviso web»; los recordatorios normales solo se envían si hay algún cuidado vencido.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
-- Exportar e importar respaldos JSON de plantas y sus fotos, diario, cuidados y mediciones. Se requiere iniciar sesión y tener conexión con PocketBase; la importación agrega copias sin reemplazar los datos existentes. Los respaldos están limitados a 40 MB y la app no permite exportar archivos que superen ese tamaño. Los esquejes y los registros de salud no forman parte del respaldo.
+- Calcular el tamaño y exportar/importar respaldos JSON de plantas, fotos, diario, cuidados, mediciones, esquejes y salud; se pueden excluir las fotos para reducir el archivo. Requiere iniciar sesión y conexión con PocketBase. La importación agrega copias sin reemplazar datos existentes y el límite es 40 MB.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
 
 ## Requisitos
