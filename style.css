@@ -690,9 +690,26 @@ button:hover,
 
 .plant-action-group {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    align-items: flex-start;
+    gap: 0.65rem;
     flex-wrap: wrap;
+}
+
+.care-action-item {
+    display: flex;
+    flex: 0 0 54px;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.care-action-label {
+    max-width: 78px;
+    color: var(--text-secondary);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .notes-preview {
@@ -712,23 +729,6 @@ button:hover,
 .notes-preview.empty-notes {
     opacity: 0.75;
     font-style: italic;
-}
-
-.notes-btn {
-    background: #7c3aed;
-    color: white;
-    border: none;
-    border-radius: 12px;
-    padding: 0.7rem 0.8rem;
-    font-size: 1rem;
-    line-height: 1;
-    min-width: 42px;
-    min-height: 42px;
-    cursor: pointer;
-}
-
-.notes-btn:hover {
-    background: #6d28d9;
 }
 
 .edit-btn,
@@ -1023,25 +1023,6 @@ button:hover,
     margin: 0.15rem 0;
     color: var(--text-secondary);
     font-size: 0.9rem;
-}
-
-.notes-editor {
-    width: 100%;
-    min-height: 180px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1rem;
-    background: var(--bg-tertiary);
-    color: var(--text-color);
-    resize: vertical;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-.notes-modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 1rem;
 }
 
 .task-btn {

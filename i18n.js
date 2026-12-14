@@ -27,6 +27,7 @@
         'Nombre cientifico': 'Scientific name', 'Nombre científico': 'Scientific name',
         'Ubicación': 'Location', 'Notas': 'Notes', 'Imagen de la planta': 'Plant photo',
         'Frecuencia de riego (días)': 'Watering frequency (days)', 'Necesidad de sol': 'Sunlight needs', 'Sol': 'Sun',
+        'Riego': 'Watering', 'Abono': 'Fertilizer', 'Todo': 'All care',
         'Poco sol': 'Low light', 'Sol indirecto': 'Indirect sunlight', 'Sol directo': 'Direct sunlight',
         'Avisos para esta planta': 'Reminders for this plant', 'Avisar riego': 'Watering reminder',
         'Avisar fertilización': 'Fertilizing reminder', 'Sin fertilizante seco': 'No dry fertilizer',

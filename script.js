@@ -98,10 +98,6 @@ const modalDia = document.getElementById('day-modal');
 const tituloModal = document.getElementById('modal-date-title');
 const cuerpoModal = document.getElementById('modal-body');
 const botonCerrarModalDia = document.getElementById('close-day-modal');
-const modalNotas = document.getElementById('notes-modal');
-const tituloModalNotas = document.getElementById('notes-modal-title');
-const cuerpoModalNotas = document.getElementById('notes-modal-body');
-const botonCerrarModalNotas = document.getElementById('close-notes-modal');
 
 // Muestra un mensaje temporal debajo de un formulario.
 function mostrarMensaje(elementId, mensaje, esError = false) {
@@ -353,6 +349,7 @@ async function cargarPlantas() {
             frecuenciafertilizanteliquido: planta.frecuenciafertilizanteliquido,
             nivelsol: planta.nivelsol,
             ubicacion: planta.ubicacion || '',
+            notas: planta.notas || '',
             avisoriego: planta.avisoriego,
             avisoabono: planta.avisoabono,
             horaaviso: planta.horaaviso || '',
@@ -1155,19 +1152,26 @@ function renderizarPlantas() {
                 <div class="notes-preview ${planta.notas ? 'has-notes' : 'empty-notes'}" ${planta.notas ? 'data-no-translate' : ''}>${notasPreview}</div>
                 <div class="plant-actions">
                     <div class="plant-action-group">
-                        <button class="care-done-btn" data-index="${index}" data-care="riego" type="button" aria-label="Registrar riego para ${nombreSeguro}" title="Regué">
-                            <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5h10.2a3 3 0 0 1 3 3V19H7a3 3 0 0 1-3-3v-5.5Z"/><path d="M14 10.5V7.8A2.8 2.8 0 0 0 11.2 5H9.5M17.2 12h2.3l2.2 2.1M20 17.2v.1M22 19v.1M18.5 19.2v.1"/></svg>
-                        </button>
-                        ${tieneFertilizanteSeco ? `<button class="care-done-btn" data-index="${index}" data-care="fertilizacion" type="button" aria-label="Registrar abonado para ${nombreSeguro}" title="Aboné">
+                        <div class="care-action-item">
+                            <button class="care-done-btn" data-index="${index}" data-care="riego" type="button" aria-label="Registrar riego para ${nombreSeguro}" title="Regué">
+                                <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5h10.2a3 3 0 0 1 3 3V19H7a3 3 0 0 1-3-3v-5.5Z"/><path d="M14 10.5V7.8A2.8 2.8 0 0 0 11.2 5H9.5M17.2 12h2.3l2.2 2.1M20 17.2v.1M22 19v.1M18.5 19.2v.1"/></svg>
+                            </button>
+                            <span class="care-action-label">Riego</span>
+                        </div>
+                        ${tieneFertilizanteSeco ? `<div class="care-action-item">
+                        <button class="care-done-btn" data-index="${index}" data-care="fertilizacion" type="button" aria-label="Registrar abonado para ${nombreSeguro}" title="Aboné">
                             <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-45 12 12)"><rect x="5.5" y="2.5" width="13" height="19" rx="6.5"/><path d="M5.7 12h12.6"/></g></svg>
-                        </button>` : ''}
-                        ${tieneFertilizanteLiquido ? `<button class="care-done-btn" data-index="${index}" data-care="fertilizacion_liquida" type="button" aria-label="Registrar fertilizante líquido para ${nombreSeguro}" title="Fertilizante líquido">
+                        </button><span class="care-action-label">Abono</span></div>` : ''}
+                        ${tieneFertilizanteLiquido ? `<div class="care-action-item">
+                        <button class="care-done-btn" data-index="${index}" data-care="fertilizacion_liquida" type="button" aria-label="Registrar fertilizante líquido para ${nombreSeguro}" title="Fertilizante líquido">
                             <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6v3l1.5 1.5V9h.5A2 2 0 0 1 19 11v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7.5L9 6V3Z"/><path d="M8 14h8M9 17h6"/></svg>
-                        </button>` : ''}
+                        </button><span class="care-action-label">Fertilizante líquido</span></div>` : ''}
+                        <div class="care-action-item">
                         <button class="care-done-btn care-all-btn" data-index="${index}" data-care="todo" type="button" aria-label="Registrar todos los cuidados de ${nombreSeguro}" title="Registrar riego y fertilizantes">
                             <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
                         </button>
-                        <button class="notes-btn" data-index="${index}" type="button" aria-label="Abrir notas de ${nombreSeguro}">📝</button>
+                        <span class="care-action-label">Todo</span>
+                        </div>
                         <button class="edit-btn" data-index="${index}" type="button">Editar</button>
                         <button class="delete-btn" data-index="${index}" type="button">Eliminar</button>
                     </div>
@@ -1182,13 +1186,6 @@ function renderizarPlantas() {
         const idx = Number(btn.dataset.index);
         await marcarAccionRealizada(idx, btn.dataset.care, new Date());
     }));
-
-    document.querySelectorAll('.notes-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const index = parseInt(btn.dataset.index, 10);
-            abrirModalNotas(index);
-        });
-    });
 
 document.querySelectorAll('.delete-btn').forEach(btn => {
     btn.addEventListener('click', async (e) => {
@@ -1847,58 +1844,6 @@ function mostrarModalDia(fecha) {
 // Cierra la ventana del calendario.
 function cerrarModalDia() {
     modalDia.classList.add('hidden');
-}
-
-function abrirModalNotas(index) {
-    const planta = plantas[index];
-    if (!planta) return;
-
-    tituloModalNotas.textContent = `Notas de ${planta.nombre}`;
-    cuerpoModalNotas.innerHTML = `
-        <textarea id="notes-editor" class="notes-editor" rows="10" aria-label="Notas de la planta">${escaparHTML(planta.notas || '')}</textarea>
-        <div class="notes-modal-actions">
-            <button type="button" class="save-notes-btn" data-index="${index}">Guardar notas</button>
-        </div>
-    `;
-
-    const botonGuardarNotas = cuerpoModalNotas.querySelector('.save-notes-btn');
-    botonGuardarNotas.addEventListener('click', async () => {
-        const editor = cuerpoModalNotas.querySelector('#notes-editor');
-        await guardarNotasPlanta(index, editor.value);
-    });
-
-    modalNotas.classList.remove('hidden');
-}
-
-function cerrarModalNotas() {
-    modalNotas.classList.add('hidden');
-}
-
-async function guardarNotasPlanta(index, texto) {
-    const planta = plantas[index];
-    if (!planta) return;
-
-    const notas = String(texto ?? '');
-
-    try {
-        const actualizado = await pb.collection('plantas').update(planta.id, { notas });
-        planta.notas = notas;
-        planta.updated = actualizado.updated;
-        renderizarVistasPrincipales();
-        cerrarModalNotas();
-    } catch (error) {
-        console.error(error);
-        if (modoLocalActivo || !navigator.onLine || error.status === 0 || error.name === 'TypeError') {
-            guardarEnColaOffline({ tipo: 'planta-notas', idLocal: planta.id, notas, versionBase: planta.updated });
-            planta.notas = notas;
-            localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
-            renderizarVistasPrincipales();
-            cerrarModalNotas();
-            alert('Nota guardada en este dispositivo; se sincronizará al volver la conexión.');
-            return;
-        }
-        alert('No se pudo guardar la nota.');
-    }
 }
 
 async function encolarFormularioPlanta(indice) {
@@ -3201,21 +3146,14 @@ async function inicializar() {
         selectorFondo.value = '';
     });
     botonCerrarModalDia.addEventListener('click', cerrarModalDia);
-    botonCerrarModalNotas.addEventListener('click', cerrarModalNotas);
     modalDia.addEventListener('click', (e) => {
         if (e.target === modalDia) {
             cerrarModalDia();
         }
     });
-    modalNotas.addEventListener('click', (e) => {
-        if (e.target === modalNotas) {
-            cerrarModalNotas();
-        }
-    });
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             cerrarModalDia();
-            cerrarModalNotas();
         }
     });
     
