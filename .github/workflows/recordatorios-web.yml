@@ -1,0 +1,41 @@
+name: Enviar recordatorios web
+
+on:
+  schedule:
+    # Ejecuta el envío cada cinco minutos en la rama predeterminada.
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recordatorios-web
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Revisar y enviar avisos pendientes
+        run: node scripts/enviar-recordatorios-web.mjs
+        env:
+          POCKETBASE_URL: https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com
+          POCKETBASE_SUPERUSER_EMAIL: ${{ secrets.POCKETBASE_SUPERUSER_EMAIL }}
+          POCKETBASE_SUPERUSER_PASSWORD: ${{ secrets.POCKETBASE_SUPERUSER_PASSWORD }}
+          VAPID_PUBLIC_KEY: BCgNG37mz0NdCfF0heHjD0PDR84dL2T0QXyy76REfGc3ConaxcojypXPHn2B9xWb6SK0drUdxkFQ51dSkUpooxU
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: https://github.com/ReydanFerret/SuculentaInmortal

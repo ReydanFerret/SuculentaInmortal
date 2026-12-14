@@ -1,5 +1,7 @@
 const POCKETBASE_URL_PREDETERMINADA = 'https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com';
 const CLAVE_URL_POCKETBASE = 'suculenta-pocketbase-url';
+// Clave pública VAPID; la clave privada solo vive como secreto de GitHub Actions.
+const CLAVE_PUBLICA_VAPID = 'BCgNG37mz0NdCfF0heHjD0PDR84dL2T0QXyy76REfGc3ConaxcojypXPHn2B9xWb6SK0drUdxkFQ51dSkUpooxU';
 // Mantiene siempre la instancia oficial y reemplaza cualquier dirección guardada anteriormente.
 const POCKETBASE_URL = POCKETBASE_URL_PREDETERMINADA;
 if (localStorage.getItem(CLAVE_URL_POCKETBASE) && localStorage.getItem(CLAVE_URL_POCKETBASE) !== POCKETBASE_URL_PREDETERMINADA) {
@@ -285,10 +287,11 @@ formularioInicioSesion.addEventListener('submit', async (e) => {
     }
 });
 
-botonCerrarSesion.addEventListener('click', () => {
+botonCerrarSesion.addEventListener('click', async () => {
 
     localStorage.setItem(claveLocal('suculenta-recordatorios-activos'), 'false');
     cancelarRecordatoriosAndroid();
+    await sincronizarSuscripcionPush().catch(error => console.warn('No se pudo retirar la suscripción push al cerrar sesión.', error));
 
     pb.authStore.clear();
 
@@ -2762,6 +2765,54 @@ function obtenerPluginNotificaciones() {
     return window.SuculentaLocalNotifications || null;
 }
 
+// Convierte la clave pública VAPID al formato que espera PushManager.
+function decodificarClaveVapid(clave) {
+    const relleno = '='.repeat((4 - clave.length % 4) % 4);
+    const base64 = (clave + relleno).replace(/-/g, '+').replace(/_/g, '/');
+    return Uint8Array.from(atob(base64), caracter => caracter.charCodeAt(0));
+}
+
+// Registra esta instalación en PocketBase para que GitHub Actions pueda enviar avisos push.
+async function sincronizarSuscripcionPush() {
+    if (location.protocol !== 'https:' || esAndroidCapacitor() || !usuarioActual || modoLocalActivo || !('PushManager' in window) || !('serviceWorker' in navigator)) return;
+    const idUsuario = usuarioActual.id;
+    const registro = await navigator.serviceWorker.ready;
+    let suscripcion = await registro.pushManager.getSubscription();
+    const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+    const coleccion = pb.collection('notificaciones_push');
+    const existentes = await coleccion.getFullList({ filter: `user = "${idUsuario}"` });
+
+    if (localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) !== 'true') {
+        if (suscripcion) {
+            await Promise.all(existentes.filter(item => item.endpoint === suscripcion.endpoint).map(item => coleccion.delete(item.id)));
+            await suscripcion.unsubscribe();
+        }
+        return;
+    }
+
+    if (!suscripcion) {
+        suscripcion = await registro.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: decodificarClaveVapid(CLAVE_PUBLICA_VAPID)
+        });
+    }
+
+    const claves = suscripcion.toJSON().keys || {};
+    const datos = {
+        user: idUsuario,
+        endpoint: suscripcion.endpoint,
+        clave_publica: claves.p256dh || '',
+        clave_auth: claves.auth || '',
+        zona_horaria: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Montevideo',
+        idioma,
+        hora_general: localStorage.getItem(claveLocal('suculenta-hora-recordatorio')) || '09:00',
+        avisos_enviados: existentes.find(item => item.endpoint === suscripcion.endpoint)?.avisos_enviados || '[]'
+    };
+    const existente = existentes.find(item => item.endpoint === suscripcion.endpoint);
+    if (existente) await coleccion.update(existente.id, datos);
+    else await coleccion.create(datos);
+}
+
 function obtenerHoraRecordatorio() {
     const valor = localStorage.getItem(claveLocal('suculenta-hora-recordatorio')) || '09:00';
     const [hora, minuto] = valor.split(':').map(Number);
@@ -3055,6 +3106,7 @@ async function inicializar() {
         if (localStorage.getItem(claveActivos) === 'true') {
             localStorage.setItem(claveActivos, 'false');
             await cancelarRecordatoriosAndroid();
+            await sincronizarSuscripcionPush().catch(error => console.warn('No se pudo cancelar la suscripción push.', error));
             actualizarEstadoRecordatorios();
             return;
         }
@@ -3076,29 +3128,48 @@ async function inicializar() {
             return;
         }
         const permiso = await Notification.requestPermission();
-        if (permiso === 'granted') {
-            localStorage.setItem(claveActivos, 'true');
-            revisarRecordatorios();
+        if (permiso !== 'granted') { await actualizarEstadoRecordatorios(); return; }
+        localStorage.setItem(claveActivos, 'true');
+        await actualizarEstadoRecordatorios();
+        try {
+            await sincronizarSuscripcionPush();
+            document.getElementById('reminder-status').textContent = 'Avisos de este navegador habilitados, incluso en segundo plano.';
+        } catch (error) {
+            console.warn('No se pudo activar el envío web en segundo plano.', error);
+            document.getElementById('reminder-status').textContent = 'Avisos locales activos; no se pudo registrar la entrega en segundo plano. Revisa la colección de notificaciones push en PocketBase.';
         }
-        actualizarEstadoRecordatorios();
+        revisarRecordatorios();
     });
     document.getElementById('save-reminder-time').addEventListener('click', async () => {
         const hora = document.getElementById('reminder-time').value || '09:00';
         localStorage.setItem(claveLocal('suculenta-hora-recordatorio'), hora);
         if (localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) === 'true') {
             if (esAndroidCapacitor()) await sincronizarRecordatoriosAndroid();
-            else revisarRecordatorios();
+            else {
+                await sincronizarSuscripcionPush();
+                revisarRecordatorios();
+            }
         }
         document.getElementById('reminder-status').textContent = 'Hora de recordatorio guardada.';
     });
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
         navigator.serviceWorker.register('./sw.js').catch(error => console.warn('No se pudo registrar el service worker.', error));
     }
+    document.querySelectorAll('[data-language-toggle]').forEach(boton => {
+        boton.addEventListener('click', () => window.setTimeout(() => {
+            sincronizarSuscripcionPush().catch(error => console.warn('No se pudo actualizar el idioma de las notificaciones.', error));
+        }, 0));
+    });
     document.getElementById('close-diary-photo-modal').addEventListener('click', () => document.getElementById('diary-photo-modal').classList.add('hidden'));
     document.getElementById('diary-photo-modal').addEventListener('click', e => {
         if (e.target.id === 'diary-photo-modal') e.currentTarget.classList.add('hidden');
     });
     actualizarEstadoRecordatorios();
+    if (usuarioActual && localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) === 'true') {
+        sincronizarSuscripcionPush().then(() => {
+            document.getElementById('reminder-status').textContent = 'Avisos de este navegador habilitados, incluso en segundo plano.';
+        }).catch(error => console.warn('No se pudo actualizar la suscripción push.', error));
+    }
     window.setInterval(revisarRecordatorios, 15 * 60 * 1000);
     document.addEventListener('visibilitychange', async () => {
         if (!document.hidden && usuarioActual) {

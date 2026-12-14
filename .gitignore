@@ -10,6 +10,7 @@ android/capacitor-cordova-android-plugins/
 *.jks
 *.keystore
 key.properties
+.push-keys.local.json
 
 # Generated bundled PocketBase browser SDK
 pocketbase.umd.js

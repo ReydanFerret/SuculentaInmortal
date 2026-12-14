@@ -24,7 +24,8 @@
   "devDependencies": {
     "@capacitor/cli": "^8.0.0",
     "electron": "45.4.1",
-    "electron-builder": "26.18.1"
+    "electron-builder": "26.18.1",
+    "web-push": "^4.0.0"
   },
   "build": {
     "appId": "com.suculenta.inmortal.desktop",

@@ -13,6 +13,24 @@ El archivo [pocketbase_mobile_import.json](pocketbase_mobile_import.json) está 
 3. Deja desactivada **Delete missing collections/fields** (`deleteMissing: false`) y confirma la importación.
 4. Verifica que `plantas` tenga el Create rule `@request.auth.id != "" && user = @request.auth.id`; así se evita crear plantas asignadas a otra cuenta.
 
+La importación incluye la colección privada `notificaciones_push`, que almacena una suscripción por navegador y las claves necesarias para entregar avisos. Sus reglas limitan todas las operaciones al propietario. No cambies esas reglas a acceso público. Si la colección ya existe, vuelve a importar el archivo con `deleteMissing: false`.
+
+## Avisos web con la app cerrada
+
+El workflow `.github/workflows/recordatorios-web.yml` se ejecuta desde la rama predeterminada cada cinco minutos y también se puede iniciar manualmente. El repositorio público usa los runners estándar de GitHub Actions sin costo; la programación puede demorarse en períodos de alta carga. La web debe servirse por HTTPS y cada navegador debe permitir notificaciones.
+
+En **Settings → Secrets and variables → Actions**, agrega estos secretos del repositorio:
+
+| Secreto | Valor |
+| --- | --- |
+| `POCKETBASE_SUPERUSER_EMAIL` | Correo de un superusuario de PocketBase dedicado a este workflow |
+| `POCKETBASE_SUPERUSER_PASSWORD` | Contraseña de ese superusuario |
+| `VAPID_PRIVATE_KEY` | Campo `privateKey` del archivo local `.push-keys.local.json` |
+
+El workflow consulta las plantas y suscripciones con privilegios de superusuario; crea una cuenta de superusuario dedicada y guarda sus credenciales solo como secretos de GitHub. El archivo `.push-keys.local.json` está excluido de Git y no debe compartirse ni subirse al repositorio. La clave pública VAPID ya está integrada en la web y en el workflow.
+
+Las ejecuciones programadas pueden retrasarse; no son una garantía de entrega al minuto exacto. Para probar el envío después de agregar la colección y los secretos, inicia sesión en la web, activa los recordatorios y ejecuta **Enviar recordatorios web** manualmente desde **Actions**. En iPhone y iPad, agrega la web a la pantalla de inicio para activar push; Safari admite push para web apps instaladas desde iOS/iPadOS 16.4. [Documentación de Apple](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers).
+
 La regla de creación de `plantas` exportada anteriormente solo comprobaba que hubiera una sesión autenticada; el JSON la endurece para comprobar también la relación `user`. La importación de PocketBase acepta configuraciones parciales; con `deleteMissing` activo puede borrar colecciones o campos omitidos. [Referencia oficial de importación](https://pocketbase.io/docs/api-collections/).
 
 ## Idioma preferido de cada cuenta

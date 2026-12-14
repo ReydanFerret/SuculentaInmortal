@@ -1,5 +1,5 @@
 // Inicia la ventana de Electron y sirve los archivos web desde un servidor local.
-const { app, BrowserWindow, screen, dialog } = require('electron');
+const { app, BrowserWindow, screen, dialog, Tray, Menu, nativeImage } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -25,6 +25,8 @@ const MIME_TYPES = {
 let server;
 let windowPrincipal;
 let temporizadorActualizaciones;
+let iconoBandeja;
+let salirDesdeBandeja = false;
 
 function serveStaticFiles(root) {
     return http.createServer((request, response) => {
@@ -128,7 +130,8 @@ function createWindow(url) {
         webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,
-            sandbox: true
+            sandbox: true,
+            backgroundThrottling: false
         }
     });
     window.removeMenu();
@@ -140,8 +143,45 @@ function createWindow(url) {
         window.show();
         configurarActualizacionesWindows(window);
     });
+    window.on('close', event => {
+        if (!salirDesdeBandeja) {
+            event.preventDefault();
+            window.hide();
+        }
+    });
     window.loadURL(url);
     return window;
+}
+
+// Mantiene Electron activo en la bandeja para que la ventana oculta pueda mostrar recordatorios.
+function configurarIconoBandeja() {
+    const rutaIcono = path.join(app.getAppPath(), 'www', 'img', 'logo.png');
+    const imagen = nativeImage.createFromPath(rutaIcono).resize({ width: 16, height: 16 });
+    iconoBandeja = new Tray(imagen);
+    iconoBandeja.setToolTip('Suculenta Inmortal');
+    iconoBandeja.setContextMenu(Menu.buildFromTemplate([
+        {
+            label: 'Abrir Suculenta Inmortal',
+            click: () => {
+                const ventana = BrowserWindow.getAllWindows()[0];
+                ventana?.show();
+                ventana?.focus();
+            }
+        },
+        { type: 'separator' },
+        {
+            label: 'Salir y detener recordatorios',
+            click: () => {
+                salirDesdeBandeja = true;
+                app.quit();
+            }
+        }
+    ]));
+    iconoBandeja.on('double-click', () => {
+        const ventana = BrowserWindow.getAllWindows()[0];
+        ventana?.show();
+        ventana?.focus();
+    });
 }
 
 function configurarActualizacionesWindows(window) {
@@ -201,6 +241,7 @@ if (!singleInstance) {
             const openWindow = BrowserWindow.getAllWindows()[0];
             if (openWindow) {
                 if (openWindow.isMinimized()) openWindow.restore();
+                if (!openWindow.isVisible()) openWindow.show();
                 openWindow.focus();
             }
         }
@@ -209,15 +250,19 @@ if (!singleInstance) {
     app.whenReady().then(async () => {
         const url = await startLocalServer();
         windowPrincipal = url;
+        configurarIconoBandeja();
         createWindow(url);
     }).catch(error => {
         console.error('No se pudo abrir Suculenta Inmortal:', error);
         app.quit();
     });
 
-    app.on('window-all-closed', () => app.quit());
+    // La app permanece activa cuando se oculta; solo se cierra desde el menú de la bandeja.
+    app.on('window-all-closed', () => {});
     app.on('before-quit', () => {
+        salirDesdeBandeja = true;
         clearInterval(temporizadorActualizaciones);
         server?.close();
+        iconoBandeja?.destroy();
     });
 }

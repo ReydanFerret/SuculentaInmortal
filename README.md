@@ -13,7 +13,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Registrar temperatura y humedad por planta. El diario muestra avisos orientativos de frío, calor y humedad elevada según la última medición y la ubicación registrada. No consulta pronósticos meteorológicos ni sensores automáticamente.
 - Seguir esquejes con hasta 10 fotos de progreso y registrar si sobrevivieron al trasplante. Anotar plagas, enfermedades y tratamientos desde «Diario y ambiente».
 - Identificar plantas con Pl@ntNet usando una clave API propia.
-- Configurar recordatorios de riego y fertilización, con hora general o por planta. Android puede avisar aunque la app esté cerrada; en el navegador los avisos funcionan mientras la app está abierta y requieren permiso de notificaciones.
+- Configurar recordatorios de riego y fertilización, con hora general o por planta. Android usa notificaciones locales; la web puede recibir push con la pestaña cerrada y Windows permanece en la bandeja mientras avisa.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
@@ -34,7 +34,7 @@ npm ci
 npm run build:web
 ```
 
-El comando prepara `www/` con los archivos web y sus dependencias. Sirve esa carpeta desde un servidor web. Para publicar la versión web, configura el servidor PocketBase y las claves de servicios que quieras usar. Algunas capacidades del navegador, como notificaciones y service worker, requieren HTTPS; las notificaciones del navegador funcionan mientras la app está abierta. El tema, el color y las fotos de fondo se conservan en el almacenamiento local de cada navegador o instalación.
+El comando prepara `www/` con los archivos web y sus dependencias. Sirve esa carpeta desde un servidor web. Las notificaciones push requieren HTTPS, permiso del navegador, sesión en PocketBase, la colección `notificaciones_push` y los secretos de GitHub Actions descritos en [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). El workflow público revisa los avisos cada cinco minutos; GitHub puede retrasar una ejecución. El tema, el color y las fotos de fondo se conservan en el almacenamiento local de cada navegador o instalación.
 
 La web pública se publica en [GitHub Pages](https://reydanferret.github.io/SuculentaInmortal/) automáticamente al subir cambios web a la rama `pocketbase`. El workflow también se puede ejecutar manualmente desde la pestaña **Actions** de GitHub.
 
@@ -63,13 +63,15 @@ Para generar el instalador y la versión portable:
 npm run windows:dist
 ```
 
-Los instaladores se guardan en `release/windows/`.
+Los instaladores se guardan en `release/windows/`. Al cerrar la ventana, la app queda en la bandeja del sistema para mantener los recordatorios; el menú de la bandeja permite salir por completo. Si sales o apagas Windows, la app debe volver a abrirse para continuar avisando.
 
 ## PocketBase y servicios externos
 
 La app usa [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) para autenticar cuentas y sincronizar plantas, diario, cuidados, mediciones, esquejes y registros de salud. Al crear la cuenta se puede guardar el idioma preferido (español o inglés). Esto requiere el campo opcional `idioma` en la colección de autenticación `users`; consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). La dirección está fijada en la aplicación; las direcciones guardadas por versiones anteriores se actualizan automáticamente. Si tenías una cuenta en otro servidor, crea una cuenta en esta instancia. También existe un modo local sin cuenta.
 
 Consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) para preparar el esquema y las reglas de acceso de las colecciones.
+
+Para enviar avisos web con la app cerrada, importa también la colección `notificaciones_push` desde `pocketbase_mobile_import.json` con `deleteMissing` desactivado. En GitHub, agrega los secretos `POCKETBASE_SUPERUSER_EMAIL`, `POCKETBASE_SUPERUSER_PASSWORD` y `VAPID_PRIVATE_KEY` siguiendo [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). El repositorio público ejecuta el workflow gratuito `Enviar recordatorios web` cada cinco minutos; las ejecuciones programadas pueden demorarse. Android no depende de GitHub Actions y programa avisos locales en el dispositivo.
 
 La identificación de plantas requiere una clave de [Pl@ntNet](https://my.plantnet.org/), que se guarda en el dispositivo. La foto seleccionada se envía a ese servicio para su análisis.
 

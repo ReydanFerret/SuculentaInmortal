@@ -13,7 +13,7 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 - Record temperature and humidity for each plant. The journal shows general cold, heat, and high-humidity notices based on the latest measurement and saved location. It does not use weather forecasts or automatically read sensors.
 - Track cuttings with up to 10 progress photos and record whether they survived transplanting. Log pests, diseases, and treatments in “Journal and Environment.”
 - Identify plants with Pl@ntNet using your own API key.
-- Set watering and fertilizing reminders for all plants or individual plants. Android can send notifications while the app is closed. Browser notifications work while the app is open and require notification permission.
+- Set watering and fertilizing reminders for all plants or individual plants. Android uses local notifications; the web app can receive push notifications with its tab closed, and Windows stays in the system tray while sending reminders.
 - Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
 - Switch the interface between Spanish and English with the US flag button.
 - Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
@@ -34,7 +34,7 @@ npm ci
 npm run build:web
 ```
 
-This prepares `www/` with the web app and its dependencies. Serve that folder from a web server. To publish the web version, configure the PocketBase server and any service keys you want to use. Some browser features, such as notifications and the service worker, require HTTPS; browser notifications work while the app is open. The theme, color, and background photos are stored locally in each browser or installation.
+This prepares `www/` with the web app and its dependencies. Serve that folder from a web server. Push notifications require HTTPS, browser permission, a PocketBase session, the `notificaciones_push` collection, and the GitHub Actions secrets described in [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The public workflow checks reminders every five minutes; GitHub may delay a scheduled run. The theme, color, and background photos are stored locally in each browser or installation.
 
 The public website is deployed to [GitHub Pages](https://reydanferret.github.io/SuculentaInmortal/) automatically when web changes are pushed to the `pocketbase` branch. You can also run the workflow manually from GitHub's **Actions** tab.
 
@@ -63,13 +63,15 @@ To build the installer and portable app:
 npm run windows:dist
 ```
 
-The installers are saved in `release/windows/`.
+The installers are saved in `release/windows/`. Closing the window keeps the app in the system tray so reminders can continue; use the tray menu to exit completely. If you exit the app or shut down Windows, reopen it to resume reminders.
 
 ## PocketBase and external services
 
 The app uses [this PocketBase instance](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. New accounts can save a preferred language (Spanish or English). This requires an optional `idioma` field in the `users` auth collection; see [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The server address is fixed in the app, and addresses saved by older versions are updated automatically. If your account was on another server, create an account on this instance. Local mode is also available without an account.
 
 See [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) to prepare the collections schema and access rules.
+
+To send web notifications while the app is closed, import the `notificaciones_push` collection from `pocketbase_mobile_import.json` with `deleteMissing` disabled. Add the `POCKETBASE_SUPERUSER_EMAIL`, `POCKETBASE_SUPERUSER_PASSWORD`, and `VAPID_PRIVATE_KEY` secrets in GitHub as described in [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The public repository runs the free `Enviar recordatorios web` workflow every five minutes; scheduled runs may be delayed. Android schedules local notifications on the device and does not depend on GitHub Actions.
 
 Plant identification requires a [Pl@ntNet](https://my.plantnet.org/) API key, which is stored on the device. The selected photo is sent to that service for analysis.
 
