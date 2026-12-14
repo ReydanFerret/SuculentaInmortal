@@ -467,25 +467,25 @@ textarea:focus {
 }
 
 .sunlight-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
+    width: 18px;
+    height: 18px;
     display: inline-block;
     flex: 0 0 auto;
-    background: #f59e0b;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+    background-color: var(--sunlight-color, #f59e0b);
+    -webkit-mask: url("img/sol.svg") center / contain no-repeat;
+    mask: url("img/sol.svg") center / contain no-repeat;
 }
 
 .low-sun .sunlight-dot {
-    background: #ef4444;
+    --sunlight-color: #ef4444;
 }
 
 .indirect-sun .sunlight-dot {
-    background: #f59e0b;
+    --sunlight-color: #f59e0b;
 }
 
 .direct-sun .sunlight-dot {
-    background: #22c55e;
+    --sunlight-color: #22c55e;
 }
 
 button,
@@ -1180,13 +1180,10 @@ button:hover,
 }
 
 .liquid-day-icon {
-    border-radius: 50%;
-    background: #2563eb;
-    color: white;
-    display: inline-grid;
-    place-items: center;
-    font-size: 0.7rem;
-    font-weight: 800;
+    flex: 0 0 auto;
+    background-color: #2563eb;
+    -webkit-mask: url("img/fertilizante-liquido.svg") center / contain no-repeat;
+    mask: url("img/fertilizante-liquido.svg") center / contain no-repeat;
 }
 
 .liquid-fertilizing-icon {

@@ -1733,7 +1733,7 @@ function renderizarCalendario() {
                 const iconos = [];
                 if (marcaciones.riego) iconos.push('<img src="img/regar.png" alt="Riego" class="day-icon">');
                 if (marcaciones.fertilizacion) iconos.push('<img src="img/abonar.png" alt="Seco" class="day-icon">');
-                if (marcaciones.fertilizacionLiquida) iconos.push('<span class="day-icon liquid-day-icon" title="Fertilizante liquido">L</span>');
+                if (marcaciones.fertilizacionLiquida) iconos.push('<span class="day-icon liquid-day-icon" role="img" aria-label="Fertilizante líquido" title="Fertilizante líquido"></span>');
                 const etiquetas = [];
                 if (marcaciones.riego) etiquetas.push('Riego');
                 if (marcaciones.fertilizacion) etiquetas.push('Seco');
