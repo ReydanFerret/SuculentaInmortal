@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(android.os.Bundle savedInstanceState) {
         // Añade el complemento de actualización antes de crear el puente web.
         registerPlugin(AppUpdaterPlugin.class);
+        registerPlugin(BackupExportPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

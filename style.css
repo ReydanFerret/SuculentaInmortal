@@ -1978,6 +1978,12 @@ button:hover,
 .care-dialog-cancel:hover { background: var(--border); }
 .care-dialog-confirm { background: var(--accent); color: var(--accent-contrast); }
 .care-dialog-confirm:hover { background: var(--accent-light); }
+.backup-export-dialog { width: min(520px, calc(100vw - 2rem)); }
+.backup-export-dialog form { margin-top: 1rem; }
+.backup-export-dialog fieldset { display: grid; gap: .55rem; margin: 0; padding: .85rem; border: 1px solid var(--border); border-radius: 12px; }
+.backup-export-dialog legend { padding: 0 .35rem; font-weight: 700; }
+.backup-choice-option { display: flex; align-items: center; gap: .65rem; margin: 0; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); cursor: pointer; }
+.backup-choice-option input { width: 1.15rem; height: 1.15rem; min-height: 0; margin: 0; accent-color: var(--accent); }
 .care-action-toast {
     position: fixed;
     z-index: 1000;

@@ -23,7 +23,7 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 - Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
 - Switch the interface between Spanish and English with the US flag button.
 - Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
-- Estimate and export/import JSON backups of plants, photos, journals, care logs, measurements, cuttings, and health records. Photos can be excluded to reduce file size. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data; backups are limited to 40 MB.
+- Estimate and export/import JSON backups of plants, photos, journals, care logs, measurements, cuttings, and health records. Each export asks whether to include photos; Android lets you choose where to save the file. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data; backups are limited to 40 MB.
 - Continue using local data offline and sync pending changes when the connection returns.
 
 ## Requirements

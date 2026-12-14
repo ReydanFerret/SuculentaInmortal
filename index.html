@@ -290,11 +290,11 @@
                     </div>
                     <section class="backup-panel" aria-labelledby="backup-panel-title">
                         <h4 id="backup-panel-title">Respaldos</h4>
-                        <label class="backup-photos-toggle"><input id="backup-include-photos" type="checkbox" checked> Incluir fotos en el respaldo</label>
-                        <p class="backup-help">Desmarca la casilla para exportar los datos sin fotos.</p>
+                        <label class="backup-photos-toggle"><input id="backup-include-photos" type="checkbox" checked> Incluir fotos al calcular el tamaño</label>
+                        <p class="backup-help">Al descargar, elige de nuevo si quieres incluirlas en el archivo.</p>
                         <div class="backup-actions">
                             <button id="estimate-backup" type="button" class="secondary-btn">Calcular tamaño</button>
-                            <button id="export-backup" type="button" class="secondary-btn" disabled>Descargar respaldo</button>
+                            <button id="export-backup" type="button" class="secondary-btn">Descargar respaldo</button>
                             <label class="secondary-btn backup-import-label">Importar respaldo<input id="import-backup" type="file" accept="application/json,.json"></label>
                         </div>
                         <p id="backup-estimate" class="backup-estimate" aria-live="polite">Calcula el tamaño para preparar el respaldo.</p>
@@ -451,6 +451,23 @@
             <button type="button" class="care-dialog-cancel" value="cancel">Cancelar</button>
             <button type="button" class="care-dialog-confirm" value="confirm">Confirmar</button>
         </div>
+    </dialog>
+
+    <dialog id="backup-export-dialog" class="care-confirm-dialog backup-export-dialog" aria-labelledby="backup-export-title" aria-describedby="backup-export-message">
+        <button id="backup-export-close" class="app-dialog-close" type="button" aria-label="Cerrar">×</button>
+        <h2 id="backup-export-title">Preparar respaldo</h2>
+        <p id="backup-export-message">Elige si quieres incluir las fotos en el archivo.</p>
+        <form id="backup-export-form" method="dialog">
+            <fieldset>
+                <legend>Fotos del respaldo</legend>
+                <label class="backup-choice-option"><input type="radio" name="backup-photo-choice" value="incluir" required> Incluir fotos</label>
+                <label class="backup-choice-option"><input type="radio" name="backup-photo-choice" value="excluir" required> Excluir fotos</label>
+            </fieldset>
+            <div class="care-confirm-actions">
+                <button class="care-dialog-cancel" type="submit" value="cancel" formnovalidate>Cancelar</button>
+                <button class="care-dialog-confirm" type="submit" value="confirm">Continuar</button>
+            </div>
+        </form>
     </dialog>
 
     <script src="./capacitor.js"></script>

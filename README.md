@@ -23,7 +23,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
 - Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
-- Calcular el tamaño y exportar/importar respaldos JSON de plantas, fotos, diario, cuidados, mediciones, esquejes y salud; se pueden excluir las fotos para reducir el archivo. Requiere iniciar sesión y conexión con PocketBase. La importación agrega copias sin reemplazar datos existentes y el límite es 40 MB.
+- Calcular el tamaño y exportar/importar respaldos JSON de plantas, fotos, diario, cuidados, mediciones, esquejes y salud. Cada exportación pregunta si incluir las fotos; Android permite elegir dónde guardar el archivo. Requiere iniciar sesión y conexión con PocketBase. La importación agrega copias sin reemplazar datos existentes y el límite es 40 MB.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
 
 ## Requisitos

@@ -3201,17 +3201,56 @@ async function estimarRespaldo() {
             : `Tamaño estimado del respaldo: ${tamano} MB${incluirFotos ? '' : ' (fotos excluidas)'}.`;
         botonDescarga.disabled = false;
     } catch (error) { console.error(error); respaldoPreparado = null; estado.textContent = error.message || 'No se pudo calcular el tamaño del respaldo.'; }
-    finally { boton.disabled = false; }
+    finally { boton.disabled = false; botonDescarga.disabled = false; }
 }
 
-function exportarRespaldo() {
-    const incluirFotos = document.getElementById('backup-include-photos').checked;
-    if (!respaldoPreparado || respaldoPreparado.incluirFotos !== incluirFotos) { alert('Calcula el tamaño del respaldo después de cambiar la opción de fotos.'); return; }
-    const enlace = document.createElement('a');
-    enlace.href = URL.createObjectURL(respaldoPreparado.blob);
-    enlace.download = `suculenta-inmortal-${fechaAString(new Date())}.json`;
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+function solicitarOpcionFotosRespaldo() {
+    const dialogo = document.getElementById('backup-export-dialog');
+    const formulario = document.getElementById('backup-export-form');
+    formulario.querySelectorAll('input[name="backup-photo-choice"]').forEach(opcion => { opcion.checked = false; });
+    document.getElementById('backup-export-close').onclick = () => dialogo.close('cancel');
+    return new Promise(resolve => {
+        dialogo.addEventListener('close', () => {
+            const seleccion = formulario.querySelector('input[name="backup-photo-choice"]:checked')?.value;
+            resolve(dialogo.returnValue === 'confirm' && seleccion ? seleccion === 'incluir' : null);
+        }, { once: true });
+        dialogo.showModal();
+    });
+}
+
+async function exportarRespaldo() {
+    const botonDescarga = document.getElementById('export-backup');
+    if (botonDescarga.disabled) return;
+    botonDescarga.disabled = true;
+    try {
+        const incluirFotos = await solicitarOpcionFotosRespaldo();
+        if (incluirFotos === null) return;
+        const casillaFotos = document.getElementById('backup-include-photos');
+        const estado = document.getElementById('backup-estimate');
+        const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
+        casillaFotos.checked = incluirFotos;
+        if (!respaldoPreparado || respaldoPreparado.incluirFotos !== incluirFotos) {
+            estado.textContent = idioma === 'en' ? 'Preparing backup…' : 'Preparando respaldo…';
+            respaldoPreparado = { blob: await prepararRespaldo(incluirFotos), incluirFotos };
+        }
+        const nombreArchivo = `suculenta-inmortal-${fechaAString(new Date())}.json`;
+        if (window.Capacitor?.getPlatform?.() === 'android') {
+            const exportador = window.Capacitor.registerPlugin('BackupExport');
+            const resultado = await exportador.saveJson({ filename: nombreArchivo, contents: await respaldoPreparado.blob.text() });
+            if (resultado?.saved) await window.mostrarEmergenteApp('Respaldo guardado correctamente.');
+            else await window.mostrarEmergenteApp('No se guardó el respaldo.');
+        } else {
+            const enlace = document.createElement('a');
+            enlace.href = URL.createObjectURL(respaldoPreparado.blob);
+            enlace.download = nombreArchivo;
+            enlace.click();
+            setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+            estado.textContent = idioma === 'en' ? 'Backup downloaded.' : 'Respaldo descargado.';
+        }
+    } catch (error) {
+        console.error(error);
+        await window.mostrarEmergenteApp(error.message || 'No se pudo guardar el respaldo.');
+    } finally { botonDescarga.disabled = false; }
 }
 
 async function importarRespaldo(archivo) {
@@ -4051,7 +4090,6 @@ async function inicializar() {
     document.getElementById('estimate-backup').addEventListener('click', estimarRespaldo);
     document.getElementById('backup-include-photos').addEventListener('change', () => {
         respaldoPreparado = null;
-        document.getElementById('export-backup').disabled = true;
         document.getElementById('backup-estimate').textContent = 'Vuelve a calcular el tamaño tras cambiar esta opción.';
     });
     document.getElementById('export-backup').addEventListener('click', exportarRespaldo);
