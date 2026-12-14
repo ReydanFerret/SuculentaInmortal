@@ -101,6 +101,10 @@ const modalDia = document.getElementById('day-modal');
 const tituloModal = document.getElementById('modal-date-title');
 const cuerpoModal = document.getElementById('modal-body');
 const botonCerrarModalDia = document.getElementById('close-day-modal');
+const dialogoConfirmacionCuidado = document.getElementById('care-confirm-dialog');
+const tituloConfirmacionCuidado = document.getElementById('care-confirm-title');
+const mensajeConfirmacionCuidado = document.getElementById('care-confirm-message');
+let temporizadorAvisoCuidado;
 
 // Muestra un mensaje temporal debajo de un formulario.
 function mostrarMensaje(elementId, mensaje, esError = false) {
@@ -114,6 +118,50 @@ function mostrarMensaje(elementId, mensaje, esError = false) {
         }, 3000);
     }
 }
+
+// Abre una confirmación de la app que se puede aceptar, cancelar o cerrar con Escape.
+function confirmarAccionCuidado(titulo, mensaje) {
+    tituloConfirmacionCuidado.textContent = titulo;
+    mensajeConfirmacionCuidado.textContent = mensaje;
+    return new Promise(resolve => {
+        dialogoConfirmacionCuidado.addEventListener('close', () => resolve(dialogoConfirmacionCuidado.returnValue === 'confirm'), { once: true });
+        dialogoConfirmacionCuidado.showModal();
+    });
+}
+
+// Muestra un aviso temporal después de guardar y permite cerrarlo manualmente.
+function mostrarAvisoCuidado(mensaje) {
+    let aviso = document.getElementById('care-action-toast');
+    if (!aviso) {
+        aviso = document.createElement('div');
+        aviso.id = 'care-action-toast';
+        aviso.className = 'care-action-toast';
+        aviso.setAttribute('role', 'status');
+        aviso.setAttribute('aria-live', 'polite');
+        const texto = document.createElement('span');
+        const cerrar = document.createElement('button');
+        cerrar.type = 'button';
+        cerrar.textContent = '×';
+        cerrar.setAttribute('aria-label', 'Cerrar aviso');
+        cerrar.addEventListener('click', () => aviso.classList.remove('visible'));
+        aviso.append(texto, cerrar);
+        document.body.appendChild(aviso);
+    }
+    aviso.querySelector('span').textContent = mensaje;
+    aviso.classList.add('visible');
+    clearTimeout(temporizadorAvisoCuidado);
+    temporizadorAvisoCuidado = setTimeout(() => aviso.classList.remove('visible'), 4000);
+}
+
+dialogoConfirmacionCuidado.querySelector('.care-dialog-cancel').addEventListener('click', () => dialogoConfirmacionCuidado.close('cancel'));
+dialogoConfirmacionCuidado.querySelector('.care-dialog-confirm').addEventListener('click', () => dialogoConfirmacionCuidado.close('confirm'));
+dialogoConfirmacionCuidado.addEventListener('cancel', event => {
+    event.preventDefault();
+    dialogoConfirmacionCuidado.close('cancel');
+});
+dialogoConfirmacionCuidado.addEventListener('click', event => {
+    if (event.target === dialogoConfirmacionCuidado) dialogoConfirmacionCuidado.close('cancel');
+});
 
 function describirErrorPocketBase(error, accion) {
     const respuesta = error?.response;
@@ -499,7 +547,7 @@ async function deshacerUltimoCuidado(plantaId) {
     if (!registrosADeshacer.length) return;
 
     const fechaTexto = formatearFechaGuardada(ultimo.fecha);
-    if (!confirm(`¿Deshacer el último cuidado de “${planta.nombre}” registrado el ${fechaTexto}?`)) return;
+    if (!await confirmarAccionCuidado('Deshacer cuidado', `¿Deshacer el último cuidado de “${planta.nombre}” registrado el ${fechaTexto}?`)) return;
 
     const camposPorTipo = {
         riego: 'fechaultimoriego',
@@ -2002,7 +2050,7 @@ async function encolarFormularioPlanta(indice) {
 async function marcarAccionRealizada(index, tipo, fecha) {
 
     const planta = plantas[index];
-    if (!planta) return;
+    if (!planta || !await confirmarAccionCuidado('Confirmar cuidado', '¿Registrar este cuidado ahora?')) return;
 
     const fechaISO = fecha.toISOString();
     const grupoDeshacer = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -2068,7 +2116,7 @@ async function marcarAccionRealizada(index, tipo, fecha) {
         renderizarVistasPrincipales();
         // Confirma el registro sin volver a abrir el panel completo del calendario.
         cerrarModalDia();
-        alert('Cuidado registrado correctamente.');
+        mostrarAvisoCuidado('Cuidado registrado correctamente.');
 
     } catch (error) {
 
@@ -2089,7 +2137,7 @@ async function marcarAccionRealizada(index, tipo, fecha) {
             localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
             renderizarVistasPrincipales();
             cerrarModalDia();
-            alert('Cuidado guardado en este dispositivo; se sincronizará cuando vuelva la conexión.');
+            mostrarAvisoCuidado('Cuidado guardado en este dispositivo; se sincronizará cuando vuelva la conexión.');
             return;
         }
         alert("No se pudo registrar la acción.");
