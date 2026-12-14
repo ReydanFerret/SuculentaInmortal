@@ -5,11 +5,11 @@
     const updater = capacitor?.registerPlugin?.('AppUpdater');
     const releasesApi = 'https://api.github.com/repos/ReydanFerret/SuculentaInmortal/releases/latest';
     const ultimoChequeoKey = 'suculenta-android-update-check';
-    const promptKey = 'suculenta-android-update-prompt';
     const intervaloMinimoChequeos = 30 * 60 * 1000;
     let actualizacionPendiente = null;
     let abriendoAjustes = false;
     let comprobacionEnCurso = false;
+    let actualizacionPospuestaEnEstaSesion = false;
 
     function compararVersiones(a, b) {
         // Compara versiones semánticas de tres componentes; devuelve cero si no son válidas.
@@ -40,7 +40,7 @@
     async function comprobarActualizacionAndroid(forzar = false) {
         // Revisa cada media hora como máximo y permite reintentar si falla la conexión.
         if (!capacitor?.isNativePlatform?.() || capacitor.getPlatform() !== 'android' || !appPlugin || !updater) return;
-        if (comprobacionEnCurso) return;
+        if (comprobacionEnCurso || actualizacionPospuestaEnEstaSesion) return;
         const ahora = Date.now();
         const ultimoChequeo = Number(localStorage.getItem(ultimoChequeoKey) || 0);
         if (!forzar && ahora - ultimoChequeo < intervaloMinimoChequeos) return;
@@ -60,11 +60,11 @@
                 throw new Error('La APK o su huella de verificación no está disponible en la última versión.');
             }
 
-            const ultimoAviso = JSON.parse(localStorage.getItem(promptKey) || '{}');
-            if (ultimoAviso.version === version && ahora - Number(ultimoAviso.at || 0) < 12 * 60 * 60 * 1000) return;
             const aceptar = confirm(`Hay una actualización de Suculenta Inmortal (${version}). ¿Descargarla e iniciar la instalación? Android te pedirá confirmar la instalación.`);
             if (!aceptar) {
-                localStorage.setItem(promptKey, JSON.stringify({ version, at: Date.now() }));
+                // Posponer solo durante esta sesión y volver a comprobar al abrir la app de nuevo.
+                actualizacionPospuestaEnEstaSesion = true;
+                localStorage.removeItem(ultimoChequeoKey);
                 return;
             }
 
@@ -74,7 +74,6 @@
                 alert(error.message || 'No se pudo descargar la actualización.');
                 return;
             }
-            localStorage.setItem(promptKey, JSON.stringify({ version, at: Date.now() }));
         } catch (error) {
             console.warn('No se pudo comprobar la actualización de Android.', error);
         } finally {
@@ -106,7 +105,8 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-        window.setTimeout(() => comprobarActualizacionAndroid(), 3500);
+        // Consulta al iniciar para que una actualización descartada vuelva a aparecer al reabrir.
+        window.setTimeout(() => comprobarActualizacionAndroid(true), 3500);
     });
     window.setInterval(() => comprobarActualizacionAndroid(), 15 * 60 * 1000);
     window.SuculentaAppUpdater = { comprobarActualizacionAndroid: () => comprobarActualizacionAndroid(true) };
