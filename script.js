@@ -1281,7 +1281,7 @@ function renderizarPlantas() {
                         </div>
                         <div class="care-action-item">
                             <button class="undo-care-btn" data-plant-id="${escaparHTML(planta.id)}" type="button" aria-label="Deshacer el último cuidado de ${nombreSeguro}" title="Deshacer cuidado" ${tieneCuidadosParaDeshacer ? '' : 'disabled'}>
-                                <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7v6h6M4 13a8 8 0 1 0 2.4-5.7L3 10"/></svg>
+                                <svg class="care-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg>
                             </button>
                             <span class="care-action-label">Deshacer</span>
                         </div>
