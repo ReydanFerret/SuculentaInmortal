@@ -106,6 +106,7 @@ const dialogoConfirmacionCuidado = document.getElementById('care-confirm-dialog'
 const tituloConfirmacionCuidado = document.getElementById('care-confirm-title');
 const mensajeConfirmacionCuidado = document.getElementById('care-confirm-message');
 let temporizadorAvisoCuidado;
+let colaDialogosAplicacion = Promise.resolve();
 
 // Muestra un mensaje temporal debajo de un formulario.
 function mostrarMensaje(elementId, mensaje, esError = false) {
@@ -126,24 +127,32 @@ function abrirDialogoAplicacion(titulo, mensaje, opciones = {}) {
     const botonConfirmar = dialogoConfirmacionCuidado.querySelector('.care-dialog-confirm');
     const botonCerrar = document.getElementById('close-app-dialog');
     const traducir = texto => window.SuculentaI18n?.traducir(String(texto)) ?? String(texto);
-    tituloConfirmacionCuidado.textContent = traducir(titulo);
-    mensajeConfirmacionCuidado.textContent = traducir(mensaje);
-    botonCancelar.hidden = !opciones.confirmacion;
-    botonCancelar.textContent = traducir(opciones.textoCancelar || 'Cancelar');
-    botonConfirmar.textContent = traducir(opciones.textoConfirmar || (opciones.confirmacion ? 'Confirmar' : 'Aceptar'));
-    return new Promise(resolve => {
+    const mostrar = () => new Promise(resolve => {
+        tituloConfirmacionCuidado.textContent = traducir(titulo);
+        mensajeConfirmacionCuidado.textContent = traducir(mensaje);
+        botonCancelar.hidden = !opciones.confirmacion;
+        botonCancelar.textContent = traducir(opciones.textoCancelar || 'Cancelar');
+        botonConfirmar.textContent = traducir(opciones.textoConfirmar || (opciones.confirmacion ? 'Confirmar' : 'Aceptar'));
         botonCancelar.onclick = () => dialogoConfirmacionCuidado.close('cancel');
         botonConfirmar.onclick = () => dialogoConfirmacionCuidado.close('confirm');
         botonCerrar.onclick = () => dialogoConfirmacionCuidado.close('cancel');
         dialogoConfirmacionCuidado.addEventListener('close', () => resolve(dialogoConfirmacionCuidado.returnValue === 'confirm'), { once: true });
         dialogoConfirmacionCuidado.showModal();
     });
+    const resultado = colaDialogosAplicacion.then(mostrar, mostrar);
+    colaDialogosAplicacion = resultado.then(() => undefined, () => undefined);
+    return resultado;
 }
 
 // Expone el emergente para mensajes de la app y del actualizador nativo.
 window.mostrarEmergenteApp = mensaje => abrirDialogoAplicacion('Aviso', String(mensaje));
 window.confirmarEmergenteApp = (mensaje, titulo = 'Confirmar acción') =>
     abrirDialogoAplicacion(titulo, String(mensaje), { confirmacion: true });
+
+// Redirige los avisos heredados al mismo diálogo centrado de la aplicación.
+window.alert = mensaje => {
+    void window.mostrarEmergenteApp(String(mensaje));
+};
 
 // Conserva el nombre usado por las confirmaciones de cuidados ya existentes.
 function confirmarAccionCuidado(titulo, mensaje) {
