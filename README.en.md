@@ -21,7 +21,7 @@ A responsive web app for organizing succulent care. It can also run as an Androi
 - Set watering and fertilizing reminders for all plants or individual plants. Android uses local notifications; the web app can receive push notifications with its tab closed, and Windows stays in the system tray while sending reminders.
 - Test web push delivery with the “Test web notification” button; regular reminders are sent only when a care task is due.
 - Switch between light and dark themes, choose the main color, and add up to 10 photos to rotate as the background. Background photos stay on the device and are not synced with PocketBase.
-- Switch the interface between Spanish and English with the US flag button.
+- Switch the interface between Spanish, English, and French; the preference is saved to the account and device.
 - Enjoy falling snowflakes in December. The animation is hidden when the system requests reduced motion.
 - Estimate and export/import JSON backups of plants, photos, journals, care logs, measurements, cuttings, and health records. Each export asks whether to include photos; Android lets you choose where to save the file. Sign-in and a PocketBase connection are required. Import adds copies without replacing existing data; backups are limited to 40 MB.
 - Continue using local data offline and sync pending changes when the connection returns.
@@ -73,7 +73,7 @@ The installers are saved in `release/windows/`. Closing the window keeps the app
 
 ## PocketBase and external services
 
-The app uses [this PocketBase instance](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. New accounts can save a preferred language (Spanish or English). This requires an optional `idioma` field in the `users` auth collection; see [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The server address is fixed in the app, and addresses saved by older versions are updated automatically. If your account was on another server, create an account on this instance. Local mode is also available without an account.
+The app uses [this PocketBase instance](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. New accounts can save a preferred language (Spanish, English, or French), and later changes are saved to the profile. This requires an optional `idioma` field in the `users` auth collection; see [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The server address is fixed in the app, and addresses saved by older versions are updated automatically. If your account was on another server, create an account on this instance. Local mode is also available without an account.
 
 See [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) to prepare the collections schema and access rules.
 

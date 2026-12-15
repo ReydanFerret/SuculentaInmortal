@@ -26,6 +26,12 @@ function crearClientePocketBase(url) {
 }
 
 let pb = crearClientePocketBase(POCKETBASE_URL);
+window.addEventListener('suculenta-idioma-cambiado', event => {
+    const usuario = pb.authStore.model;
+    if (!pb.authStore.isValid || !usuario?.id || !['es', 'en', 'fr'].includes(event.detail?.idioma)) return;
+    pb.collection('users').update(usuario.id, { idioma: event.detail.idioma })
+        .catch(error => console.warn('No se pudo guardar el idioma preferido de la cuenta en PocketBase.', error));
+});
 
 const CLAVE_CONFIGURACION = 'suculenta-configuracion';
 const DB_FONDOS = 'suculenta-fondos';
@@ -281,7 +287,8 @@ formularioRegistro.addEventListener('submit', async (e) => {
     const usuario = document.getElementById('register-username').value.trim();
     const password = document.getElementById('register-password').value;
     const passwordConfirm = document.getElementById('register-password-confirm').value;
-    const idiomaCuenta = document.getElementById('register-language').value === 'en' ? 'en' : 'es';
+    const idiomaCuenta = ['es', 'en', 'fr'].includes(document.getElementById('register-language').value)
+        ? document.getElementById('register-language').value : 'es';
 
     if (!usuario) {
         mostrarMensaje('register-message', 'Ingresa un usuario', true);
@@ -1277,7 +1284,7 @@ function renderizarResumenCuidados() {
 
     const riegos = tareas.filter(tarea => tarea.tipo === 'Riego').length;
     const fertilizaciones = tareas.length - riegos;
-    const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+    const locale = document.documentElement.lang || 'es';
     const formatoFecha = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
     const listaTareas = tareas
         .sort((a, b) => a.fecha - b.fecha || String(a.planta).localeCompare(String(b.planta), locale))
@@ -1322,7 +1329,7 @@ function renderizarPlantas() {
         if (filtro === 'fertilizacion' && !abonoVencido) return false;
         return true;
     });
-    const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+    const locale = document.documentElement.lang || 'es';
     plantasMostradas.sort((a, b) => {
         if (orden === 'riego') {
             return calcularSiguienteFecha(a.fechaultimoriego, a.frecuenciariego) - calcularSiguienteFecha(b.fechaultimoriego, b.frecuenciariego)
@@ -1579,7 +1586,9 @@ function renderizarEsquejes() {
     if (resumen) resumen.textContent = revisionesPendientes.length
         ? window.SuculentaI18n?.obtenerIdioma() === 'en'
             ? `${revisionesPendientes.length} cutting${revisionesPendientes.length === 1 ? '' : 's'} need${revisionesPendientes.length === 1 ? 's' : ''} review.`
-            : `${revisionesPendientes.length} esqueje${revisionesPendientes.length === 1 ? '' : 's'} requiere${revisionesPendientes.length === 1 ? '' : 'n'} revisión.`
+            : window.SuculentaI18n?.obtenerIdioma() === 'fr'
+                ? `${revisionesPendientes.length} bouture${revisionesPendientes.length === 1 ? '' : 's'} à vérifier.`
+                : `${revisionesPendientes.length} esqueje${revisionesPendientes.length === 1 ? '' : 's'} requiere${revisionesPendientes.length === 1 ? '' : 'n'} revisión.`
         : traducir('No hay revisiones vencidas.');
     const esquejesFiltrados = esquejes.filter(item => {
         if (filtro === 'revision') return revisionVencida(item);
@@ -1673,7 +1682,7 @@ function renderizarSalud() {
     const resumen = document.getElementById('health-follow-up-summary');
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
     if (resumen) resumen.textContent = vencidos
-        ? idioma === 'en' ? `${vencidos} follow-up${vencidos === 1 ? '' : 's'} overdue.` : `${vencidos} seguimiento${vencidos === 1 ? '' : 's'} vencido${vencidos === 1 ? '' : 's'}.`
+        ? idioma === 'en' ? `${vencidos} follow-up${vencidos === 1 ? '' : 's'} overdue.` : idioma === 'fr' ? `${vencidos} suivi${vencidos === 1 ? '' : 's'} en retard.` : `${vencidos} seguimiento${vencidos === 1 ? '' : 's'} vencido${vencidos === 1 ? '' : 's'}.`
         : (window.SuculentaI18n?.traducir('No hay seguimientos vencidos.') || 'No hay seguimientos vencidos.');
     const filtro = document.getElementById('health-filter')?.value || filtroSalud;
     filtroSalud = filtro;
@@ -1816,8 +1825,8 @@ function mostrarFotoGaleriaLightbox() {
     imagen.alt = `${planta.nombre} · ${galeriaLightboxEstado.foto + 1}`;
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
     const fecha = foto.fecha
-        ? new Intl.DateTimeFormat(idioma === 'en' ? 'en' : 'es', { dateStyle: 'medium' }).format(parsearFechaYMD(foto.fecha))
-        : (idioma === 'en' ? 'Date not recorded' : 'Fecha no registrada');
+        ? new Intl.DateTimeFormat(idioma, { dateStyle: 'medium' }).format(parsearFechaYMD(foto.fecha))
+        : ({ en: 'Date not recorded', fr: 'Date non renseignée', es: 'Fecha no registrada' }[idioma] || 'Fecha no registrada');
     document.getElementById('gallery-lightbox-caption').textContent = `${planta.nombre} · ${fecha} · ${galeriaLightboxEstado.foto + 1}/${galeriaLightboxEstado.fotos.length}`;
 }
 
@@ -2263,7 +2272,7 @@ function obtenerActividadesManualesPlanta(planta) {
 // Abre el modal de un dia con tareas programadas y registro manual.
 function mostrarModalDia(fecha, filtro = 'todos') {
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
-    const fechaTexto = new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : 'es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
+    const fechaTexto = new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : idioma === 'fr' ? 'fr-FR' : 'es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
     tituloModal.textContent = `Actividades para el ${fechaTexto}`;
     cuerpoModal.innerHTML = '';
 
@@ -3192,13 +3201,15 @@ async function estimarRespaldo() {
     const estado = document.getElementById('backup-estimate');
     const incluirFotos = document.getElementById('backup-include-photos').checked;
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
-    boton.disabled = true; botonDescarga.disabled = true; estado.textContent = idioma === 'en' ? 'Calculating size…' : 'Calculando tamaño…';
+    boton.disabled = true; botonDescarga.disabled = true; estado.textContent = ({ en: 'Calculating size…', fr: 'Calcul de la taille…', es: 'Calculando tamaño…' })[idioma];
     try {
         respaldoPreparado = { blob: await prepararRespaldo(incluirFotos), incluirFotos };
         const tamano = (respaldoPreparado.blob.size / (1024 * 1024)).toFixed(2);
         estado.textContent = idioma === 'en'
             ? `Estimated backup size: ${tamano} MB${incluirFotos ? '' : ' (photos excluded)'}.`
-            : `Tamaño estimado del respaldo: ${tamano} MB${incluirFotos ? '' : ' (fotos excluidas)'}.`;
+            : idioma === 'fr'
+                ? `Taille estimée de la sauvegarde : ${tamano} Mo${incluirFotos ? '' : ' (photos exclues)'}.`
+                : `Tamaño estimado del respaldo: ${tamano} MB${incluirFotos ? '' : ' (fotos excluidas)'}.`;
         botonDescarga.disabled = false;
     } catch (error) { console.error(error); respaldoPreparado = null; estado.textContent = error.message || 'No se pudo calcular el tamaño del respaldo.'; }
     finally { boton.disabled = false; botonDescarga.disabled = false; }
@@ -3230,7 +3241,7 @@ async function exportarRespaldo() {
         const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
         casillaFotos.checked = incluirFotos;
         if (!respaldoPreparado || respaldoPreparado.incluirFotos !== incluirFotos) {
-            estado.textContent = idioma === 'en' ? 'Preparing backup…' : 'Preparando respaldo…';
+            estado.textContent = ({ en: 'Preparing backup…', fr: 'Préparation de la sauvegarde…', es: 'Preparando respaldo…' })[idioma];
             respaldoPreparado = { blob: await prepararRespaldo(incluirFotos), incluirFotos };
         }
         const nombreArchivo = `suculenta-inmortal-${fechaAString(new Date())}.json`;
@@ -3245,7 +3256,7 @@ async function exportarRespaldo() {
             enlace.download = nombreArchivo;
             enlace.click();
             setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
-            estado.textContent = idioma === 'en' ? 'Backup downloaded.' : 'Respaldo descargado.';
+            estado.textContent = ({ en: 'Backup downloaded.', fr: 'Sauvegarde téléchargée.', es: 'Respaldo descargado.' })[idioma];
         }
     } catch (error) {
         console.error(error);
@@ -3416,7 +3427,7 @@ function renderizarHistorialIdentificaciones() {
         contenedor.innerHTML = '<p class="empty-state">Todavía no hay identificaciones guardadas.</p>';
         return;
     }
-    const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+    const locale = document.documentElement.lang || 'es';
     contenedor.innerHTML = historial.map(item => {
         const fecha = new Date(item.fecha);
         const fechaTexto = Number.isFinite(fecha.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(fecha) : '';
@@ -3616,7 +3627,7 @@ function construirNotificacionesCuidado() {
         return {
             id,
             title: window.SuculentaI18n?.traducir('Cuidado de suculenta') || 'Cuidado de suculenta',
-            body: `${tarea.planta.nombre}: ${window.SuculentaI18n?.obtenerIdioma() === 'en' ? 'due for' : 'toca'} ${window.SuculentaI18n?.traducir(tarea.tipo) || tarea.tipo}.`,
+            body: `${tarea.planta.nombre}: ${{ en: 'due for', fr: 'soin prévu :', es: 'toca' }[window.SuculentaI18n?.obtenerIdioma() || 'es']} ${window.SuculentaI18n?.traducir(tarea.tipo) || tarea.tipo}.`,
             schedule: { at: tarea.at },
             channelId: 'care-reminders',
             isExactNotification: false,
@@ -3716,7 +3727,7 @@ function cancelarRecordatoriosAndroid() {
 
 // Aplica el idioma guardado en la cuenta; las cuentas antiguas conservan la preferencia local.
 function aplicarIdiomaPreferido(registro) {
-    if (registro?.idioma === 'es' || registro?.idioma === 'en') {
+    if (['es', 'en', 'fr'].includes(registro?.idioma)) {
         window.SuculentaI18n?.establecerIdioma(registro.idioma);
     }
 }
@@ -3964,9 +3975,11 @@ async function inicializar() {
                 }
                 // Muestra una prueba inmediata en el navegador además de encolar el push remoto.
                 const registroSW = await navigator.serviceWorker.ready;
-                const enIngles = window.SuculentaI18n?.obtenerIdioma() === 'en';
-                await registroSW.showNotification(enIngles ? 'Test notification' : 'Notificación de prueba', {
-                    body: enIngles ? 'Browser notifications are working on this device.' : 'Las notificaciones del navegador funcionan en este dispositivo.',
+                const idiomaAviso = window.SuculentaI18n?.obtenerIdioma() || 'es';
+                const tituloPrueba = { en: 'Test notification', fr: 'Notification de test', es: 'Notificación de prueba' }[idiomaAviso];
+                const cuerpoPrueba = { en: 'Browser notifications are working on this device.', fr: 'Les notifications du navigateur fonctionnent sur cet appareil.', es: 'Las notificaciones del navegador funcionan en este dispositivo.' }[idiomaAviso];
+                await registroSW.showNotification(tituloPrueba, {
+                    body: cuerpoPrueba,
                     icon: './img/logo.png',
                     tag: `prueba-local-${Date.now()}`,
                     data: { url: './' }

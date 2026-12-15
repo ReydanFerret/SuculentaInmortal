@@ -21,7 +21,7 @@ Aplicación web adaptable para organizar el cuidado de suculentas. También se p
 - Configurar recordatorios de riego y fertilización, con hora general o por planta. Android usa notificaciones locales; la web puede recibir push con la pestaña cerrada y Windows permanece en la bandeja mientras avisa.
 - Probar el envío de notificaciones web con el botón «Probar aviso web»; los recordatorios normales solo se envían si hay algún cuidado vencido.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo y no se sincronizan con PocketBase.
-- Cambiar el idioma de la interfaz entre español e inglés con el botón de bandera estadounidense.
+- Cambiar el idioma de la interfaz entre español, inglés y francés; la preferencia se guarda en la cuenta y en el dispositivo.
 - Disfrutar de una animación de copos de nieve en diciembre; se oculta cuando el sistema solicita movimiento reducido.
 - Calcular el tamaño y exportar/importar respaldos JSON de plantas, fotos, diario, cuidados, mediciones, esquejes y salud. Cada exportación pregunta si incluir las fotos; Android permite elegir dónde guardar el archivo. Requiere iniciar sesión y conexión con PocketBase. La importación agrega copias sin reemplazar datos existentes y el límite es 40 MB.
 - Continuar con datos locales sin conexión y sincronizar los cambios pendientes cuando se recupere la conexión.
@@ -73,7 +73,7 @@ Los instaladores se guardan en `release/windows/`. Al cerrar la ventana, la app 
 
 ## PocketBase y servicios externos
 
-La app usa [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) para autenticar cuentas y sincronizar plantas, diario, cuidados, mediciones, esquejes y registros de salud. Al crear la cuenta se puede guardar el idioma preferido (español o inglés). Esto requiere el campo opcional `idioma` en la colección de autenticación `users`; consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). La dirección está fijada en la aplicación; las direcciones guardadas por versiones anteriores se actualizan automáticamente. Si tenías una cuenta en otro servidor, crea una cuenta en esta instancia. También existe un modo local sin cuenta.
+La app usa [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) para autenticar cuentas y sincronizar plantas, diario, cuidados, mediciones, esquejes y registros de salud. Al crear la cuenta se puede guardar el idioma preferido (español, inglés o francés), y los cambios posteriores también se guardan en el perfil. Esto requiere el campo opcional `idioma` en la colección de autenticación `users`; consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). La dirección está fijada en la aplicación; las direcciones guardadas por versiones anteriores se actualizan automáticamente. Si tenías una cuenta en otro servidor, crea una cuenta en esta instancia. También existe un modo local sin cuenta.
 
 Consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) para preparar el esquema y las reglas de acceso de las colecciones.
 

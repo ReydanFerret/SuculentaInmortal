@@ -37,9 +37,9 @@ La regla de creación de `plantas` exportada anteriormente solo comprobaba que h
 
 ## Idioma preferido de cada cuenta
 
-La app permite elegir español o inglés al crear una cuenta y guarda la preferencia en el campo opcional `idioma` de la colección de autenticación `users`. La migración [1794500000_suculenta_account_language.js](pb_migrations/1794500000_suculenta_account_language.js) agrega un campo de texto de hasta 2 caracteres que solo acepta `es` o `en`.
+La app permite elegir español, inglés o francés al crear una cuenta y guarda la preferencia en el campo opcional `idioma` de la colección de autenticación `users`. La migración [1794500000_suculenta_account_language.js](pb_migrations/1794500000_suculenta_account_language.js) crea el campo; la migración [1794700000_suculenta_french_language.js](pb_migrations/1794700000_suculenta_french_language.js) lo configura para aceptar `es`, `en` o `fr`. Los cambios de idioma posteriores también se guardan en este campo.
 
-Si puedes ejecutar migraciones en tu instancia, instala esta migración y aplícala. Si PocketBase Cloud no ofrece acceso al directorio de migraciones, abre `/_/`, edita la colección **users** (Authentication) y agrega un campo **Text** llamado `idioma`, opcional, con máximo de 2 caracteres y patrón `^(es|en)$`. No cambies las reglas de acceso. La versión nueva necesita ese campo para crear cuentas; sin él PocketBase rechazará el registro.
+Si puedes ejecutar migraciones en tu instancia, instala y aplica las dos migraciones. Si PocketBase Cloud no ofrece acceso al directorio de migraciones, abre `/_/`, edita la colección **users** (Authentication) y agrega o actualiza un campo **Text** llamado `idioma`, opcional, con máximo de 2 caracteres y patrón `^(es|en|fr)$`. No cambies las reglas de acceso. La app necesita este campo para guardar el idioma elegido en la cuenta.
 
 Las secciones de esquejes y diario requieren `esquejes` e `incidentes_salud`. El JSON incluye ambas colecciones con reglas que limitan lectura y cambios al usuario autenticado y verifican que la planta relacionada también le pertenezca. Si ya tienes estas colecciones, vuelve a importar el JSON actualizado con `deleteMissing: false` para incorporar las fotos y la nueva etapa de los esquejes.
 

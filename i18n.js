@@ -345,22 +345,200 @@
         ['plaga', 'pest'], ['enfermedad', 'disease'], ['deficiencia', 'deficiency'], ['otro', 'other']
     ].forEach(([es, en]) => traducciones.set(es, en));
 
+    const traduccionesFr = new Map(Object.entries({
+        'Suculenta Inmortal': 'Succulente immortelle', 'Gestiona tus plantas de forma inteligente': 'Gérez vos plantes intelligemment',
+        'Usuario': 'Nom d’utilisateur', 'Tu usuario': 'Votre nom d’utilisateur', 'Contraseña': 'Mot de passe', 'Tu contraseña': 'Votre mot de passe',
+        'Iniciar sesión': 'Se connecter', 'Crear cuenta': 'Créer un compte', 'Confirmar contraseña': 'Confirmer le mot de passe',
+        'Idioma de la cuenta': 'Langue du compte', 'Español': 'Espagnol', 'English': 'Anglais', 'Francés': 'Français',
+        'Usar en local en este dispositivo': 'Utiliser localement sur cet appareil',
+        'Las cuentas se guardan en la nube. Si aún no tienes una cuenta en esta instancia, selecciona «Crear cuenta».': 'Les comptes sont enregistrés dans le cloud. Si vous n’avez pas encore de compte sur ce serveur, sélectionnez « Créer un compte ».',
+        'Aviso': 'Information', 'Aceptar': 'Accepter', 'Cancelar': 'Annuler', 'Cerrar': 'Fermer', 'Confirmar': 'Confirmer',
+        'Eliminar': 'Supprimer', 'Confirmar eliminación': 'Confirmer la suppression', 'Confirmar cuidado': 'Confirmer le soin',
+        'Deshacer cuidado': 'Annuler le soin', 'Eliminar fotos del fondo': 'Supprimer les photos d’arrière-plan',
+        '¿Quitar todas las fotos seleccionadas para el fondo de este dispositivo?': 'Supprimer toutes les photos sélectionnées comme arrière-plan de cet appareil ?',
+        'Se quitaron las fotos del fondo.': 'Les photos d’arrière-plan ont été supprimées.',
+        'Respaldos': 'Sauvegardes', 'Incluir fotos': 'Inclure les photos', 'Excluir fotos': 'Exclure les photos',
+        'Incluir fotos al calcular el tamaño': 'Inclure les photos dans le calcul de taille',
+        'Al descargar, elige de nuevo si quieres incluirlas en el archivo.': 'Lors du téléchargement, choisissez à nouveau si vous souhaitez inclure les photos.',
+        'Preparar respaldo': 'Préparer la sauvegarde', 'Elige si quieres incluir las fotos en el archivo.': 'Choisissez si vous souhaitez inclure les photos dans le fichier.',
+        'Fotos del respaldo': 'Photos de la sauvegarde', 'Continuar': 'Continuer', 'Calcular tamaño': 'Calculer la taille',
+        'Descargar respaldo': 'Télécharger la sauvegarde', 'Importar respaldo': 'Importer une sauvegarde', 'Exportar respaldo': 'Exporter la sauvegarde',
+        'Galería de Fotos': 'Galerie photo', 'Disfruta de la belleza de tus suculentas.': 'Profitez de la beauté de vos succulentes.',
+        'Diario y ambiente': 'Journal et environnement', 'Plagas y tratamientos': 'Parasites et traitements',
+        'Registrar problema': 'Signaler un problème', 'Planta': 'Plante', 'Tipo': 'Type', 'Problema observado': 'Problème observé',
+        'Fecha detectado': 'Date de détection', 'Síntomas': 'Symptômes', 'Tratamiento aplicado': 'Traitement appliqué',
+        'Próximo seguimiento': 'Prochain suivi', 'Estado': 'Statut', 'Activo': 'Actif', 'En observación': 'En observation',
+        'Resuelto': 'Résolu', 'Guardar registro': 'Enregistrer le dossier', 'Identificar planta': 'Identifier une plante',
+        'Obtén posibles especies a partir de una foto con Pl@ntNet.': 'Trouvez des espèces possibles à partir d’une photo avec Pl@ntNet.',
+        'Clave API de Pl@ntNet': 'Clé API Pl@ntNet', 'Pega tu clave API': 'Collez votre clé API',
+        'Guardar clave en este navegador': 'Enregistrer la clé dans ce navigateur', 'Foto de la planta (JPG o PNG)': 'Photo de la plante (JPG ou PNG)',
+        'Identificar': 'Identifier', 'La identificación es orientativa; confirma el resultado antes de cambiar los cuidados.': 'L’identification est indicative ; vérifiez le résultat avant de modifier les soins.',
+        'Seguimiento de esquejes': 'Suivi des boutures', 'Registrar esqueje': 'Ajouter une bouture',
+        'Registra cuándo los preparaste y acompaña su enraizamiento hasta el trasplante.': 'Suivez leur préparation et leur enracinement jusqu’au repiquage.',
+        'Panel de Control': 'Tableau de bord', 'Gestiona el cuidado de tus plantas con un estilo moderno y minimalista.': 'Gérez vos plantes avec une interface moderne et épurée.',
+        'Activar recordatorios': 'Activer les rappels', 'Desactivar recordatorios': 'Désactiver les rappels', 'Hora de aviso': 'Heure du rappel',
+        'Guardar hora': 'Enregistrer l’heure', 'Calendario de cuidados': 'Calendrier des soins', 'Añadir nueva planta': 'Ajouter une plante',
+        'Nombre de la planta': 'Nom de la plante', 'Nombre científico': 'Nom scientifique', 'Ubicación': 'Emplacement', 'Notas': 'Notes',
+        'Imagen de la planta': 'Photo de la plante', 'Frecuencia de riego (días)': 'Fréquence d’arrosage (jours)',
+        'Necesidad de sol': 'Besoin en lumière', 'Sol directo': 'Soleil direct', 'Sol indirecto': 'Lumière indirecte', 'Poco sol': 'Peu de lumière',
+        'Guardar planta': 'Enregistrer la plante', 'Panel de plantas': 'Mes plantes', 'Todas las plantas': 'Toutes les plantes',
+        'Buscar por nombre, especie, ubicación o notas': 'Rechercher par nom, espèce, emplacement ou notes',
+        'Cuidados para hoy': 'Soins à effectuer aujourd’hui',
+        'Riegos y fertilizaciones vencidos o programados para hoy.': 'Arrosages et fertilisations en retard ou prévus aujourd’hui.',
+        'Riegos pendientes': 'Arrosages à effectuer', 'Fertilizaciones pendientes': 'Fertilisations à effectuer', 'Plantas registradas': 'Plantes suivies',
+        'No hay cuidados vencidos ni programados para hoy.': 'Aucun soin en retard ni prévu pour aujourd’hui.',
+        'Añade una planta para ver sus cuidados pendientes.': 'Ajoutez une plante pour voir les soins à effectuer.',
+        'Preparando respaldo…': 'Préparation de la sauvegarde…', 'Respaldo descargado.': 'Sauvegarde téléchargée.',
+        'Respaldo guardado correctamente.': 'Sauvegarde enregistrée.', 'No se guardó el respaldo.': 'La sauvegarde n’a pas été enregistrée.',
+        'No se pudo guardar el respaldo.': 'Impossible d’enregistrer la sauvegarde.', 'Calculando tamaño…': 'Calcul de la taille…',
+        'Calcula el tamaño para preparar el respaldo.': 'Calculez la taille pour préparer la sauvegarde.',
+        'Identificaciones recientes': 'Identifications récentes', 'Borrar historial': 'Effacer l’historique',
+        'No hay identificaciones guardadas.': 'Aucune identification enregistrée.', 'Foto del dispositivo': 'Photo de l’appareil',
+        'Selecciona una foto de tus plantas': 'Sélectionnez une photo de vos plantes', 'Vista previa de la foto seleccionada': 'Aperçu de la photo sélectionnée',
+        'Todos los esquejes': 'Toutes les boutures', 'Requieren revisión': 'À vérifier', 'Sin revisión programada': 'Aucune vérification prévue',
+        'No hay esquejes que coincidan con este filtro.': 'Aucune bouture ne correspond à ce filtre.',
+        'No hay plantas que coincidan con la búsqueda o el filtro.': 'Aucune plante ne correspond à cette recherche ou à ce filtre.',
+        'Actividades para el': 'Soins prévus le', 'Fecha no registrada': 'Date non renseignée',
+        'Crear Cuenta': 'Créer un compte', 'Empieza a gestionar tus plantas': 'Commencez à gérer vos plantes',
+        'Confirmar acción': 'Confirmer l’action', 'Resolver conflicto': 'Résoudre le conflit',
+        'Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.': 'Une notification a été affichée et un test push a été demandé. Cela peut prendre quelques minutes.',
+        'No se pudo mostrar la notificación. Revisa el permiso de notificaciones del navegador.': 'Impossible d’afficher la notification. Vérifiez l’autorisation des notifications dans le navigateur.',
+        'El respaldo supera el límite de 40 MB. Quita algunas fotos e inténtalo de nuevo.': 'La sauvegarde dépasse la limite de 40 Mo. Retirez des photos puis réessayez.',
+        'El respaldo supera el límite de 40 MB. Excluye fotos o reduce su cantidad.': 'La sauvegarde dépasse la limite de 40 Mo. Excluez des photos ou réduisez leur nombre.',
+        'No se pudo guardar el respaldo en Android.': 'Impossible d’enregistrer la sauvegarde sur Android.',
+        'Conéctate a PocketBase para crear un respaldo completo.': 'Connectez-vous à PocketBase pour créer une sauvegarde complète.',
+        'Se solicitó un aviso de prueba; GitHub puede tardar unos minutos en enviarlo.': 'Un test de notification a été demandé ; GitHub peut prendre quelques minutes pour l’envoyer.',
+        'Activa los recordatorios antes de solicitar la prueba web.': 'Activez les rappels avant de demander un test web.',
+        'Permite las notificaciones de este sitio antes de probar el aviso web.': 'Autorisez les notifications de ce site avant de tester l’alerte web.',
+        'No se pudo solicitar el aviso de prueba. Revisa PocketBase y los secretos de GitHub.': 'Impossible de demander le test. Vérifiez PocketBase et les secrets GitHub.',
+        'Cerrar sesión': 'Se déconnecter', 'Abrir menú': 'Ouvrir le menu', 'Modo': 'Mode', 'Color': 'Couleur', 'Fondo': 'Arrière-plan',
+        'Cambiar color principal': 'Changer la couleur principale', 'Elegir fotos para el fondo': 'Choisir les photos d’arrière-plan',
+        'Cambiar entre modo claro y oscuro': 'Basculer entre le thème clair et sombre', 'Cambiar modo claro u oscuro': 'Basculer entre le thème clair et sombre',
+        'Avisos para esta planta': 'Rappels pour cette plante', 'Avisar riego': 'Rappel d’arrosage', 'Avisar fertilización': 'Rappel de fertilisation',
+        'Sin fertilizante seco': 'Pas d’engrais sec', 'Sin fertilizante líquido': 'Pas d’engrais liquide',
+        'Frecuencia de fertilizado seco (días)': 'Fréquence de fertilisation sèche (jours)', 'Frecuencia de fertilizante líquido (días)': 'Fréquence d’engrais liquide (jours)',
+        'Cancelar edición': 'Annuler la modification', 'Mostrar en calendario': 'Afficher dans le calendrier', 'Todos los cuidados': 'Tous les soins',
+        'Con cuidados pendientes': 'Avec des soins à effectuer', 'Riego pendiente': 'Arrosage à effectuer', 'Fertilización pendiente': 'Fertilisation à effectuer',
+        'Registra el crecimiento, el ambiente y el historial de cuidados de tus suculentas.': 'Suivez la croissance, l’environnement et l’historique des soins de vos succulentes.',
+        'Registrar problema': 'Signaler un problème', 'Guardar registro': 'Enregistrer le dossier', 'Seguimiento vencido': 'Suivi en retard',
+        'Todos los problemas': 'Tous les problèmes', 'No hay problemas que coincidan con este filtro.': 'Aucun problème ne correspond à ce filtre.',
+        'Agregar fotos de evolución': 'Ajouter des photos de suivi', 'Fotos de evolución': 'Photos de suivi',
+        'Registra cuándo los preparaste y acompaña su enraizamiento hasta el trasplante.': 'Suivez leur préparation et leur enracinement jusqu’au repiquage.',
+        'Nombre o variedad (opcional)': 'Nom ou variété (facultatif)', 'Fotos iniciales o de avance (opcional)': 'Photos initiales ou de suivi (facultatives)',
+        'Puedes añadir más fotos desde cada esqueje. Hasta 10 fotos por registro.': 'Vous pouvez ajouter des photos à chaque bouture. Jusqu’à 10 photos par dossier.',
+        'Corte reciente': 'Bouture récente', 'Cicatrizando': 'En cicatrisation', 'Enraizando': 'Enracinement',
+        'Listo para trasplante': 'Prête à être repiquée', 'Sobrevivió al trasplante': 'A survécu au repiquage', 'No prosperó': 'N’a pas survécu',
+        'Todavía no hay fotos.': 'Aucune photo pour le moment.', 'Deja constancia de síntomas, tratamientos aplicados y evolución de cada planta.': 'Consignez les symptômes, les traitements et l’évolution de chaque plante.',
+        'Especie sin identificar': 'Espèce non identifiée', 'Ubicación sin indicar': 'Emplacement non indiqué',
+        'Siguiente riego': 'Prochain arrosage', 'Frecuencia riego': 'Fréquence d’arrosage', 'Siguiente fertilizado seco': 'Prochaine fertilisation sèche',
+        'Frecuencia seco': 'Fréquence de fertilisation sèche', 'Siguiente fertilizante líquido': 'Prochain engrais liquide', 'Frecuencia líquido': 'Fréquence d’engrais liquide',
+        'Guardar cambios': 'Enregistrer les modifications', 'Pendiente': 'À faire', 'Próximo': 'À venir', 'Atrasado': 'En retard',
+        'Lun': 'Lun', 'Mar': 'Mar', 'Mié': 'Mer', 'Jue': 'Jeu', 'Vie': 'Ven', 'Sáb': 'Sam', 'Dom': 'Dim',
+        'Enero': 'Janvier', 'Febrero': 'Février', 'Marzo': 'Mars', 'Abril': 'Avril', 'Mayo': 'Mai', 'Junio': 'Juin', 'Julio': 'Juillet',
+        'Agosto': 'Août', 'Septiembre': 'Septembre', 'Octubre': 'Octobre', 'Noviembre': 'Novembre', 'Diciembre': 'Décembre',
+        'No hay plantas para mostrar en la galería.': 'Aucune plante à afficher dans la galerie.',
+        'No hay tareas programadas para este día. Puedes registrar una actividad manualmente.': 'Aucune tâche prévue ce jour. Vous pouvez enregistrer une activité manuellement.',
+        'Detalle del día': 'Détail du jour', 'Registrar todos los cuidados': 'Enregistrer tous les soins', 'Registrar riego': 'Enregistrer l’arrosage',
+        'Registrar ambos fertilizantes': 'Enregistrer les deux fertilisations', 'Aun no hay plantas cargadas.': 'Aucune plante enregistrée pour le moment.',
+        'Pl@ntNet respondió con error': 'Pl@ntNet a renvoyé une erreur', 'Elige una planta para continuar.': 'Choisissez une plante pour continuer.',
+        'Agrega una planta para registrar sus esquejes.': 'Ajoutez une plante pour enregistrer ses boutures.', 'Todavía no registraste esquejes.': 'Vous n’avez pas encore enregistré de boutures.',
+        'Agrega una planta para registrar problemas de salud.': 'Ajoutez une plante pour enregistrer un problème de santé.', 'Todavía no hay problemas registrados.': 'Aucun problème enregistré pour le moment.',
+        'Para importar un respaldo necesitas iniciar sesión y tener conexión a PocketBase.': 'Connectez-vous et à PocketBase pour importer une sauvegarde.',
+        'Respaldo importado correctamente.': 'Sauvegarde importée.', 'No se pudo importar el respaldo:': 'Impossible d’importer la sauvegarde :',
+        'Todo sincronizado': 'Tout est synchronisé', 'Sin conexión': 'Hors ligne', 'La sesión guardada venció. Inicia sesión otra vez.': 'Votre session a expiré. Reconnectez-vous.',
+        'La clave API no reconoce': 'La clé API n’a pas été reconnue', 'Se alcanzó el límite diario de identificaciones.': 'La limite quotidienne d’identifications est atteinte.',
+        'Analizando foto…': 'Analyse de la photo…', 'No se encontraron coincidencias. Prueba con una foto clara de hojas o flores.': 'Aucun résultat. Essayez avec une photo nette de feuilles ou de fleurs.',
+        'Posibles resultados': 'Résultats possibles', 'Especie': 'Espèce', 'Servicio de identificación: Pl@ntNet.': 'Service d’identification : Pl@ntNet.',
+        '¿Eliminar este registro?': 'Supprimer ce dossier ?', '¿Eliminar esta foto de la galería?': 'Supprimer cette photo de la galerie ?',
+        '¿Eliminar esta entrada del diario?': 'Supprimer cette entrée du journal ?', 'Planta eliminada': 'Plante supprimée', 'Autor': 'Auteur',
+        'Autor': 'Auteur', 'Todo sincronizado': 'Tout est synchronisé', 'Registrar entrada': 'Enregistrer une entrée',
+        'Temperatura baja': 'Température basse', 'Calor intenso': 'Forte chaleur', 'Temperatura elevada': 'Température élevée',
+        'Riesgo de frío intenso': 'Risque de grand froid', 'Humedad ambiental muy alta': 'Humidité ambiante très élevée',
+        'No se pudo incluir una foto en el respaldo.': 'Impossible d’inclure une photo dans la sauvegarde.',
+        'Volver a login': 'Retour à la connexion', 'Elige un usuario': 'Choisissez un nom d’utilisateur', 'Crea una contraseña': 'Créez un mot de passe',
+        'Repite la contraseña': 'Saisissez à nouveau le mot de passe', 'Ingresa un usuario': 'Saisissez un nom d’utilisateur',
+        'La contraseña debe tener al menos 8 caracteres': 'Le mot de passe doit contenir au moins 8 caractères',
+        'Las contraseñas no coinciden': 'Les mots de passe ne correspondent pas', 'Completa todos los campos': 'Remplissez tous les champs',
+        'Usuario o contraseña incorrectos. Si tu cuenta estaba en otro servidor, crea una cuenta en este.': 'Nom d’utilisateur ou mot de passe incorrect. Si votre compte était sur un autre serveur, créez-en un sur celui-ci.',
+        'Elige una foto para continuar.': 'Choisissez une photo pour continuer.', 'Clave guardada en este navegador.': 'Clé enregistrée dans ce navigateur.',
+        'Clave eliminada.': 'Clé supprimée.', 'Guardar clave en este navegador': 'Enregistrer la clé dans ce navigateur',
+        'Se solicitó un aviso de prueba; GitHub puede tardar unos minutos en enviarlo.': 'Un test de notification a été demandé ; GitHub peut prendre quelques minutes pour l’envoyer.',
+        'Recordatorios del navegador desactivados': 'Rappels du navigateur désactivés', 'Recordatorios del navegador activados': 'Rappels du navigateur activés',
+        'Activar recordatorios del navegador': 'Activer les rappels du navigateur', 'Permiso de notificaciones denegado.': 'Autorisation des notifications refusée.',
+        'Este navegador no admite notificaciones.': 'Ce navigateur ne prend pas en charge les notifications.', 'Notificaciones permitidas, aún desactivadas.': 'Notifications autorisées, mais désactivées.',
+        'Permite las notificaciones para recibir avisos Android.': 'Autorisez les notifications pour recevoir les rappels Android.',
+        'Recordatorios activos mientras la app esté abierta.': 'Rappels actifs tant que l’application est ouverte.',
+        'Avisos de este navegador habilitados, incluso en segundo plano.': 'Notifications du navigateur activées, même en arrière-plan.',
+        'Recordatorios activos mientras la app permanezca en la bandeja.': 'Rappels actifs tant que l’application reste dans la zone de notification.',
+        'Permite las notificaciones para recibir avisos en la bandeja.': 'Autorisez les notifications pour recevoir des rappels dans la zone de notification.',
+        'No se pudieron activar avisos en segundo plano. Revisa la colección de notificaciones push en PocketBase.': 'Impossible d’activer les notifications en arrière-plan. Vérifiez la collection de notifications push dans PocketBase.',
+        'Permiso bloqueado en el navegador.': 'Autorisation bloquée dans le navigateur.', 'Activos aunque cierres la app': 'Actifs même lorsque l’application est fermée',
+        'avisos programados': 'rappels programmés', 'límite de avisos alcanzado': 'limite de rappels atteinte', 'hora aproximada': 'heure approximative',
+        'Cuidado de suculenta': 'Soin des succulentes', 'Cuidados pendientes': 'Soins à effectuer', 'solo este dispositivo': 'cet appareil uniquement',
+        'Programado para:': 'Prévu le :', 'Registrar actividad manual': 'Enregistrer une activité manuellement',
+        'Elige una planta y marca solo las actividades que usa.': 'Choisissez une plante et cochez uniquement les soins nécessaires.',
+        'Deshacer': 'Annuler', 'Deshacer el último cuidado de': 'Annuler le dernier soin de', 'registrado el': 'enregistré le',
+        '¿Registrar este cuidado ahora?': 'Enregistrer ce soin maintenant ?', 'Cuidado registrado correctamente.': 'Soin enregistré.',
+        'Cerrar aviso': 'Fermer la notification', 'Mostrar contraseña': 'Afficher le mot de passe', 'Ocultar contraseña': 'Masquer le mot de passe',
+        'Este cuidado ya está sincronizado y necesitas conexión para deshacerlo.': 'Ce soin est déjà synchronisé ; une connexion est nécessaire pour l’annuler.',
+        'No se pudo deshacer el cuidado. Comprueba la conexión e inténtalo de nuevo.': 'Impossible d’annuler le soin. Vérifiez la connexion et réessayez.',
+        'Agregar notas': 'Ajouter des notes', 'Guardar notas': 'Enregistrer les notes', 'Sin notas': 'Aucune note', 'Tareas pendientes': 'Soins à effectuer',
+        'Hoy': 'Aujourd’hui', 'Anterior': 'Précédent', 'Siguiente': 'Suivant', 'Guardar color': 'Enregistrer la couleur',
+        'Cargando…': 'Chargement…', 'Cargando...': 'Chargement…', 'Aún no hay registros.': 'Aucun dossier pour le moment.',
+        'Todavía no hay registros.': 'Aucun dossier pour le moment.', 'Se guardó correctamente.': 'Enregistré.', 'Guardado correctamente.': 'Enregistré.',
+        'No se pudo guardar.': 'Impossible d’enregistrer.', 'No se pudo eliminar.': 'Impossible de supprimer.',
+        'No se pudo conectar con PocketBase.': 'Impossible de se connecter à PocketBase.', 'La conexión se restableció.': 'La connexion est rétablie.',
+        'Sin conexión · se muestran los datos guardados': 'Hors ligne · affichage des données enregistrées', 'Recordatorio guardado en este dispositivo.': 'Rappel enregistré sur cet appareil.',
+        'Hora de recordatorio guardada.': 'Heure du rappel enregistrée.', 'No se pudo conectar con Pl@ntNet. Comprueba tu conexión y que la clave API esté activa.': 'Impossible de se connecter à Pl@ntNet. Vérifiez votre connexion et l’activation de la clé API.',
+        'Pl@ntNet no reconoce la clave API.': 'Pl@ntNet ne reconnaît pas cette clé API.', 'Elige hasta 10 imágenes, de menos de 12 MB cada una.': 'Choisissez jusqu’à 10 images de moins de 12 Mo chacune.',
+        'Puedes adjuntar hasta 10 fotos por esqueje.': 'Vous pouvez joindre jusqu’à 10 photos par bouture.', 'Fotos agregadas correctamente.': 'Photos ajoutées.',
+        'No se pudo eliminar la foto.': 'Impossible de supprimer la photo.', 'Editar planta': 'Modifier la plante', 'Registrar pendientes': 'Enregistrer les soins à effectuer',
+        'Ingresa el nombre de la planta.': 'Saisissez le nom de la plante.', 'La frecuencia de riego debe ser mayor que 0.': 'La fréquence d’arrosage doit être supérieure à 0.',
+        'Frecuencia de fertilizado inválida.': 'Fréquence de fertilisation sèche invalide.', 'Frecuencia de fertilizante líquido inválida.': 'Fréquence d’engrais liquide invalide.',
+        'Planta actualizada.': 'Plante mise à jour.', 'Planta agregada.': 'Plante ajoutée.', 'Agrega una planta para llevar su diario.': 'Ajoutez une plante pour commencer son journal.',
+        'Cuenta creada correctamente.': 'Compte créé.', 'Registrar todo': 'Enregistrer tous les soins', 'Registrar pendientes': 'Enregistrer les soins à effectuer',
+        'Temperatura (°C)': 'Température (°C)', 'Humedad ambiental (%)': 'Humidité ambiante (%)', 'Ej. 22': 'Ex. 22', 'Ej. 45': 'Ex. 45',
+        'Registrar crecimiento o cuidado': 'Noter la croissance ou les soins', 'Describe cambios, brotes, floración o cuidados...': 'Décrivez les changements, nouvelles pousses, floraison ou soins…',
+        'Foto (opcional)': 'Photo (facultative)', 'Todavía no hay cuidados registrados.': 'Aucun soin enregistré pour le moment.',
+        'Todavía no hay entradas.': 'Aucune entrée pour le moment.', 'Comparar crecimiento': 'Comparer la croissance',
+        'Elige dos fechas para ver cómo cambió tu planta.': 'Choisissez deux dates pour voir l’évolution de votre plante.',
+        'Foto anterior': 'Photo précédente', 'Foto posterior': 'Photo suivante', 'Ej. Cochinilla algodonosa': 'Ex. cochenilles farineuses',
+        'Producto, dosis o medida aplicada': 'Produit, dosage ou mesure appliquée', 'Ej. Esqueje de la roseta lateral': 'Ex. bouture d’une rosette latérale',
+        'Sustrato, humedad, cambios observados...': 'Substrat, humidité, changements observés…', 'Fecha de inicio': 'Date de début',
+        'Nombre o variedad': 'Nom ou variété', 'Foto del diario': 'Photo du journal', 'Planta eliminada correctamente.': 'Plante supprimée.',
+        'No se pudo eliminar la planta.': 'Impossible de supprimer la plante.', 'Fotos agregadas correctamente.': 'Photos ajoutées.',
+        'Fotos guardadas en este dispositivo; se subirán cuando vuelva la conexión.': 'Photos enregistrées sur cet appareil ; elles seront téléversées au retour de la connexion.',
+        'Cuidado guardado en este dispositivo; se sincronizará cuando vuelva la conexión.': 'Soin enregistré sur cet appareil ; il sera synchronisé au retour de la connexion.',
+        'La medición quedó en este dispositivo, pero PocketBase no la aceptó. Revisa la colección mediciones_ambiente.': 'La mesure est enregistrée sur cet appareil, mais PocketBase l’a refusée. Vérifiez la collection mediciones_ambiente.',
+        'Notificación de prueba': 'Notification de test', 'Browser reminders are disabled.': 'Les rappels du navigateur sont désactivés.',
+        'Agua': 'Arroser', 'Riego': 'Arrosage', 'Abono': 'Engrais', 'Fertilización seca': 'Fertilisation sèche',
+        'Fertilización líquida': 'Engrais liquide', 'Guardar entrada': 'Enregistrer l’entrée', 'Historial de cuidados': 'Historique des soins',
+        'Eliminar entrada': 'Supprimer l’entrée', 'Eliminar foto de la galería': 'Supprimer la photo de la galerie', 'Agregar fotos': 'Ajouter des photos',
+        'Guardar medición': 'Enregistrer la mesure', 'Temperatura (°C)': 'Température (°C)', 'Humedad ambiental (%)': 'Humidité ambiante (%)',
+        'Nombre o variedad': 'Nom ou variété', 'Fecha de inicio': 'Date de début', 'Etapa': 'Étape', 'Próxima revisión': 'Prochaine vérification',
+        'Corte reciente': 'Bouture récente', 'Trasplantado': 'Repiquée', 'Guardar esqueje': 'Enregistrer la bouture',
+        'Cambiar el idioma a español': 'Passer en espagnol', 'Translate the website to English': 'Passer en anglais'
+    }));
     const frases = [...traducciones.entries()].sort((a, b) => b[0].length - a[0].length);
+    const frasesFr = [...traduccionesFr.entries()].sort((a, b) => b[0].length - a[0].length);
     const textosOriginales = new WeakMap();
     const atributosOriginales = new WeakMap();
     let idioma = 'es';
 
-    function traducirTexto(texto) {
-        let resultado = traducciones.get(texto.trim());
+    function traducirTexto(texto, destino = idioma) {
+        const mapa = destino === 'fr' ? traduccionesFr : traducciones;
+        const frasesIdioma = destino === 'fr' ? frasesFr : frases;
+        let resultado = mapa.get(texto.trim());
         if (resultado) {
             const espacios = texto.match(/^\s*/)?.[0] || '';
             const final = texto.match(/\s*$/)?.[0] || '';
             return `${espacios}${resultado}${final}`;
         }
         resultado = texto;
-        for (const [origen, destino] of frases) {
-            if (origen.length > 3 && resultado.includes(origen)) resultado = resultado.split(origen).join(destino);
+        for (const [origen, traduccion] of frasesIdioma) {
+            if (origen.length > 3 && resultado.includes(origen)) resultado = resultado.split(origen).join(traduccion);
         }
+        if (destino === 'fr') return resultado;
         resultado = resultado.replace(/^Bienvenido,\s*/, 'Welcome, ')
             .replace(/(^| · )Foto (\d+)/g, '$1Photo $2')
             .replace(/^Guardar (.+) correctamente\.$/, 'Saved $1 successfully.')
@@ -387,15 +565,18 @@
         if (nodo.parentElement?.closest('[data-no-translate]')) return;
         const valorActual = nodo.nodeValue;
         const registro = textosOriginales.get(nodo);
-        if (idioma === 'en' && registro && valorActual === registro.en) return;
-        const original = registro && valorActual === registro.en ? registro.es : valorActual;
-        if (idioma === 'en') {
-            const traducido = traducirTexto(original);
+        if (registro && valorActual === registro[idioma]) return;
+        const original = registro && Object.values(registro).includes(valorActual) ? registro.es : valorActual;
+        if (idioma !== 'es') {
+            const traducido = traducirTexto(original, idioma);
             if (traducido !== original) {
-                textosOriginales.set(nodo, { es: original, en: traducido });
+                textosOriginales.set(nodo, { es: original, en: traducirTexto(original, 'en'), fr: traducirTexto(original, 'fr') });
                 nodo.nodeValue = traducido;
-            } else if (registro) textosOriginales.delete(nodo);
-        } else if (registro && valorActual === registro.en) {
+            } else if (registro) {
+                if (idioma === 'fr') nodo.nodeValue = original;
+                textosOriginales.delete(nodo);
+            }
+        } else if (registro && Object.values(registro).includes(valorActual)) {
             nodo.nodeValue = registro.es;
             textosOriginales.delete(nodo);
         }
@@ -407,15 +588,18 @@
         let registros = atributosOriginales.get(elemento);
         if (!registros) { registros = new Map(); atributosOriginales.set(elemento, registros); }
         const registro = registros.get(nombre);
-        if (idioma === 'en' && registro && valorActual === registro.en) return;
-        const original = registro && valorActual === registro.en ? registro.es : valorActual;
-        if (idioma === 'en') {
-            const traducido = traducirTexto(original);
+        if (registro && valorActual === registro[idioma]) return;
+        const original = registro && Object.values(registro).includes(valorActual) ? registro.es : valorActual;
+        if (idioma !== 'es') {
+            const traducido = traducirTexto(original, idioma);
             if (traducido !== original) {
-                registros.set(nombre, { es: original, en: traducido });
+                registros.set(nombre, { es: original, en: traducirTexto(original, 'en'), fr: traducirTexto(original, 'fr') });
                 elemento.setAttribute(nombre, traducido);
+            } else if (registro) {
+                if (idioma === 'fr') elemento.setAttribute(nombre, original);
+                registros.delete(nombre);
             }
-        } else if (registro && valorActual === registro.en) {
+        } else if (registro && Object.values(registro).includes(valorActual)) {
             elemento.setAttribute(nombre, registro.es);
             registros.delete(nombre);
         }
@@ -437,28 +621,32 @@
         }
     }
 
-    function establecerIdioma(nuevoIdioma) {
-        idioma = nuevoIdioma === 'en' ? 'en' : 'es';
+    function establecerIdioma(nuevoIdioma, guardarPreferencia = false) {
+        idioma = ['es', 'en', 'fr'].includes(nuevoIdioma) ? nuevoIdioma : 'es';
         localStorage.setItem(idiomaGuardado, idioma);
         document.documentElement.lang = idioma;
-        document.title = idioma === 'en' ? 'Immortal Succulent' : 'Suculenta Inmortal';
+        document.title = traducirTexto('Suculenta Inmortal', idioma);
+        const siguiente = { es: 'en', en: 'fr', fr: 'es' }[idioma];
+        const banderas = { es: '🇺🇸', en: '🇫🇷', fr: '🇺🇾' };
+        const nombres = { es: 'English', en: 'Français', fr: 'Español' };
         document.querySelectorAll('[data-language-flag]').forEach(bandera => {
-            bandera.textContent = idioma === 'en' ? '🇺🇾' : '🇺🇸';
+            bandera.textContent = banderas[siguiente];
         });
         document.querySelectorAll('[data-language-label]').forEach(etiqueta => {
-            etiqueta.textContent = idioma === 'en' ? 'Español' : 'English';
+            etiqueta.textContent = nombres[siguiente];
         });
         document.querySelectorAll('[data-language-toggle]').forEach(boton => {
-            const etiqueta = idioma === 'en' ? 'Cambiar el idioma a español' : 'Translate the website to English';
+            const etiqueta = { es: 'Translate the website to English', en: 'Passer en français', fr: 'Cambiar el idioma a español' }[idioma];
             boton.setAttribute('aria-label', etiqueta);
             boton.setAttribute('title', etiqueta);
         });
         traducirArbol(document.body);
+        if (guardarPreferencia) window.dispatchEvent(new CustomEvent('suculenta-idioma-cambiado', { detail: { idioma } }));
     }
 
     window.SuculentaI18n = {
         obtenerIdioma: () => idioma,
-        traducir: texto => idioma === 'en' ? traducirTexto(String(texto)) : texto,
+        traducir: texto => idioma === 'es' ? texto : traducirTexto(String(texto), idioma),
         establecerIdioma
     };
 
@@ -473,7 +661,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-language-toggle]').forEach(boton => {
-            boton.addEventListener('click', () => establecerIdioma(idioma === 'es' ? 'en' : 'es'));
+            boton.addEventListener('click', () => establecerIdioma({ es: 'en', en: 'fr', fr: 'es' }[idioma], true));
         });
         establecerIdioma(localStorage.getItem(idiomaGuardado) || 'es');
         const observador = new MutationObserver(cambios => {
