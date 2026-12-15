@@ -987,21 +987,27 @@ async function guardarFondos(files) {
     db.close();
     configuracion.wallpaperCount = files.length;
     guardarConfiguracion();
-    if (botonBorrarFondos) botonBorrarFondos.hidden = files.length === 0;
+    if (botonBorrarFondos) botonBorrarFondos.disabled = files.length === 0;
 }
 
 async function aplicarFondosGuardados() {
     // Recupera los fondos del dispositivo y comienza a alternarlos.
-    if (!configuracion.wallpaperCount || !('indexedDB' in window)) return;
+    if (!('indexedDB' in window)) return;
     try {
         const db = await abrirDBFondos();
         const tx = db.transaction(STORE_FONDOS, 'readonly');
         const store = tx.objectStore(STORE_FONDOS);
-        const imagenes = await Promise.all(Array.from({ length: configuracion.wallpaperCount }, (_, i) =>
-            new Promise((resolve, reject) => { const req = store.get(`fondo-${i}`); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); })
-        ));
+        const imagenes = await new Promise((resolve, reject) => {
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
         db.close();
-        iniciarRotacionFondos(imagenes.filter(Boolean));
+        const fondos = imagenes.filter(Boolean);
+        configuracion.wallpaperCount = fondos.length;
+        guardarConfiguracion();
+        if (botonBorrarFondos) botonBorrarFondos.disabled = fondos.length === 0;
+        iniciarRotacionFondos(fondos);
     } catch (error) { console.warn('No se pudieron cargar las fotos de fondo.', error); }
 }
 
@@ -4117,7 +4123,7 @@ async function inicializar() {
         }
         selectorFondo.value = '';
     });
-    botonBorrarFondos.hidden = !configuracion.wallpaperCount;
+    botonBorrarFondos.disabled = !configuracion.wallpaperCount;
     botonBorrarFondos.addEventListener('click', async () => {
         if (!configuracion.wallpaperCount) return;
         const confirmar = await window.confirmarEmergenteApp(
