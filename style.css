@@ -2067,6 +2067,12 @@ button:hover,
 .backup-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
 .backup-actions > * { display: flex; width: 100%; min-height: 46px; box-sizing: border-box; align-items: center; justify-content: center; text-align: center; }
 .backup-actions > * { padding-inline: .55rem; }
+.backup-actions .secondary-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 6px var(--shadow);
+}
+.backup-actions .secondary-btn:hover { border-color: var(--accent); background: var(--bg-primary); }
 @media (max-width: 520px) {
     .backup-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
     .backup-actions > * { min-height: 54px; padding: .45rem .3rem; font-size: .82rem; line-height: 1.15; }
