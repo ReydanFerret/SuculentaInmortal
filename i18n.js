@@ -551,6 +551,24 @@
         },
         fr: {
             'Registrar riego para ': 'Enregistrer l’arrosage de ', 'Registrar abonado para ': 'Enregistrer la fertilisation de ', 'Registrar fertilizante líquido para ': 'Enregistrer l’apport d’engrais liquide pour ', 'Registrar todos los cuidados de ': 'Enregistrer tous les soins pour ',
+            'Fondo': 'Arrière-plan', 'Guardar hora': 'Enregistrer l’heure', 'Hora de aviso': 'Heure du rappel', 'Seleccionar idioma': 'Choisir la langue',
+            'Cuidados para hoy': 'Soins à effectuer aujourd’hui', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Arrosages et fertilisations en retard ou prévus aujourd’hui.',
+            'Riegos pendientes': 'Arrosages à effectuer', 'Fertilizaciones pendientes': 'Fertilisations à effectuer', 'Plantas registradas': 'Plantes suivies',
+            'Añadir nueva planta': 'Ajouter une plante', 'Nombre de la planta': 'Nom de la plante', 'Nombre cientifico': 'Nom scientifique', 'Nombre científico': 'Nom scientifique',
+            'Imagen de la planta': 'Photo de la plante', 'Necesidad de sol': 'Ensoleillement', 'Poco sol': 'Peu de soleil', 'Sol indirecto': 'Lumière indirecte', 'Sol directo': 'Soleil direct',
+            'Avisos para esta planta': 'Rappels pour cette plante', 'Avisar riego': 'Rappel d’arrosage', 'Avisar fertilización': 'Rappel de fertilisation',
+            'No usar fertilizante seco / no lo necesita': 'Ne pas utiliser d’engrais sec / inutile pour cette plante', 'No usar fertilizante liquido / no lo necesita': 'Ne pas utiliser d’engrais liquide / inutile pour cette plante',
+            'Todos los cuidados': 'Tous les soins', 'Mostrar en calendario': 'Afficher dans le calendrier', 'Riego + Seco + Liquido': 'Arrosage + engrais sec + engrais liquide',
+            'Panel de plantas': 'Mes plantes', 'Buscar por nombre, especie, ubicación o notas': 'Rechercher par nom, espèce, emplacement ou notes',
+            'Filtrar plantas': 'Filtrer les plantes', 'Ordenar plantas': 'Trier les plantes', 'Ordenar por nombre': 'Trier par nom',
+            'Guardar planta': 'Enregistrer la plante', 'Sol': 'Ensoleillement', 'sol': 'ensoleillement', 'Sol directo': 'Soleil direct', 'sol directo': 'soleil direct',
+            'Riego': 'Arrosage', 'riego': 'arrosage', 'Abono': 'Engrais', 'abono': 'engrais', 'Seco': 'Engrais sec', 'seco': 'engrais sec', 'Liquido': 'Liquide', 'liquido': 'liquide',
+            'Frecuencia riego': 'Fréquence d’arrosage', 'Frecuencia seco': 'Fréquence de fertilisation sèche', 'Frecuencia liquido': 'Fréquence d’engrais liquide',
+            'Siguiente riego': 'Prochain arrosage', 'Siguiente fertilizado seco': 'Prochaine fertilisation sèche', 'Siguiente fertilizante liquido': 'Prochain engrais liquide',
+            'Último riego': 'Dernier arrosage', 'Ultimo riego': 'Dernier arrosage', 'Ultimo seco': 'Dernière fertilisation sèche', 'Ultimo liquido': 'Dernier apport d’engrais liquide',
+            '1 dias': '1 jour', '2 dias': '2 jours', ' días': ' jours', ' dias': ' jours',
+            'Autor': 'Auteur', 'Organiza tus plantas y lleva el control de sus riegos, fertilización, cuidados y salud.': 'Organisez vos plantes et suivez leurs arrosages, fertilisations, soins et leur santé.',
+            'Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.': 'Une notification s’est affichée sur cet appareil et un test push a été demandé. Cela peut prendre quelques minutes.',
             'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Impossible de synchroniser la langue préférée du compte. Une nouvelle tentative aura lieu à la prochaine connexion.',
             'El servidor rechazó la solicitud.': 'Le serveur a refusé la demande.', 'iniciar sesión': 'vous connecter',
             'No se pudo retirar la suscripción push al cerrar sesión.': 'Impossible de supprimer l’abonnement aux notifications push lors de la déconnexion.',
@@ -568,6 +586,21 @@
         },
         it: {
             'Registrar riego para ': 'Registra l’irrigazione di ', 'Registrar abonado para ': 'Registra la concimazione di ', 'Registrar fertilizante líquido para ': 'Registra la concimazione liquida di ', 'Registrar todos los cuidados de ': 'Registra tutte le cure per ',
+            'Fondo': 'Sfondo', 'Guardar hora': 'Salva l’orario', 'Hora de aviso': 'Orario del promemoria', 'Seleccionar idioma': 'Seleziona la lingua',
+            'Cuidados para hoy': 'Cure da fare oggi', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Annaffiature e concimazioni scadute o previste per oggi.',
+            'Riegos pendientes': 'Annaffiature da fare', 'Fertilizaciones pendientes': 'Concimazioni da fare', 'Plantas registradas': 'Piante seguite',
+            'Añadir nueva planta': 'Aggiungi una pianta', 'Nombre de la planta': 'Nome della pianta', 'Nombre cientifico': 'Nome scientifico', 'Nombre científico': 'Nome scientifico',
+            'Imagen de la planta': 'Foto della pianta', 'Necesidad de sol': 'Esposizione solare', 'Poco sol': 'Poca luce', 'Sol indirecto': 'Luce indiretta', 'Sol directo': 'Luce diretta',
+            'Avisos para esta planta': 'Promemoria per questa pianta', 'Avisar riego': 'Promemoria irrigazione', 'Avisar fertilización': 'Promemoria concimazione',
+            'No usar fertilizante seco / no lo necesita': 'Non usare fertilizzante secco / non necessario per questa pianta', 'No usar fertilizante liquido / no lo necesita': 'Non usare fertilizzante liquido / non necessario per questa pianta',
+            'Todos los cuidados': 'Tutte le cure', 'Mostrar en calendario': 'Mostra nel calendario', 'Riego + Seco + Liquido': 'Annaffiatura + fertilizzante secco + fertilizzante liquido',
+            'Panel de plantas': 'Le mie piante', 'Buscar por nombre, especie, ubicación o notas': 'Cerca per nome, specie, posizione o note',
+            'Filtrar plantas': 'Filtra le piante', 'Ordenar plantas': 'Ordina le piante', 'Ordenar por nombre': 'Ordina per nome', 'Guardar planta': 'Salva la pianta',
+            'Sol': 'Esposizione al sole', 'sol': 'sole', 'Riego': 'Annaffiatura', 'riego': 'annaffiatura', 'Abono': 'Fertilizzante', 'abono': 'fertilizzante', 'Seco': 'Secco', 'seco': 'secco', 'Liquido': 'Liquido', 'liquido': 'liquido',
+            'Frecuencia riego': 'Frequenza di annaffiatura', 'Frecuencia seco': 'Frequenza fertilizzante secco', 'Frecuencia liquido': 'Frequenza fertilizzante liquido',
+            'Siguiente riego': 'Prossima annaffiatura', 'Siguiente fertilizado seco': 'Prossima concimazione secca', 'Siguiente fertilizante liquido': 'Prossimo fertilizzante liquido',
+            'Último riego': 'Ultima annaffiatura', 'Ultimo riego': 'Ultima annaffiatura', 'Ultimo seco': 'Ultima concimazione secca', 'Ultimo liquido': 'Ultimo fertilizzante liquido',
+            'Autor': 'Autore', 'Organiza tus plantas y lleva el control de sus riegos, fertilización, cuidados y salud.': 'Organizza le tue piante e tieni traccia di annaffiature, concimazioni, cure e salute.',
             'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Impossibile sincronizzare la lingua preferita dell’account; ci riproveremo al prossimo accesso.',
             'El servidor rechazó la solicitud.': 'Il server ha rifiutato la richiesta.', 'iniciar sesión': 'accedere',
             'No se pudo retirar la suscripción push al cerrar sesión.': 'Impossibile rimuovere l’iscrizione alle notifiche push durante la disconnessione.',
@@ -584,6 +617,21 @@
         },
         eo: {
             'Registrar riego para ': 'Registri akvumadon por ', 'Registrar abonado para ': 'Registri sterkadon por ', 'Registrar fertilizante líquido para ': 'Registri likvan sterkadon por ', 'Registrar todos los cuidados de ': 'Registri ĉiujn prizorgojn por ',
+            'Fondo': 'Fono', 'Guardar hora': 'Konservi la horon', 'Hora de aviso': 'Memorigila horo', 'Seleccionar idioma': 'Elekti lingvon',
+            'Cuidados para hoy': 'Hodiaŭaj prizorgoj', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Malfruaj aŭ hodiaŭ planitaj akvumoj kaj sterkadoj.',
+            'Riegos pendientes': 'Akvumoj farendaj', 'Fertilizaciones pendientes': 'Sterkadoj farendaj', 'Plantas registradas': 'Prizorgataj plantoj',
+            'Añadir nueva planta': 'Aldoni planton', 'Nombre de la planta': 'Plantnomo', 'Nombre cientifico': 'Scienca nomo', 'Nombre científico': 'Scienca nomo',
+            'Imagen de la planta': 'Foto de la planto', 'Necesidad de sol': 'Lumbezono', 'Poco sol': 'Malmulta lumo', 'Sol indirecto': 'Nerekta sunlumo', 'Sol directo': 'Rekta sunlumo',
+            'Avisos para esta planta': 'Memorigiloj por ĉi tiu planto', 'Avisar riego': 'Memorigi pri akvumado', 'Avisar fertilización': 'Memorigi pri sterkado',
+            'No usar fertilizante seco / no lo necesita': 'Ne uzi sekan sterkon / la planto ne bezonas ĝin', 'No usar fertilizante liquido / no lo necesita': 'Ne uzi likvan sterkon / la planto ne bezonas ĝin',
+            'Todos los cuidados': 'Ĉiuj prizorgoj', 'Mostrar en calendario': 'Montri en kalendaro', 'Riego + Seco + Liquido': 'Akvumado + seka sterko + likva sterko',
+            'Panel de plantas': 'Miaj plantoj', 'Buscar por nombre, especie, ubicación o notas': 'Serĉi laŭ nomo, specio, loko aŭ notoj',
+            'Filtrar plantas': 'Filtri plantojn', 'Ordenar plantas': 'Ordigi plantojn', 'Ordenar por nombre': 'Ordigi laŭ nomo', 'Guardar planta': 'Konservi planton',
+            'Sol': 'Sunlumo', 'sol': 'sunlumo', 'Riego': 'Akvumado', 'riego': 'akvumado', 'Abono': 'Sterko', 'abono': 'sterko', 'Seco': 'Seka sterko', 'seco': 'seka sterko', 'Liquido': 'Likva sterko', 'liquido': 'likva sterko',
+            'Frecuencia riego': 'Akvumada ofteco', 'Frecuencia seco': 'Ofto de seka sterkado', 'Frecuencia liquido': 'Ofto de likva sterkado',
+            'Siguiente riego': 'Sekva akvumado', 'Siguiente fertilizado seco': 'Sekva seka sterkado', 'Siguiente fertilizante liquido': 'Sekva likva sterkado',
+            'Último riego': 'Lasta akvumado', 'Ultimo riego': 'Lasta akvumado', 'Ultimo seco': 'Lasta seka sterkado', 'Ultimo liquido': 'Lasta likva sterkado',
+            'Autor': 'Aŭtoro', 'Organiza tus plantas y lleva el control de sus riegos, fertilización, cuidados y salud.': 'Organizu viajn plantojn kaj registru akvumadon, sterkadon, prizorgadon kaj sanon.',
             'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Ne eblis sinkronigi la kontan lingvan preferon; nova provo okazos ĉe la sekva ensaluto.',
             'El servidor rechazó la solicitud.': 'La servilo rifuzis la peton.', 'iniciar sesión': 'ensaluti',
             'No se pudo retirar la suscripción push al cerrar sesión.': 'Ne eblis forigi la puŝan abonon dum elsaluto.',
@@ -600,6 +648,21 @@
         },
         ia: {
             'Registrar riego para ': 'Registrar le irrigation de ', 'Registrar abonado para ': 'Registrar le fertilisation de ', 'Registrar fertilizante líquido para ': 'Registrar le fertilisation liquide de ', 'Registrar todos los cuidados de ': 'Registrar tote le curas pro ',
+            'Fondo': 'Fundo', 'Guardar hora': 'Salvar le hora', 'Hora de aviso': 'Hora del promemoria', 'Seleccionar idioma': 'Seliger lingua',
+            'Cuidados para hoy': 'Curas de hodie', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Irrigationes e fertilisationes retardate o planificate pro hodie.',
+            'Riegos pendientes': 'Irrigationes a facer', 'Fertilizaciones pendientes': 'Fertilisationes a facer', 'Plantas registradas': 'Plantas in cura',
+            'Añadir nueva planta': 'Adder un planta', 'Nombre de la planta': 'Nomine del planta', 'Nombre cientifico': 'Nomine scientific', 'Nombre científico': 'Nomine scientific',
+            'Imagen de la planta': 'Photo del planta', 'Necesidad de sol': 'Luminositate necessari', 'Poco sol': 'Poca lumine', 'Sol indirecto': 'Lumine indirecte', 'Sol directo': 'Sol directe',
+            'Avisos para esta planta': 'Promemorias pro iste planta', 'Avisar riego': 'Promemoria de irrigation', 'Avisar fertilización': 'Promemoria de fertilisation',
+            'No usar fertilizante seco / no lo necesita': 'Non usar fertilisante sic / non necessari pro iste planta', 'No usar fertilizante liquido / no lo necesita': 'Non usar fertilisante liquide / non necessari pro iste planta',
+            'Todos los cuidados': 'Tote le curas', 'Mostrar en calendario': 'Monstrar in calendario', 'Riego + Seco + Liquido': 'Irrigation + fertilisante sic + fertilisante liquide',
+            'Panel de plantas': 'Mi plantas', 'Buscar por nombre, especie, ubicación o notas': 'Cercar per nomine, specie, location o notas',
+            'Filtrar plantas': 'Filtrar plantas', 'Ordenar plantas': 'Ordinar plantas', 'Ordenar por nombre': 'Ordinar per nomine', 'Guardar planta': 'Salvar planta',
+            'Sol': 'Exposition al sol', 'sol': 'sol', 'Riego': 'Irrigation', 'riego': 'irrigation', 'Abono': 'Fertilisante', 'abono': 'fertilisante', 'Seco': 'Sic', 'seco': 'sic', 'Liquido': 'Liquide', 'liquido': 'liquide',
+            'Frecuencia riego': 'Frequentia de irrigation', 'Frecuencia seco': 'Frequentia de fertilisante sic', 'Frecuencia liquido': 'Frequentia de fertilisante liquide',
+            'Siguiente riego': 'Proxime irrigation', 'Siguiente fertilizado seco': 'Proxime fertilisation sic', 'Siguiente fertilizante liquido': 'Proxime fertilisante liquide',
+            'Último riego': 'Ultime irrigation', 'Ultimo riego': 'Ultime irrigation', 'Ultimo seco': 'Ultime fertilisation sic', 'Ultimo liquido': 'Ultime fertilisante liquide',
+            'Autor': 'Autor', 'Organiza tus plantas y lleva el control de sus riegos, fertilización, cuidados y salud.': 'Organisa tu plantas e registra irrigationes, fertilisationes, curas e sanitate.',
             'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Impossibile synchronisar le lingua preferite del conto; un nove tentativa essera facite al proxime apertura de session.',
             'El servidor rechazó la solicitud.': 'Le servitor refusava le requesta.', 'iniciar sesión': 'aperir session',
             'No se pudo retirar la suscripción push al cerrar sesión.': 'Impossibile remover le subscription al avisos push al clauder le session.',
@@ -680,6 +743,27 @@
         }
         const saludos = { en: 'Welcome, ', fr: 'Bienvenue, ', it: 'Benvenuto, ', eo: 'Bonvenon, ', ia: 'Benvenite, ' };
         if (resultado.startsWith('Bienvenido, ')) resultado = resultado.replace(/^Bienvenido, /, saludos[destino] || 'Bienvenido, ');
+        const dias = resultado.match(/^(\d+) d[ií]as?$/);
+        if (dias) {
+            const cantidad = Number(dias[1]);
+            const unidades = {
+                en: cantidad === 1 ? 'day' : 'days', fr: cantidad === 1 ? 'jour' : 'jours',
+                it: cantidad === 1 ? 'giorno' : 'giorni', eo: 'tagoj', ia: cantidad === 1 ? 'die' : 'dies'
+            };
+            resultado = `${dias[1]} ${unidades[destino] || 'días'}`;
+        }
+        const fotos = resultado.match(/^(\d+) fotos? de galer[ií]a$/i);
+        if (fotos) {
+            const cantidad = Number(fotos[1]);
+            const etiquetas = {
+                en: cantidad === 1 ? 'gallery photo' : 'gallery photos',
+                fr: cantidad === 1 ? 'photo de la galerie' : 'photos de la galerie',
+                it: cantidad === 1 ? 'foto della galleria' : 'foto della galleria',
+                eo: cantidad === 1 ? 'galeria foto' : 'galeriaj fotoj',
+                ia: cantidad === 1 ? 'photo del galeria' : 'photos del galeria'
+            };
+            resultado = `${fotos[1]} ${etiquetas[destino] || 'fotos de galería'}`;
+        }
         if (destino !== 'en') return resultado;
         resultado = resultado.replace(/^Bienvenido,\s*/, 'Welcome, ')
             .replace(/(^| · )Foto (\d+)/g, '$1Photo $2')
