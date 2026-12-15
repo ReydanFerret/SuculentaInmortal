@@ -701,7 +701,19 @@
             ' · sin conexión': ' · sin connexion', 'La sincronización quedó pendiente.': 'Le synchronisation remane pendente.', 'No se pudo calcular el tamaño del respaldo.': 'Impossibile calcular le dimension del copia de reserva.',
             'No se pudo restaurar la sesión de PocketBase.': 'Impossibile restaurar le session de PocketBase.', 'restaurar la sesión': 'restaurar le session',
             'No se pudo cancelar la suscripción push.': 'Impossibile cancellar le subscription al avisos push.', 'No se pudo activar el envío web en segundo plano.': 'Impossibile activar le invio web in fundo.',
-            'No se pudo actualizar la suscripción push.': 'Impossibile actualisar le subscription al avisos push.', 'Notificación de prueba': 'Notification de prova'
+            'No se pudo actualizar la suscripción push.': 'Impossibile actualisar le subscription al avisos push.', 'Notificación de prueba': 'Notification de prova',
+            'Mode': 'Modo', 'Modalità': 'Modo', 'Colore': 'Color', 'Color': 'Color',
+            'Riego': 'Irrigation', 'Irrigation': 'Irrigation', 'Abono': 'Fertilisation', 'Fertilisante': 'Fertilisation',
+            'Concimazione a secco': 'Fertilisation sic', 'Concimazione liquida': 'Fertilisation liquide',
+            'Fertilizzante liquido': 'Fertilisation liquide', 'Ho annaffiato': 'Io ha irrigate', 'Ho pagato': 'Io ha fertilisate',
+            'Registrare l\'irrigazione y fertilizantes': 'Registrar tote le curas', 'Annulla cura': 'Disfacer cura',
+            'position': 'Position', 'notas': 'Notas', 'Frequenza di irrigation (dies)': 'Frequentia de irrigation (dies)',
+            'Frequenza de concimazione a secco (dies)': 'Frequentia de fertilisation sic (dies)',
+            'Frequenza de fertilizzante liquido (dies)': 'Frequentia de fertilisation liquide (dies)',
+            'diciembre': 'decembre', 'lun': 'lun', 'mar': 'mar', 'mié': 'mer', 'jue': 'jove', 'vie': 'ven', 'sáb': 'sab', 'dom': 'dom',
+            'dic': 'dec', 'Tiende a secarse rapido la tierra': 'Le terra se sicca multo rapidemente',
+            'Todos los cuidados': 'Tote le curas', 'Riego + Seco + Liquido': 'Irrigation + fertilisation sic + liquide',
+            'Irrigation + Seco + Liquido': 'Irrigation + fertilisation sic + liquide'
         }
     };
     for (const [codigo, mapa] of Object.entries(traduccionesComplementarias)) {
