@@ -552,6 +552,10 @@
         fr: {
             'Registrar riego para ': 'Enregistrer l’arrosage de ', 'Registrar abonado para ': 'Enregistrer la fertilisation de ', 'Registrar fertilizante líquido para ': 'Enregistrer l’apport d’engrais liquide pour ', 'Registrar todos los cuidados de ': 'Enregistrer tous les soins pour ',
             'Fondo': 'Arrière-plan', 'Guardar hora': 'Enregistrer l’heure', 'Hora de aviso': 'Heure du rappel', 'Seleccionar idioma': 'Choisir la langue',
+            'Need for sun': 'Besoin en lumière', 'petit soleil': 'Peu de lumière', 'indirect sun': 'Lumière indirecte', 'direct sun': 'Soleil direct', 'Sun': 'Ensoleillement',
+            'plant image': 'Photo de la plante', 'Plant panel': 'Mes plantes', 'Installations de filtration': 'Filtrer les plantes', 'Gagnez du temps': 'Enregistrer l’heure',
+            'Irrigation + Seco + Liquido': 'Arrosage + engrais sec + engrais liquide', 'All the care': 'Tous les soins', 'Notify irrigation': 'Rappel d’arrosage', 'Notify fertilization': 'Rappel de fertilisation',
+            'nom scientifique': 'Nom scientifique', '1 dias': '1 jour', '2 dias': '2 jours', ' días': ' jours', ' dias': ' jours',
             'Cuidados para hoy': 'Soins à effectuer aujourd’hui', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Arrosages et fertilisations en retard ou prévus aujourd’hui.',
             'Riegos pendientes': 'Arrosages à effectuer', 'Fertilizaciones pendientes': 'Fertilisations à effectuer', 'Plantas registradas': 'Plantes suivies',
             'Añadir nueva planta': 'Ajouter une plante', 'Nombre de la planta': 'Nom de la plante', 'Nombre cientifico': 'Nom scientifique', 'Nombre científico': 'Nom scientifique',
@@ -587,6 +591,10 @@
         it: {
             'Registrar riego para ': 'Registra l’irrigazione di ', 'Registrar abonado para ': 'Registra la concimazione di ', 'Registrar fertilizante líquido para ': 'Registra la concimazione liquida di ', 'Registrar todos los cuidados de ': 'Registra tutte le cure per ',
             'Fondo': 'Sfondo', 'Guardar hora': 'Salva l’orario', 'Hora de aviso': 'Orario del promemoria', 'Seleccionar idioma': 'Seleziona la lingua',
+            'Need for sun': 'Esposizione solare', 'petit soleil': 'Poca luce', 'indirect sun': 'Luce indiretta', 'direct sun': 'Luce diretta', 'Sun': 'Esposizione solare',
+            'plant image': 'Foto della pianta', 'Plant panel': 'Le mie piante', 'Installations de filtration': 'Filtra le piante', 'Gagnez du temps': 'Salva l’orario',
+            'Irrigation + Seco + Liquido': 'Annaffiatura + fertilizzante secco + liquido', 'All the care': 'Tutte le cure', 'Notify irrigation': 'Promemoria irrigazione', 'Notify fertilization': 'Promemoria concimazione',
+            'nom scientifique': 'Nome scientifico', '1 dias': '1 giorno', '2 dias': '2 giorni', ' días': ' giorni', ' dias': ' giorni',
             'Cuidados para hoy': 'Cure da fare oggi', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Annaffiature e concimazioni scadute o previste per oggi.',
             'Riegos pendientes': 'Annaffiature da fare', 'Fertilizaciones pendientes': 'Concimazioni da fare', 'Plantas registradas': 'Piante seguite',
             'Añadir nueva planta': 'Aggiungi una pianta', 'Nombre de la planta': 'Nome della pianta', 'Nombre cientifico': 'Nome scientifico', 'Nombre científico': 'Nome scientifico',
@@ -618,6 +626,10 @@
         eo: {
             'Registrar riego para ': 'Registri akvumadon por ', 'Registrar abonado para ': 'Registri sterkadon por ', 'Registrar fertilizante líquido para ': 'Registri likvan sterkadon por ', 'Registrar todos los cuidados de ': 'Registri ĉiujn prizorgojn por ',
             'Fondo': 'Fono', 'Guardar hora': 'Konservi la horon', 'Hora de aviso': 'Memorigila horo', 'Seleccionar idioma': 'Elekti lingvon',
+            'Need for sun': 'Bezono de sunlumo', 'petit soleil': 'Malmulta lumo', 'indirect sun': 'Nerekta sunlumo', 'direct sun': 'Rekta sunlumo', 'Sun': 'Sunlumo',
+            'plant image': 'Foto de la planto', 'Plant panel': 'Miaj plantoj', 'Installations de filtration': 'Filtri plantojn', 'Gagnez du temps': 'Konservi horon',
+            'Irrigation + Seco + Liquido': 'Akvumado + seka sterko + likva sterko', 'All the care': 'Ĉia prizorgado', 'Notify irrigation': 'Akvuma memorigilo', 'Notify fertilization': 'Sterka memorigilo',
+            'nom scientifique': 'Scienca nomo', '1 dias': '1 tago', '2 dias': '2 tagoj', ' días': ' tagoj', ' dias': ' tagoj',
             'Cuidados para hoy': 'Hodiaŭaj prizorgoj', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Malfruaj aŭ hodiaŭ planitaj akvumoj kaj sterkadoj.',
             'Riegos pendientes': 'Akvumoj farendaj', 'Fertilizaciones pendientes': 'Sterkadoj farendaj', 'Plantas registradas': 'Prizorgataj plantoj',
             'Añadir nueva planta': 'Aldoni planton', 'Nombre de la planta': 'Plantnomo', 'Nombre cientifico': 'Scienca nomo', 'Nombre científico': 'Scienca nomo',
@@ -649,6 +661,10 @@
         ia: {
             'Registrar riego para ': 'Registrar le irrigation de ', 'Registrar abonado para ': 'Registrar le fertilisation de ', 'Registrar fertilizante líquido para ': 'Registrar le fertilisation liquide de ', 'Registrar todos los cuidados de ': 'Registrar tote le curas pro ',
             'Fondo': 'Fundo', 'Guardar hora': 'Salvar le hora', 'Hora de aviso': 'Hora del promemoria', 'Seleccionar idioma': 'Seliger lingua',
+            'Need for sun': 'Necessitate de lumine solar', 'petit soleil': 'Poco lumine', 'indirect sun': 'Lumine indirecte', 'direct sun': 'Sol directe', 'Sun': 'Lumine solar',
+            'plant image': 'Photo del planta', 'Plant panel': 'Mi plantas', 'Installations de filtration': 'Filtrar plantas', 'Gagnez du temps': 'Salvar le hora',
+            'Irrigation + Seco + Liquido': 'Irrigation + fertilisante sic + liquide', 'All the care': 'Tote le curas', 'Notify irrigation': 'Promemoria de irrigation', 'Notify fertilization': 'Promemoria de fertilisation',
+            'nom scientifique': 'Nomine scientific', '1 dias': '1 die', '2 dias': '2 dies', ' días': ' dies', ' dias': ' dies',
             'Cuidados para hoy': 'Curas de hodie', 'Riegos y fertilizaciones vencidos o programados para hoy.': 'Irrigationes e fertilisationes retardate o planificate pro hodie.',
             'Riegos pendientes': 'Irrigationes a facer', 'Fertilizaciones pendientes': 'Fertilisationes a facer', 'Plantas registradas': 'Plantas in cura',
             'Añadir nueva planta': 'Adder un planta', 'Nombre de la planta': 'Nomine del planta', 'Nombre cientifico': 'Nomine scientific', 'Nombre científico': 'Nomine scientific',
