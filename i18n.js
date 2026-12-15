@@ -547,7 +547,7 @@
             ' · sin conexión': ' · offline', 'La sincronización quedó pendiente.': 'Sync is still pending.', 'No se pudo calcular el tamaño del respaldo.': 'Could not estimate the backup size.',
             'No se pudo restaurar la sesión de PocketBase.': 'Could not restore the PocketBase session.', 'restaurar la sesión': 'restore the session',
             'No se pudo cancelar la suscripción push.': 'Could not cancel the push subscription.', 'No se pudo activar el envío web en segundo plano.': 'Could not enable background web delivery.',
-            'No se pudo actualizar la suscripción push.': 'Could not update the push subscription.', 'Notificación de prueba': 'Test notification'
+            'No se pudo actualizar la suscripción push.': 'Could not update the push subscription.', 'Notificación de prueba': 'Test notification', 'Seleccionar idioma': 'Select language'
         },
         fr: {
             'Registrar riego para ': 'Enregistrer l’arrosage de ', 'Registrar abonado para ': 'Enregistrer la fertilisation de ', 'Registrar fertilizante líquido para ': 'Enregistrer l’apport d’engrais liquide pour ', 'Registrar todos los cuidados de ': 'Enregistrer tous les soins pour ',
