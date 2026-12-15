@@ -525,8 +525,98 @@
     for (const idiomaCatalogo of ['fr', 'it', 'eo', 'ia']) {
         if (!catalogos[idiomaCatalogo]) catalogos[idiomaCatalogo] = new Map();
         for (const [origen, destino] of Object.entries(catalogosNuevos[idiomaCatalogo] || {})) {
-            if (!catalogos[idiomaCatalogo].has(origen)) catalogos[idiomaCatalogo].set(origen, destino);
+            // The reviewed catalogs contain newer and complete translations; let them
+            // replace legacy entries that used to leave mixed or incorrect wording.
+            catalogos[idiomaCatalogo].set(origen, destino);
         }
+    }
+    // Messages emitted only on uncommon network or migration errors were missing
+    // from the generated catalogs. Keep them explicit so they never fall back to Spanish.
+    const traduccionesComplementarias = {
+        en: {
+            'Registrar riego para ': 'Log watering for ', 'Registrar abonado para ': 'Log fertilizing for ', 'Registrar fertilizante líquido para ': 'Log liquid fertilizer for ', 'Registrar todos los cuidados de ': 'Log all care for ',
+            'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Could not sync the account language preference; it will be retried at sign-in.',
+            'El servidor rechazó la solicitud.': 'The server rejected the request.', 'iniciar sesión': 'sign in',
+            'No se pudo retirar la suscripción push al cerrar sesión.': 'Could not remove the push subscription when signing out.',
+            'Las mediciones locales aún no se migraron.': 'Local readings have not been migrated yet.', 'No se pudo deshacer el último cuidado.': 'Could not undo the latest care entry.',
+            'El diario anterior aún no se pudo migrar.': 'The older journal has not been migrated yet.', 'PocketBase devolvió una imagen vacía.': 'PocketBase returned an empty image.',
+            'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.': 'Could not update the stage. Confirm that the cuttings collection has been imported into PocketBase Mobile.',
+            'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.': 'Could not update the status. Confirm that incidentes_salud has been imported into PocketBase Mobile.',
+            'No se pudieron guardar las fotos de evolución. Revisa la conexión y el esquema de PocketBase.': 'Could not save the progress photos. Check the connection and PocketBase schema.',
+            'No se encontró la planta a editar.': 'The plant to edit could not be found.', 'La cola local está casi llena. Conéctate para sincronizar antes de guardar más fotos sin conexión.': 'Local storage is nearly full. Connect and sync before saving more photos offline.',
+            ' · sin conexión': ' · offline', 'La sincronización quedó pendiente.': 'Sync is still pending.', 'No se pudo calcular el tamaño del respaldo.': 'Could not estimate the backup size.',
+            'No se pudo restaurar la sesión de PocketBase.': 'Could not restore the PocketBase session.', 'restaurar la sesión': 'restore the session',
+            'No se pudo cancelar la suscripción push.': 'Could not cancel the push subscription.', 'No se pudo activar el envío web en segundo plano.': 'Could not enable background web delivery.',
+            'No se pudo actualizar la suscripción push.': 'Could not update the push subscription.', 'Notificación de prueba': 'Test notification'
+        },
+        fr: {
+            'Registrar riego para ': 'Enregistrer l’arrosage de ', 'Registrar abonado para ': 'Enregistrer la fertilisation de ', 'Registrar fertilizante líquido para ': 'Enregistrer l’apport d’engrais liquide pour ', 'Registrar todos los cuidados de ': 'Enregistrer tous les soins pour ',
+            'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Impossible de synchroniser la langue préférée du compte. Une nouvelle tentative aura lieu à la prochaine connexion.',
+            'El servidor rechazó la solicitud.': 'Le serveur a refusé la demande.', 'iniciar sesión': 'vous connecter',
+            'No se pudo retirar la suscripción push al cerrar sesión.': 'Impossible de supprimer l’abonnement aux notifications push lors de la déconnexion.',
+            'Las mediciones locales aún no se migraron.': 'Les mesures locales n’ont pas encore été migrées.', 'No se pudo deshacer el último cuidado.': 'Impossible d’annuler le dernier soin.',
+            'El diario anterior aún no se pudo migrar.': 'L’ancien journal n’a pas encore pu être migré.', 'PocketBase devolvió una imagen vacía.': 'PocketBase a renvoyé une image vide.',
+            'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.': 'Impossible de mettre à jour l’étape. Vérifiez que la collection des boutures a bien été importée dans PocketBase Mobile.',
+            'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.': 'Impossible de mettre à jour le statut. Vérifiez que incidentes_salud a bien été importée dans PocketBase Mobile.',
+            'No se pudieron guardar las fotos de evolución. Revisa la conexión y el esquema de PocketBase.': 'Impossible d’enregistrer les photos de suivi. Vérifiez la connexion et le schéma PocketBase.',
+            'No se encontró la planta a editar.': 'La plante à modifier est introuvable.', 'La cola local está casi llena. Conéctate para sincronizar antes de guardar más fotos sin conexión.': 'Le stockage local est presque plein. Connectez-vous pour synchroniser avant d’enregistrer d’autres photos hors ligne.',
+            ' · sin conexión': ' · hors ligne', 'La sincronización quedó pendiente.': 'La synchronisation est en attente.', 'No se pudo calcular el tamaño del respaldo.': 'Impossible de calculer la taille de la sauvegarde.',
+            'No se pudo restaurar la sesión de PocketBase.': 'Impossible de restaurer la session PocketBase.', 'restaurar la sesión': 'restaurer la session',
+            'No se pudo cancelar la suscripción push.': 'Impossible d’annuler l’abonnement aux notifications push.', 'No se pudo activar el envío web en segundo plano.': 'Impossible d’activer l’envoi web en arrière-plan.',
+            'No se pudo actualizar la suscripción push.': 'Impossible de mettre à jour l’abonnement aux notifications push.', 'Notificación de prueba': 'Notification de test',
+            'Se mostró el aviso en este dispositivo y se solicitó una prueba push. Puede tardar unos minutos.': 'Une notification s’est affichée sur cet appareil et un test push a été demandé. Cela peut prendre quelques minutes.'
+        },
+        it: {
+            'Registrar riego para ': 'Registra l’irrigazione di ', 'Registrar abonado para ': 'Registra la concimazione di ', 'Registrar fertilizante líquido para ': 'Registra la concimazione liquida di ', 'Registrar todos los cuidados de ': 'Registra tutte le cure per ',
+            'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Impossibile sincronizzare la lingua preferita dell’account; ci riproveremo al prossimo accesso.',
+            'El servidor rechazó la solicitud.': 'Il server ha rifiutato la richiesta.', 'iniciar sesión': 'accedere',
+            'No se pudo retirar la suscripción push al cerrar sesión.': 'Impossibile rimuovere l’iscrizione alle notifiche push durante la disconnessione.',
+            'Las mediciones locales aún no se migraron.': 'Le misurazioni locali non sono ancora state migrate.', 'No se pudo deshacer el último cuidado.': 'Impossibile annullare l’ultima cura.',
+            'El diario anterior aún no se pudo migrar.': 'Il diario precedente non è ancora stato migrato.', 'PocketBase devolvió una imagen vacía.': 'PocketBase ha restituito un’immagine vuota.',
+            'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.': 'Impossibile aggiornare la fase. Verifica che la raccolta esquejes sia stata importata in PocketBase Mobile.',
+            'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.': 'Impossibile aggiornare lo stato. Verifica che incidentes_salud sia stata importata in PocketBase Mobile.',
+            'No se pudieron guardar las fotos de evolución. Revisa la conexión y el esquema de PocketBase.': 'Impossibile salvare le foto di aggiornamento. Controlla la connessione e lo schema di PocketBase.',
+            'No se encontró la planta a editar.': 'Impossibile trovare la pianta da modificare.', 'La cola local está casi llena. Conéctate para sincronizar antes de guardar más fotos sin conexión.': 'La memoria locale è quasi piena. Collegati e sincronizza prima di salvare altre foto offline.',
+            ' · sin conexión': ' · offline', 'La sincronización quedó pendiente.': 'La sincronizzazione è in sospeso.', 'No se pudo calcular el tamaño del respaldo.': 'Impossibile calcolare le dimensioni del backup.',
+            'No se pudo restaurar la sesión de PocketBase.': 'Impossibile ripristinare la sessione PocketBase.', 'restaurar la sesión': 'ripristinare la sessione',
+            'No se pudo cancelar la suscripción push.': 'Impossibile annullare l’iscrizione alle notifiche push.', 'No se pudo activar el envío web en segundo plano.': 'Impossibile attivare l’invio web in background.',
+            'No se pudo actualizar la suscripción push.': 'Impossibile aggiornare l’iscrizione alle notifiche push.', 'Notificación de prueba': 'Notifica di prova'
+        },
+        eo: {
+            'Registrar riego para ': 'Registri akvumadon por ', 'Registrar abonado para ': 'Registri sterkadon por ', 'Registrar fertilizante líquido para ': 'Registri likvan sterkadon por ', 'Registrar todos los cuidados de ': 'Registri ĉiujn prizorgojn por ',
+            'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Ne eblis sinkronigi la kontan lingvan preferon; nova provo okazos ĉe la sekva ensaluto.',
+            'El servidor rechazó la solicitud.': 'La servilo rifuzis la peton.', 'iniciar sesión': 'ensaluti',
+            'No se pudo retirar la suscripción push al cerrar sesión.': 'Ne eblis forigi la puŝan abonon dum elsaluto.',
+            'Las mediciones locales aún no se migraron.': 'La lokaj mezuroj ankoraŭ ne estas migritaj.', 'No se pudo deshacer el último cuidado.': 'Ne eblis malfari la lastan prizorgan agon.',
+            'El diario anterior aún no se pudo migrar.': 'La antaŭa ĵurnalo ankoraŭ ne estas migrita.', 'PocketBase devolvió una imagen vacía.': 'PocketBase liveris malplenan bildon.',
+            'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.': 'Ne eblis ĝisdatigi la stadion. Kontrolu, ke la kolekto esquejes estas importita en PocketBase Mobile.',
+            'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.': 'Ne eblis ĝisdatigi la staton. Kontrolu, ke incidentes_salud estas importita en PocketBase Mobile.',
+            'No se pudieron guardar las fotos de evolución. Revisa la conexión y el esquema de PocketBase.': 'Ne eblis konservi la progresajn fotojn. Kontrolu la konekton kaj la skemon de PocketBase.',
+            'No se encontró la planta a editar.': 'La redaktota planto ne troviĝis.', 'La cola local está casi llena. Conéctate para sincronizar antes de guardar más fotos sin conexión.': 'La loka memoro preskaŭ plenas. Konektiĝu kaj sinkronigu antaŭ konservi pliajn fotojn senrete.',
+            ' · sin conexión': ' · senreta', 'La sincronización quedó pendiente.': 'La sinkronigo ankoraŭ atendas.', 'No se pudo calcular el tamaño del respaldo.': 'Ne eblis kalkuli la grandecon de la sekurkopio.',
+            'No se pudo restaurar la sesión de PocketBase.': 'Ne eblis restarigi la PocketBase-sesion.', 'restaurar la sesión': 'restarigi la sesion',
+            'No se pudo cancelar la suscripción push.': 'Ne eblis nuligi la puŝan abonon.', 'No se pudo activar el envío web en segundo plano.': 'Ne eblis ŝalti la retan sendon en fono.',
+            'No se pudo actualizar la suscripción push.': 'Ne eblis ĝisdatigi la puŝan abonon.', 'Notificación de prueba': 'Testa sciigo'
+        },
+        ia: {
+            'Registrar riego para ': 'Registrar le irrigation de ', 'Registrar abonado para ': 'Registrar le fertilisation de ', 'Registrar fertilizante líquido para ': 'Registrar le fertilisation liquide de ', 'Registrar todos los cuidados de ': 'Registrar tote le curas pro ',
+            'No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.': 'Impossibile synchronisar le lingua preferite del conto; un nove tentativa essera facite al proxime apertura de session.',
+            'El servidor rechazó la solicitud.': 'Le servitor refusava le requesta.', 'iniciar sesión': 'aperir session',
+            'No se pudo retirar la suscripción push al cerrar sesión.': 'Impossibile remover le subscription al avisos push al clauder le session.',
+            'Las mediciones locales aún no se migraron.': 'Le mesurationes local ancora non ha essite migrate.', 'No se pudo deshacer el último cuidado.': 'Impossibile disfacere le ultime cura.',
+            'El diario anterior aún no se pudo migrar.': 'Le diario precedente ancora non ha potite esser migrate.', 'PocketBase devolvió una imagen vacía.': 'PocketBase retornava un imagine vacue.',
+            'No se pudo actualizar la etapa. Confirma que PocketBase Mobile ya importó la colección esquejes.': 'Impossibile actualisar le stadio. Verifica que le collection esquejes ha essite importate in PocketBase Mobile.',
+            'No se pudo actualizar el estado. Confirma que PocketBase Mobile ya importó incidentes_salud.': 'Impossibile actualisar le stato. Verifica que incidentes_salud ha essite importate in PocketBase Mobile.',
+            'No se pudieron guardar las fotos de evolución. Revisa la conexión y el esquema de PocketBase.': 'Impossibile salvar le photos de progresso. Verifica le connexion e le schema de PocketBase.',
+            'No se encontró la planta a editar.': 'Le planta a modificar non esseva trovate.', 'La cola local está casi llena. Conéctate para sincronizar antes de guardar más fotos sin conexión.': 'Le memoria local es quasi plen. Connecte te e synchronisa ante de salvar altere photos sin connexion.',
+            ' · sin conexión': ' · sin connexion', 'La sincronización quedó pendiente.': 'Le synchronisation remane pendente.', 'No se pudo calcular el tamaño del respaldo.': 'Impossibile calcular le dimension del copia de reserva.',
+            'No se pudo restaurar la sesión de PocketBase.': 'Impossibile restaurar le session de PocketBase.', 'restaurar la sesión': 'restaurar le session',
+            'No se pudo cancelar la suscripción push.': 'Impossibile cancellar le subscription al avisos push.', 'No se pudo activar el envío web en segundo plano.': 'Impossibile activar le invio web in fundo.',
+            'No se pudo actualizar la suscripción push.': 'Impossibile actualisar le subscription al avisos push.', 'Notificación de prueba': 'Notification de prova'
+        }
+    };
+    for (const [codigo, mapa] of Object.entries(traduccionesComplementarias)) {
+        for (const [origen, destino] of Object.entries(mapa)) catalogos[codigo].set(origen, destino);
     }
     const textosDinamicos = {
         en: {
@@ -588,6 +678,8 @@
         for (const [origen, traduccion] of frasesIdioma) {
             if (origen.length > 3 && resultado.includes(origen)) resultado = resultado.split(origen).join(traduccion);
         }
+        const saludos = { en: 'Welcome, ', fr: 'Bienvenue, ', it: 'Benvenuto, ', eo: 'Bonvenon, ', ia: 'Benvenite, ' };
+        if (resultado.startsWith('Bienvenido, ')) resultado = resultado.replace(/^Bienvenido, /, saludos[destino] || 'Bienvenido, ');
         if (destino !== 'en') return resultado;
         resultado = resultado.replace(/^Bienvenido,\s*/, 'Welcome, ')
             .replace(/(^| · )Foto (\d+)/g, '$1Photo $2')
