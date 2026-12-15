@@ -14,10 +14,16 @@
     <div id="login-screen" class="login-screen">
         <div class="login-container">
             <div class="login-language-row">
-                <button class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
-                    <span data-language-flag aria-hidden="true">🇺🇸</span>
-                    <span data-language-label data-no-translate>English</span>
-                </button>
+                <div class="language-picker">
+                    <button class="language-toggle" type="button" data-language-menu-toggle aria-expanded="false" aria-haspopup="true">
+                        <span data-language-flag aria-hidden="true">🇺🇾</span><span data-language-label data-no-translate>Español</span><span aria-hidden="true">⌄</span>
+                    </button>
+                    <div class="language-menu" role="group" aria-label="Seleccionar idioma" hidden>
+                        <button type="button" data-set-language="es" data-language-toggle><span>🇺🇾</span> Español</button>
+                        <button type="button" data-set-language="en" data-language-toggle><span>🇺🇸</span> English</button>
+                        <button type="button" data-set-language="fr" data-language-toggle><span>🇫🇷</span> Français</button>
+                    </div>
+                </div>
             </div>
             <div class="login-header">
                 <img src="img/logo.png" alt="Suculenta Inmortal" class="login-logo">
@@ -53,10 +59,16 @@
     <div id="register-screen" class="login-screen hidden">
         <div class="login-container">
             <div class="login-language-row">
-                <button class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
-                    <span data-language-flag aria-hidden="true">🇺🇸</span>
-                    <span data-language-label data-no-translate>English</span>
-                </button>
+                <div class="language-picker">
+                    <button class="language-toggle" type="button" data-language-menu-toggle aria-expanded="false" aria-haspopup="true">
+                        <span data-language-flag aria-hidden="true">🇺🇾</span><span data-language-label data-no-translate>Español</span><span aria-hidden="true">⌄</span>
+                    </button>
+                    <div class="language-menu" role="group" aria-label="Seleccionar idioma" hidden>
+                        <button type="button" data-set-language="es" data-language-toggle><span>🇺🇾</span> Español</button>
+                        <button type="button" data-set-language="en" data-language-toggle><span>🇺🇸</span> English</button>
+                        <button type="button" data-set-language="fr" data-language-toggle><span>🇫🇷</span> Français</button>
+                    </div>
+                </div>
             </div>
             <div class="login-header">
                 <img src="img/logo.png" alt="Suculenta Inmortal" class="login-logo">
@@ -144,10 +156,17 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v7m4-7v7"/></svg>
                     </button>
                 </div>
-                <button id="language-toggle" class="language-toggle" type="button" data-language-toggle aria-label="Translate the website to English" title="Translate the website to English">
-                    <span id="language-flag" data-language-flag aria-hidden="true">🇺🇸</span>
-                    <span id="language-label" data-language-label data-no-translate>English</span>
-                </button>
+                <div class="language-picker">
+                    <button id="language-toggle" class="language-toggle" type="button" data-language-menu-toggle aria-expanded="false" aria-haspopup="true">
+                        <span id="language-flag" data-language-flag aria-hidden="true">🇺🇾</span>
+                        <span id="language-label" data-language-label data-no-translate>Español</span><span aria-hidden="true">⌄</span>
+                    </button>
+                    <div class="language-menu" role="group" aria-label="Seleccionar idioma" hidden>
+                        <button type="button" data-set-language="es" data-language-toggle><span>🇺🇾</span> Español</button>
+                        <button type="button" data-set-language="en" data-language-toggle><span>🇺🇸</span> English</button>
+                        <button type="button" data-set-language="fr" data-language-toggle><span>🇫🇷</span> Français</button>
+                    </div>
+                </div>
                 <div class="user-info">
                     <span id="user-display">Usuario</span>
                     <button id="logout-btn" type="button" class="logout-btn">Cerrar sesión</button>

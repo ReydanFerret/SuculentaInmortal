@@ -626,20 +626,19 @@
         localStorage.setItem(idiomaGuardado, idioma);
         document.documentElement.lang = idioma;
         document.title = traducirTexto('Suculenta Inmortal', idioma);
-        const siguiente = { es: 'en', en: 'fr', fr: 'es' }[idioma];
-        const banderas = { es: '🇺🇸', en: '🇫🇷', fr: '🇺🇾' };
-        const nombres = { es: 'English', en: 'Français', fr: 'Español' };
+        const banderas = { es: '🇺🇾', en: '🇺🇸', fr: '🇫🇷' };
+        const nombres = { es: 'Español', en: 'English', fr: 'Français' };
         document.querySelectorAll('[data-language-flag]').forEach(bandera => {
-            bandera.textContent = banderas[siguiente];
+            bandera.textContent = banderas[idioma];
         });
         document.querySelectorAll('[data-language-label]').forEach(etiqueta => {
-            etiqueta.textContent = nombres[siguiente];
+            etiqueta.textContent = nombres[idioma];
         });
-        document.querySelectorAll('[data-language-toggle]').forEach(boton => {
-            const etiqueta = { es: 'Translate the website to English', en: 'Passer en français', fr: 'Cambiar el idioma a español' }[idioma];
-            boton.setAttribute('aria-label', etiqueta);
-            boton.setAttribute('title', etiqueta);
+        document.querySelectorAll('[data-language-menu-toggle]').forEach(boton => {
+            boton.setAttribute('aria-label', { es: 'Seleccionar idioma', en: 'Choose language', fr: 'Choisir la langue' }[idioma]);
+            boton.title = { es: 'Seleccionar idioma', en: 'Choose language', fr: 'Choisir la langue' }[idioma];
         });
+        document.querySelectorAll('[data-set-language]').forEach(boton => boton.setAttribute('aria-pressed', String(boton.dataset.setLanguage === idioma)));
         traducirArbol(document.body);
         if (guardarPreferencia) window.dispatchEvent(new CustomEvent('suculenta-idioma-cambiado', { detail: { idioma } }));
     }
@@ -661,7 +660,31 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-language-toggle]').forEach(boton => {
-            boton.addEventListener('click', () => establecerIdioma({ es: 'en', en: 'fr', fr: 'es' }[idioma], true));
+            boton.addEventListener('click', () => {
+                establecerIdioma(boton.dataset.setLanguage, true);
+                document.querySelectorAll('.language-menu').forEach(menu => { menu.hidden = true; });
+                document.querySelectorAll('[data-language-menu-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
+            });
+        });
+        document.querySelectorAll('[data-language-menu-toggle]').forEach(boton => {
+            boton.addEventListener('click', () => {
+                const menu = boton.nextElementSibling;
+                const abrir = menu.hidden;
+                document.querySelectorAll('.language-menu').forEach(item => { item.hidden = true; });
+                document.querySelectorAll('[data-language-menu-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
+                menu.hidden = !abrir;
+                boton.setAttribute('aria-expanded', String(abrir));
+            });
+        });
+        document.addEventListener('click', evento => {
+            if (evento.target.closest('.language-picker')) return;
+            document.querySelectorAll('.language-menu').forEach(menu => { menu.hidden = true; });
+            document.querySelectorAll('[data-language-menu-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
+        });
+        document.addEventListener('keydown', evento => {
+            if (evento.key !== 'Escape') return;
+            document.querySelectorAll('.language-menu').forEach(menu => { menu.hidden = true; });
+            document.querySelectorAll('[data-language-menu-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
         });
         establecerIdioma(localStorage.getItem(idiomaGuardado) || 'es');
         const observador = new MutationObserver(cambios => {

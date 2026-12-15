@@ -26,11 +26,27 @@ function crearClientePocketBase(url) {
 }
 
 let pb = crearClientePocketBase(POCKETBASE_URL);
+const CLAVE_IDIOMA_PENDIENTE_CUENTA = 'suculenta-idioma-pendiente-cuenta';
+
+async function sincronizarIdiomaPreferidoCuenta(usuarioId, idioma) {
+    if (!usuarioId || !['es', 'en', 'fr'].includes(idioma)) return;
+    const pendiente = { usuarioId, idioma };
+    localStorage.setItem(CLAVE_IDIOMA_PENDIENTE_CUENTA, JSON.stringify(pendiente));
+    try {
+        await pb.collection('users').update(usuarioId, { idioma });
+        const valorActual = JSON.parse(localStorage.getItem(CLAVE_IDIOMA_PENDIENTE_CUENTA) || 'null');
+        if (valorActual?.usuarioId === usuarioId && valorActual?.idioma === idioma) {
+            localStorage.removeItem(CLAVE_IDIOMA_PENDIENTE_CUENTA);
+        }
+    } catch (error) {
+        console.warn('No se pudo sincronizar el idioma preferido de la cuenta; se volverá a intentar al iniciar sesión.', error);
+    }
+}
+
 window.addEventListener('suculenta-idioma-cambiado', event => {
     const usuario = pb.authStore.model;
     if (!pb.authStore.isValid || !usuario?.id || !['es', 'en', 'fr'].includes(event.detail?.idioma)) return;
-    pb.collection('users').update(usuario.id, { idioma: event.detail.idioma })
-        .catch(error => console.warn('No se pudo guardar el idioma preferido de la cuenta en PocketBase.', error));
+    sincronizarIdiomaPreferidoCuenta(usuario.id, event.detail.idioma);
 });
 
 const CLAVE_CONFIGURACION = 'suculenta-configuracion';
@@ -3727,9 +3743,18 @@ function cancelarRecordatoriosAndroid() {
 
 // Aplica el idioma guardado en la cuenta; las cuentas antiguas conservan la preferencia local.
 function aplicarIdiomaPreferido(registro) {
-    if (['es', 'en', 'fr'].includes(registro?.idioma)) {
-        window.SuculentaI18n?.establecerIdioma(registro.idioma);
+    let pendiente = null;
+    try { pendiente = JSON.parse(localStorage.getItem(CLAVE_IDIOMA_PENDIENTE_CUENTA) || 'null'); } catch { /* Descarta un valor local mal formado. */ }
+    if (pendiente && pendiente.usuarioId !== registro?.id) {
+        localStorage.removeItem(CLAVE_IDIOMA_PENDIENTE_CUENTA);
+        pendiente = null;
     }
+    const idioma = ['es', 'en', 'fr'].includes(pendiente?.idioma)
+        ? pendiente.idioma
+        : ['es', 'en', 'fr'].includes(registro?.idioma) ? registro.idioma : null;
+    if (!idioma) return;
+    window.SuculentaI18n?.establecerIdioma(idioma);
+    if (pendiente?.idioma === idioma) sincronizarIdiomaPreferidoCuenta(registro.id, idioma);
 }
 
 // Inicialización: conecta los eventos, recupera la sesión y muestra la vista inicial.
