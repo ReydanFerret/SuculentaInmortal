@@ -29,7 +29,7 @@ let pb = crearClientePocketBase(POCKETBASE_URL);
 const CLAVE_IDIOMA_PENDIENTE_CUENTA = 'suculenta-idioma-pendiente-cuenta';
 
 async function sincronizarIdiomaPreferidoCuenta(usuarioId, idioma) {
-    if (!usuarioId || !['es', 'en', 'fr'].includes(idioma)) return;
+    if (!usuarioId || !['es', 'en', 'fr', 'it', 'eo', 'ia'].includes(idioma)) return;
     const pendiente = { usuarioId, idioma };
     localStorage.setItem(CLAVE_IDIOMA_PENDIENTE_CUENTA, JSON.stringify(pendiente));
     try {
@@ -45,15 +45,31 @@ async function sincronizarIdiomaPreferidoCuenta(usuarioId, idioma) {
 
 window.addEventListener('suculenta-idioma-cambiado', event => {
     const usuario = pb.authStore.model;
-    if (!pb.authStore.isValid || !usuario?.id || !['es', 'en', 'fr'].includes(event.detail?.idioma)) return;
+    if (!pb.authStore.isValid || !usuario?.id || !['es', 'en', 'fr', 'it', 'eo', 'ia'].includes(event.detail?.idioma)) return;
     sincronizarIdiomaPreferidoCuenta(usuario.id, event.detail.idioma);
+});
+
+window.addEventListener('suculenta-idioma-cambiado', () => {
+    // Rebuilds the visible calendar and dynamic summaries with the selected locale.
+    renderizarCalendario();
+    renderizarResumenCuidados();
+    renderizarEsquejes();
+    renderizarSalud();
 });
 
 const CLAVE_CONFIGURACION = 'suculenta-configuracion';
 const DB_FONDOS = 'suculenta-fondos';
 const STORE_FONDOS = 'imagenes';
-const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+function nombresCalendario(idioma = document.documentElement.lang || 'es') {
+    const locales = { es: 'es-ES', en: 'en-US', fr: 'fr-FR', it: 'it-IT', eo: 'eo', ia: 'ia' };
+    const locale = locales[idioma] || 'es-ES';
+    const mesBase = new Date(2026, 0, 1);
+    const diaBase = new Date(2026, 0, 5); // Lunes
+    return {
+        meses: Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(mesBase.getFullYear(), index, 1))),
+        dias: Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(diaBase.getFullYear(), diaBase.getMonth(), diaBase.getDate() + index)))
+    };
+}
 const IMAGEN_PREDETERMINADA = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAwIiBoZWlnaHQ9IjM1MCIgdmlld0JveD0iMCAwIDUwMCAzNTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSIzNTAiIGZpbGw9IiNlMmU4ZjAiLz4KICBDASVBY2xlIGN4PSIyNTAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTM0MCAyMzBjMjAtNjUgODAtMTEwIDExMC0xMjAgMjYtMTAgNDktMjYgNjItNDggMTktMzEgMTQtNjYtMTUtODVTMzYxIDcwIDMzMiA3MGMtMzEtMTktNjYtMTQtODUgMTUtMjQgMzEtMzUgNjctMjUgOTJjMjUgNjAgNzAgMTA1IDExMCAxMjAgMzAgMTAgNjAgMTAgOTQgMCAzMCAxNSA2NSA0NSA4NSIgZmlsbD0iIzQ0OTI3MyIvPgo8L3N2Zz4=';
 const NIVELES_SOL = {
     poco: { label: 'Poco sol', className: 'low-sun' },
@@ -303,7 +319,7 @@ formularioRegistro.addEventListener('submit', async (e) => {
     const usuario = document.getElementById('register-username').value.trim();
     const password = document.getElementById('register-password').value;
     const passwordConfirm = document.getElementById('register-password-confirm').value;
-    const idiomaCuenta = ['es', 'en', 'fr'].includes(document.getElementById('register-language').value)
+    const idiomaCuenta = ['es', 'en', 'fr', 'it', 'eo', 'ia'].includes(document.getElementById('register-language').value)
         ? document.getElementById('register-language').value : 'es';
 
     if (!usuario) {
@@ -1604,7 +1620,13 @@ function renderizarEsquejes() {
             ? `${revisionesPendientes.length} cutting${revisionesPendientes.length === 1 ? '' : 's'} need${revisionesPendientes.length === 1 ? 's' : ''} review.`
             : window.SuculentaI18n?.obtenerIdioma() === 'fr'
                 ? `${revisionesPendientes.length} bouture${revisionesPendientes.length === 1 ? '' : 's'} à vérifier.`
-                : `${revisionesPendientes.length} esqueje${revisionesPendientes.length === 1 ? '' : 's'} requiere${revisionesPendientes.length === 1 ? '' : 'n'} revisión.`
+                : window.SuculentaI18n?.obtenerIdioma() === 'it'
+                    ? `${revisionesPendientes.length} talea${revisionesPendientes.length === 1 ? '' : 'e'} da controllare.`
+                    : window.SuculentaI18n?.obtenerIdioma() === 'eo'
+                        ? `${revisionesPendientes.length} tranĉaĵo${revisionesPendientes.length === 1 ? '' : 'j'} bezonas kontrolon.`
+                        : window.SuculentaI18n?.obtenerIdioma() === 'ia'
+                            ? `${revisionesPendientes.length} talea${revisionesPendientes.length === 1 ? '' : 's'} necessita verification.`
+                            : `${revisionesPendientes.length} esqueje${revisionesPendientes.length === 1 ? '' : 's'} requiere${revisionesPendientes.length === 1 ? '' : 'n'} revisión.`
         : traducir('No hay revisiones vencidas.');
     const esquejesFiltrados = esquejes.filter(item => {
         if (filtro === 'revision') return revisionVencida(item);
@@ -1691,14 +1713,14 @@ function renderizarSalud() {
     const lista = document.getElementById('health-list');
     if (!form || !lista) return;
     form.elements.planta.innerHTML = opcionesPlantasHTML();
-    if (!plantas.length) { lista.innerHTML = '<p class="empty-state">Agrega una planta para registrar problemas de salud.</p>'; return; }
+    if (!plantas.length) { lista.innerHTML = `<p class="empty-state">${window.SuculentaI18n?.traducir('Agrega una planta para registrar problemas de salud.') || 'Agrega una planta para registrar problemas de salud.'}</p>`; return; }
     const hoy = fechaAString(new Date());
     const seguimientoVencido = item => Boolean(item.fecha_seguimiento && String(item.fecha_seguimiento).slice(0, 10) <= hoy && item.estado !== 'resuelto');
     const vencidos = registrosSalud.filter(seguimientoVencido).length;
     const resumen = document.getElementById('health-follow-up-summary');
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
     if (resumen) resumen.textContent = vencidos
-        ? idioma === 'en' ? `${vencidos} follow-up${vencidos === 1 ? '' : 's'} overdue.` : idioma === 'fr' ? `${vencidos} suivi${vencidos === 1 ? '' : 's'} en retard.` : `${vencidos} seguimiento${vencidos === 1 ? '' : 's'} vencido${vencidos === 1 ? '' : 's'}.`
+        ? idioma === 'en' ? `${vencidos} follow-up${vencidos === 1 ? '' : 's'} overdue.` : idioma === 'fr' ? `${vencidos} suivi${vencidos === 1 ? '' : 's'} en retard.` : idioma === 'it' ? `${vencidos} controllo${vencidos === 1 ? '' : 'i'} in ritardo.` : idioma === 'eo' ? `${vencidos} sekva kontrolo${vencidos === 1 ? '' : 'j'} malfruas.` : idioma === 'ia' ? `${vencidos} sequente verification${vencidos === 1 ? '' : 'es'} retardate.` : `${vencidos} seguimiento${vencidos === 1 ? '' : 's'} vencido${vencidos === 1 ? '' : 's'}.`
         : (window.SuculentaI18n?.traducir('No hay seguimientos vencidos.') || 'No hay seguimientos vencidos.');
     const filtro = document.getElementById('health-filter')?.value || filtroSalud;
     filtroSalud = filtro;
@@ -1842,7 +1864,7 @@ function mostrarFotoGaleriaLightbox() {
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
     const fecha = foto.fecha
         ? new Intl.DateTimeFormat(idioma, { dateStyle: 'medium' }).format(parsearFechaYMD(foto.fecha))
-        : ({ en: 'Date not recorded', fr: 'Date non renseignée', es: 'Fecha no registrada' }[idioma] || 'Fecha no registrada');
+        : ({ en: 'Date not recorded', fr: 'Date non renseignée', it: 'Data non registrata', eo: 'Dato ne registrita', ia: 'Data non registrate', es: 'Fecha no registrada' }[idioma] || 'Fecha no registrada');
     document.getElementById('gallery-lightbox-caption').textContent = `${planta.nombre} · ${fecha} · ${galeriaLightboxEstado.foto + 1}/${galeriaLightboxEstado.fotos.length}`;
 }
 
@@ -2060,7 +2082,7 @@ function renderizarCalendario() {
 
     contenedorCalendario.innerHTML = `
         <div class="calendar-header">
-            <h3>${MESES[mesActual]} ${anioActual}</h3>
+            <h3>${nombresCalendario().meses[mesActual]}</h3>
             <div class="calendar-nav">
                 <button id="prev-month" type="button">← Anterior</button>
                 <button id="today" type="button">Hoy</button>
@@ -2076,7 +2098,7 @@ function renderizarCalendario() {
             </select>
         </label>
         <div class="calendar-grid">
-            ${DIAS_SEMANA.map(dia => `<div class="day-name">${dia}</div>`).join('')}
+            ${nombresCalendario().dias.map(dia => `<div class="day-name">${dia}</div>`).join('')}
             ${Array(diaSemanaInicio).fill('<div class="day"></div>').join('')}
             ${dias.map(fecha => {
                 const marcaciones = obtenerMarcacionesDia(fecha);
@@ -2288,7 +2310,8 @@ function obtenerActividadesManualesPlanta(planta) {
 // Abre el modal de un dia con tareas programadas y registro manual.
 function mostrarModalDia(fecha, filtro = 'todos') {
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
-    const fechaTexto = new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : idioma === 'fr' ? 'fr-FR' : 'es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
+    const locale = ({ es: 'es-ES', en: 'en-US', fr: 'fr-FR', it: 'it-IT', eo: 'eo', ia: 'ia' })[idioma] || 'es-ES';
+    const fechaTexto = new Intl.DateTimeFormat(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(fecha);
     tituloModal.textContent = `Actividades para el ${fechaTexto}`;
     cuerpoModal.innerHTML = '';
 
@@ -3217,15 +3240,18 @@ async function estimarRespaldo() {
     const estado = document.getElementById('backup-estimate');
     const incluirFotos = document.getElementById('backup-include-photos').checked;
     const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
-    boton.disabled = true; botonDescarga.disabled = true; estado.textContent = ({ en: 'Calculating size…', fr: 'Calcul de la taille…', es: 'Calculando tamaño…' })[idioma];
+    boton.disabled = true; botonDescarga.disabled = true; estado.textContent = ({ en: 'Calculating size…', fr: 'Calcul de la taille…', it: 'Calcolo delle dimensioni…', eo: 'Kalkulas grandecon…', ia: 'Calculante dimension…', es: 'Calculando tamaño…' })[idioma];
     try {
         respaldoPreparado = { blob: await prepararRespaldo(incluirFotos), incluirFotos };
         const tamano = (respaldoPreparado.blob.size / (1024 * 1024)).toFixed(2);
-        estado.textContent = idioma === 'en'
-            ? `Estimated backup size: ${tamano} MB${incluirFotos ? '' : ' (photos excluded)'}.`
-            : idioma === 'fr'
-                ? `Taille estimée de la sauvegarde : ${tamano} Mo${incluirFotos ? '' : ' (photos exclues)'}.`
-                : `Tamaño estimado del respaldo: ${tamano} MB${incluirFotos ? '' : ' (fotos excluidas)'}.`;
+        estado.textContent = ({
+            en: `Estimated backup size: ${tamano} MB${incluirFotos ? '' : ' (photos excluded)'}.`,
+            fr: `Taille estimée de la sauvegarde : ${tamano} Mo${incluirFotos ? '' : ' (photos exclues)'}.`,
+            it: `Dimensione stimata del backup: ${tamano} MB${incluirFotos ? '' : ' (foto escluse)'}.`,
+            eo: `Taksita grando de la sekurkopio: ${tamano} MB${incluirFotos ? '' : ' (fotoj ekskluditaj)'}.`,
+            ia: `Dimension estimate del copia de reserva: ${tamano} MB${incluirFotos ? '' : ' (photos excludite)'}.`,
+            es: `Tamaño estimado del respaldo: ${tamano} MB${incluirFotos ? '' : ' (fotos excluidas)'}.`
+        })[idioma];
         botonDescarga.disabled = false;
     } catch (error) { console.error(error); respaldoPreparado = null; estado.textContent = error.message || 'No se pudo calcular el tamaño del respaldo.'; }
     finally { boton.disabled = false; botonDescarga.disabled = false; }
@@ -3257,7 +3283,7 @@ async function exportarRespaldo() {
         const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
         casillaFotos.checked = incluirFotos;
         if (!respaldoPreparado || respaldoPreparado.incluirFotos !== incluirFotos) {
-            estado.textContent = ({ en: 'Preparing backup…', fr: 'Préparation de la sauvegarde…', es: 'Preparando respaldo…' })[idioma];
+            estado.textContent = ({ en: 'Preparing backup…', fr: 'Préparation de la sauvegarde…', it: 'Preparazione del backup…', eo: 'Preparante sekurkopion…', ia: 'Preparation del copia de reserva…', es: 'Preparando respaldo…' })[idioma];
             respaldoPreparado = { blob: await prepararRespaldo(incluirFotos), incluirFotos };
         }
         const nombreArchivo = `suculenta-inmortal-${fechaAString(new Date())}.json`;
@@ -3272,7 +3298,7 @@ async function exportarRespaldo() {
             enlace.download = nombreArchivo;
             enlace.click();
             setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
-            estado.textContent = ({ en: 'Backup downloaded.', fr: 'Sauvegarde téléchargée.', es: 'Respaldo descargado.' })[idioma];
+            estado.textContent = ({ en: 'Backup downloaded.', fr: 'Sauvegarde téléchargée.', it: 'Backup scaricato.', eo: 'Sekurkopio elŝutita.', ia: 'Copia de reserva discargate.' })[idioma] || 'Respaldo descargado.';
         }
     } catch (error) {
         console.error(error);
@@ -3396,7 +3422,8 @@ async function identificarPlanta() {
         // solicitud CORS con Origin; se usa el fetch original del WebView solo aquí.
         const fetchConCors = window.CapacitorWebFetch || window.fetch.bind(window);
         const idioma = window.SuculentaI18n?.obtenerIdioma() || 'es';
-        const respuesta = await fetchConCors(`https://my-api.plantnet.org/v2/identify/all?api-key=${encodeURIComponent(clave)}&lang=${idioma}&nb-results=3`, { method: 'POST', body: datos, signal: controlador.signal });
+        const idiomaPlantNet = ['es', 'en', 'fr', 'it'].includes(idioma) ? idioma : 'en';
+        const respuesta = await fetchConCors(`https://my-api.plantnet.org/v2/identify/all?api-key=${encodeURIComponent(clave)}&lang=${idiomaPlantNet}&nb-results=3`, { method: 'POST', body: datos, signal: controlador.signal });
         const textoRespuesta = await respuesta.text();
         let json;
         try { json = textoRespuesta ? JSON.parse(textoRespuesta) : {}; }
@@ -3643,7 +3670,7 @@ function construirNotificacionesCuidado() {
         return {
             id,
             title: window.SuculentaI18n?.traducir('Cuidado de suculenta') || 'Cuidado de suculenta',
-            body: `${tarea.planta.nombre}: ${{ en: 'due for', fr: 'soin prévu :', es: 'toca' }[window.SuculentaI18n?.obtenerIdioma() || 'es']} ${window.SuculentaI18n?.traducir(tarea.tipo) || tarea.tipo}.`,
+            body: `${tarea.planta.nombre}: ${{ en: 'due for', fr: 'soin prévu :', it: 'è ora di', eo: 'estas tempo por', ia: 'es tempore de', es: 'toca' }[window.SuculentaI18n?.obtenerIdioma() || 'es']} ${window.SuculentaI18n?.traducir(tarea.tipo) || tarea.tipo}.`,
             schedule: { at: tarea.at },
             channelId: 'care-reminders',
             isExactNotification: false,
@@ -3749,9 +3776,9 @@ function aplicarIdiomaPreferido(registro) {
         localStorage.removeItem(CLAVE_IDIOMA_PENDIENTE_CUENTA);
         pendiente = null;
     }
-    const idioma = ['es', 'en', 'fr'].includes(pendiente?.idioma)
+    const idioma = ['es', 'en', 'fr', 'it', 'eo', 'ia'].includes(pendiente?.idioma)
         ? pendiente.idioma
-        : ['es', 'en', 'fr'].includes(registro?.idioma) ? registro.idioma : null;
+        : ['es', 'en', 'fr', 'it', 'eo', 'ia'].includes(registro?.idioma) ? registro.idioma : null;
     if (!idioma) return;
     window.SuculentaI18n?.establecerIdioma(idioma);
     if (pendiente?.idioma === idioma) sincronizarIdiomaPreferidoCuenta(registro.id, idioma);
@@ -4001,8 +4028,8 @@ async function inicializar() {
                 // Muestra una prueba inmediata en el navegador además de encolar el push remoto.
                 const registroSW = await navigator.serviceWorker.ready;
                 const idiomaAviso = window.SuculentaI18n?.obtenerIdioma() || 'es';
-                const tituloPrueba = { en: 'Test notification', fr: 'Notification de test', es: 'Notificación de prueba' }[idiomaAviso];
-                const cuerpoPrueba = { en: 'Browser notifications are working on this device.', fr: 'Les notifications du navigateur fonctionnent sur cet appareil.', es: 'Las notificaciones del navegador funcionan en este dispositivo.' }[idiomaAviso];
+                const tituloPrueba = { en: 'Test notification', fr: 'Notification de test', it: 'Notifica di prova', eo: 'Prova sciigo', ia: 'Notification de prova', es: 'Notificación de prueba' }[idiomaAviso];
+                const cuerpoPrueba = { en: 'Browser notifications are working on this device.', fr: 'Les notifications du navigateur fonctionnent sur cet appareil.', it: 'Le notifiche del browser funzionano su questo dispositivo.', eo: 'Retumilaj sciigoj funkcias en ĉi tiu aparato.', ia: 'Le notificationes del navigator functiona sur iste apparato.', es: 'Las notificaciones del navegador funcionan en este dispositivo.' }[idiomaAviso];
                 await registroSW.showNotification(tituloPrueba, {
                     body: cuerpoPrueba,
                     icon: './img/logo.png',
