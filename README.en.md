@@ -73,7 +73,7 @@ The installers are saved in `release/windows/`. Closing the window keeps the app
 
 ## PocketBase and external services
 
-The app uses [this PocketBase instance](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) to authenticate accounts and sync plants, journals, care logs, measurements, cuttings, and health records. New accounts can save a preferred language (Spanish, English, French, Italian, Esperanto, or Interlingua), and later changes are saved to the profile. This requires an optional `idioma` field in the `users` auth collection; see [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). The server address is fixed in the app, and addresses saved by older versions are updated automatically. If your account was on another server, create an account on this instance. Local mode is also available without an account.
+Create an account to keep your plants, journals, and care records in sync across your devices. The interface is available in Spanish, English, French, Italian, Esperanto, and Interlingua. Your account remembers the language you choose when you reopen the app. You can also use the app locally without creating an account.
 
 See [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) to prepare the collections schema and access rules.
 

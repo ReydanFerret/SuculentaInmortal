@@ -73,7 +73,7 @@ Los instaladores se guardan en `release/windows/`. Al cerrar la ventana, la app 
 
 ## PocketBase y servicios externos
 
-La app usa [esta instancia de PocketBase](https://kewfzeqnb8obr0b.ba7w.pocketbasecloud.com) para autenticar cuentas y sincronizar plantas, diario, cuidados, mediciones, esquejes y registros de salud. Al crear la cuenta se puede guardar el idioma preferido (español, inglés, francés, italiano, esperanto o interlingua), y los cambios posteriores también se guardan en el perfil. Esto requiere el campo opcional `idioma` en la colección de autenticación `users`; consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md). La dirección está fijada en la aplicación; las direcciones guardadas por versiones anteriores se actualizan automáticamente. Si tenías una cuenta en otro servidor, crea una cuenta en esta instancia. También existe un modo local sin cuenta.
+Puedes crear una cuenta para sincronizar tus plantas, diarios y cuidados entre tus dispositivos. La interfaz está disponible en español, inglés, francés, italiano, esperanto e interlingua. El idioma que eliges para tu cuenta se recuerda cuando vuelves a abrir la app. También puedes usarla en modo local sin crear una cuenta.
 
 Consulta [POCKETBASE_MOBILE.md](POCKETBASE_MOBILE.md) para preparar el esquema y las reglas de acceso de las colecciones.
 
