@@ -2356,8 +2356,10 @@ code {
     .day-icon { width: 15px; height: 15px; }
     .plant-tools > * { flex-basis: 100%; }
     .care-overview { padding: 1rem; }
-    .care-overview-stats { grid-template-columns: 1fr; gap: 0.5rem; }
-    .care-overview-stat { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    .care-overview-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+    .care-overview-stat { align-items: center; gap: 0.2rem; padding: 0.65rem 0.3rem; text-align: center; }
+    .care-overview-stat strong { font-size: 1.35rem; }
+    .care-overview-stat span { font-size: 0.78rem; line-height: 1.2; text-wrap: balance; }
     .care-overview-list li { align-items: flex-start; flex-direction: column; gap: 0.1rem; }
     .login-screen { padding: 0.5rem 0; }
     .login-container { width: calc(100% - 1rem); padding: 1.1rem; }
