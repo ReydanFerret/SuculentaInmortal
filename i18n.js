@@ -525,9 +525,9 @@
     for (const idiomaCatalogo of ['fr', 'it', 'eo', 'ia']) {
         if (!catalogos[idiomaCatalogo]) catalogos[idiomaCatalogo] = new Map();
         for (const [origen, destino] of Object.entries(catalogosNuevos[idiomaCatalogo] || {})) {
-            // The reviewed catalogs contain newer and complete translations; let them
-            // replace legacy entries that used to leave mixed or incorrect wording.
-            catalogos[idiomaCatalogo].set(origen, destino);
+            // Preserve reviewed legacy wording and use generated catalogs only to
+            // fill gaps; generated catalog entries are not all quality-reviewed yet.
+            if (!catalogos[idiomaCatalogo].has(origen)) catalogos[idiomaCatalogo].set(origen, destino);
         }
     }
     // Messages emitted only on uncommon network or migration errors were missing
