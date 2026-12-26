@@ -2533,3 +2533,5 @@ code {
     .photo-comparison-images { grid-template-columns: minmax(0, 1fr); }
     .photo-comparison-images img { height: clamp(200px, 65vw, 360px); }
 }
+
+.plantnet-steps { display: grid; gap: 0.5rem; padding-left: 1.4rem; text-align: left; overflow-wrap: anywhere; }

@@ -95,6 +95,16 @@ function obtenerCuidadosVencidos(planta, hoy) {
     return tareas;
 }
 
+// Textos de las notificaciones en los seis idiomas de la app.
+const TEXTOS = {
+    es: {"pruebaTitulo": "Notificación de prueba", "pruebaCuerpo": "Los avisos web están llegando a este dispositivo.", "titulo": "Recordatorios de cuidado", "riego": "riego", "fertilizado seco": "fertilización seca", "fertilizante líquido": "fertilizante líquido", "mas": "Y {n} más."},
+    en: {"pruebaTitulo": "Test notification", "pruebaCuerpo": "Web push notifications are reaching this device.", "titulo": "Plant care reminders", "riego": "watering", "fertilizado seco": "dry fertilizing", "fertilizante líquido": "liquid fertilizing", "mas": "And {n} more."},
+    fr: {"pruebaTitulo": "Notification de test", "pruebaCuerpo": "Les notifications web arrivent sur cet appareil.", "titulo": "Rappels de soins", "riego": "arrosage", "fertilizado seco": "fertilisation sèche", "fertilizante líquido": "engrais liquide", "mas": "Et {n} de plus."},
+    it: {"pruebaTitulo": "Notifica di prova", "pruebaCuerpo": "Le notifiche web arrivano su questo dispositivo.", "titulo": "Promemoria di cura", "riego": "annaffiatura", "fertilizado seco": "concimazione secca", "fertilizante líquido": "concimazione liquida", "mas": "E altri {n}."},
+    eo: {"pruebaTitulo": "Testa sciigo", "pruebaCuerpo": "La retaj sciigoj alvenas al ĉi tiu aparato.", "titulo": "Memorigiloj pri prizorgo", "riego": "akvumado", "fertilizado seco": "seka sterkado", "fertilizante líquido": "likva sterkado", "mas": "Kaj {n} pliaj."},
+    ia: {"pruebaTitulo": "Notification de prova", "pruebaCuerpo": "Le avisos web arriva a iste apparato.", "titulo": "Avisos de cura", "riego": "irrigation", "fertilizado seco": "fertilisation sic", "fertilizante líquido": "fertilisation liquide", "mas": "E {n} plus."}
+};
+
 // Autentica el proceso automatizado con PocketBase y carga plantas y suscripciones.
 const sesionAdmin = await solicitudPocketBase('/api/collections/_superusers/auth-with-password', {
     method: 'POST',
@@ -120,14 +130,14 @@ for (const suscripcion of suscripciones) {
 
     // Atiende primero las pruebas solicitadas desde la interfaz, sin depender de plantas vencidas.
     if (suscripcion.solicitud_prueba === true || suscripcion.solicitud_prueba === 'true') {
-        const enIngles = suscripcion.idioma === 'en';
+        const textos = TEXTOS[suscripcion.idioma] || TEXTOS.es;
         try {
             await webpush.sendNotification({
                 endpoint: suscripcion.endpoint,
                 keys: { p256dh: suscripcion.clave_publica, auth: suscripcion.clave_auth }
             }, JSON.stringify({
-                title: enIngles ? 'Test notification' : 'Notificación de prueba',
-                body: enIngles ? 'Web push notifications are reaching this device.' : 'Los avisos web están llegando a este dispositivo.',
+                title: textos.pruebaTitulo,
+                body: textos.pruebaCuerpo,
                 tag: `prueba-${fechaHora.fecha}`,
                 url: './'
             }), { TTL: 3600 });
@@ -158,14 +168,11 @@ for (const suscripcion of suscripciones) {
     });
     if (!tareas.length) continue;
 
-    const enIngles = suscripcion.idioma === 'en';
-    const etiquetas = enIngles
-        ? { 'riego': 'watering', 'fertilizado seco': 'dry fertilizing', 'fertilizante líquido': 'liquid fertilizing' }
-        : { 'riego': 'riego', 'fertilizado seco': 'fertilización seca', 'fertilizante líquido': 'fertilizante líquido' };
-    const lineas = tareas.slice(0, 5).map(tarea => `${tarea.nombre}: ${etiquetas[tarea.tipo]}`);
-    if (tareas.length > 5) lineas.push(enIngles ? `And ${tareas.length - 5} more.` : `Y ${tareas.length - 5} más.`);
+    const textos = TEXTOS[suscripcion.idioma] || TEXTOS.es;
+    const lineas = tareas.slice(0, 5).map(tarea => `${tarea.nombre}: ${textos[tarea.tipo]}`);
+    if (tareas.length > 5) lineas.push(textos.mas.replace('{n}', tareas.length - 5));
     const mensaje = JSON.stringify({
-        title: enIngles ? 'Plant care reminders' : 'Recordatorios de cuidado',
+        title: textos.titulo,
         body: lineas.join('\n'),
         tag: `cuidados-${fechaHora.fecha}`,
         url: './'

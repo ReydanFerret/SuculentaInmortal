@@ -382,7 +382,14 @@
                     <p>Obtén posibles especies a partir de una foto con Pl@ntNet.</p>
                 </div>
                 <div class="form-section identifier-panel">
-                    <p>En la configuración de tu clave de <a href="https://my.plantnet.org/settings/api-key" target="_blank" rel="noopener noreferrer">Pl@ntNet</a>, activa “Expose my API key” y autoriza el origen <code>https://localhost</code> en “Authorized domains”. Luego pega la clave aquí y guárdala en este dispositivo. La foto se envía a Pl@ntNet para analizarla.</p>
+                    <h3>Cómo obtener tu clave, paso a paso</h3>
+                    <ol class="plantnet-steps">
+                        <li><span>Crea una cuenta o inicia sesión en</span> <a href="https://my.plantnet.org/" target="_blank" rel="noopener noreferrer">my.plantnet.org</a></li>
+                        <li><span>Abre la página de tu clave y genera una clave privada si todavía no tienes:</span> <a href="https://my.plantnet.org/settings/api-key" target="_blank" rel="noopener noreferrer">Pl@ntNet API key</a></li>
+                        <li><span>Marca la opción</span> <strong data-no-translate>Expose my API key</strong></li>
+                        <li><span>En el campo de dominios autorizados agrega esta dirección y guarda los cambios:</span> <code id="plantnet-origin">https://localhost</code> <small data-no-translate>(Authorized domains)</small></li>
+                        <li><span>Copia la clave, pégala aquí abajo y guárdala en este navegador.</span></li>
+                    </ol>
                     <label for="plantnet-api-key">Clave API de Pl@ntNet</label>
                     <input id="plantnet-api-key" type="password" autocomplete="off" placeholder="Pega tu clave API">
                     <button id="save-plantnet-key" type="button" class="secondary-btn">Guardar clave en este navegador</button>

@@ -60,9 +60,15 @@ window.addEventListener('suculenta-idioma-cambiado', () => {
 const CLAVE_CONFIGURACION = 'suculenta-configuracion';
 const DB_FONDOS = 'suculenta-fondos';
 const STORE_FONDOS = 'imagenes';
+const NOMBRES_PROPIOS = {
+    eo: { meses: ['januaro', 'februaro', 'marto', 'aprilo', 'majo', 'junio', 'julio', 'aŭgusto', 'septembro', 'oktobro', 'novembro', 'decembro'], dias: ['lun', 'mar', 'mer', 'ĵaŭ', 'ven', 'sab', 'dim'] },
+    ia: { meses: ['januario', 'februario', 'martio', 'april', 'maio', 'junio', 'julio', 'augusto', 'septembre', 'octobre', 'novembre', 'decembre'], dias: ['lun', 'mar', 'mer', 'jov', 'ven', 'sab', 'dom'] }
+};
+
 function nombresCalendario(idioma = document.documentElement.lang || 'es') {
     const locales = { es: 'es-ES', en: 'en-US', fr: 'fr-FR', it: 'it-IT', eo: 'eo', ia: 'ia' };
     const locale = locales[idioma] || 'es-ES';
+    if (NOMBRES_PROPIOS[idioma]) return NOMBRES_PROPIOS[idioma];
     const mesBase = new Date(2026, 0, 1);
     const diaBase = new Date(2026, 0, 5); // Lunes
     return {
@@ -1336,7 +1342,7 @@ function renderizarResumenCuidados() {
         </div>
         ${listaTareas.length ? `
             <ul class="care-overview-list">
-                ${listaTareas.map(tarea => `<li><span><strong data-no-translate>${escaparHTML(tarea.planta)}</strong> · ${tarea.tipo}</span><time datetime="${fechaAString(tarea.fecha)}">${formatoFecha.format(tarea.fecha)}</time></li>`).join('')}
+                ${listaTareas.map(tarea => `<li><span><strong data-no-translate>${escaparHTML(tarea.planta)}</strong> · ${tarea.tipo}</span><time datetime="${fechaAString(tarea.fecha)}">${NOMBRES_PROPIOS[locale] ? `${tarea.fecha.getDate()} ${NOMBRES_PROPIOS[locale].meses[tarea.fecha.getMonth()].slice(0, 3)}` : formatoFecha.format(tarea.fecha)}</time></li>`).join('')}
             </ul>
             ${tareas.length > listaTareas.length ? `<p class="care-overview-more">+${tareas.length - listaTareas.length} cuidados pendientes</p>` : ''}
         ` : '<p class="care-overview-clear">No hay cuidados vencidos ni programados para hoy.</p>'}
@@ -3856,6 +3862,8 @@ async function inicializar() {
     aplicarFondosGuardados();
     iniciarNieve();
 
+    // La dirección a autorizar cambia según se use la web, el APK o el EXE.
+    document.getElementById('plantnet-origin').textContent = window.location.origin;
     const claveGuardada = localStorage.getItem('suculenta-plantnet-key');
     if (claveGuardada) document.getElementById('plantnet-api-key').value = claveGuardada;
     renderizarSelectorGaleriaIdentificar();
