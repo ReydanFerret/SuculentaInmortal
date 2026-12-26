@@ -1,6 +1,6 @@
 # Suculenta Inmortal
 
-[English version](README.en.md)
+**Español** · [English](README.en.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Esperanto](README.eo.md) · [Interlingua](README.ia.md)
 
 Aplicación para organizar el cuidado de tus suculentas. Disponible en web, Android y Windows.
 
@@ -18,7 +18,7 @@ Aplicación para organizar el cuidado de tus suculentas. Disponible en web, Andr
 - Seguir esquejes con hasta 10 fotos de progreso, consultar el tiempo desde el inicio, resaltar revisiones vencidas, filtrar esquejes y cambiar su próxima fecha de revisión. Registrar si sobrevivieron al trasplante.
 - Anotar plagas, enfermedades y tratamientos; adjuntar fotos de evolución, filtrar problemas y ver seguimientos vencidos.
 - Identificar plantas con Pl@ntNet usando una clave API propia, seleccionar una foto de la galería y consultar las 20 identificaciones recientes guardadas en el dispositivo.
-- Configurar recordatorios de riego y fertilización, con hora general o por planta. Android usa notificaciones locales; la web puede recibir push con la pestaña cerrada y Windows permanece en la bandeja mientras avisa.
+- Configurar recordatorios de riego y fertilización, con una hora propia para cada planta. Android usa notificaciones locales; la web puede recibir push con la pestaña cerrada y Windows permanece en la bandeja mientras avisa.
 - Probar el envío de notificaciones web con el botón «Probar aviso web»; los recordatorios normales solo se envían si hay algún cuidado vencido.
 - Cambiar entre tema claro y oscuro, elegir el color principal y cargar hasta 10 fotos para alternarlas como fondo. Las fotos de fondo se guardan en el dispositivo.
 - Cambiar el idioma de la interfaz entre español, inglés, francés, italiano, esperanto e interlingua; la preferencia se guarda en la cuenta y en el dispositivo.
@@ -28,7 +28,7 @@ Aplicación para organizar el cuidado de tus suculentas. Disponible en web, Andr
 
 ## Empezar
 
-Abre la [versión web](https://reydanferret.github.io/SuculentaInmortal/) o descarga la última versión para Android o Windows desde [Versiones](https://github.com/ReydanFerret/SuculentaInmortal/releases/latest). Crea una cuenta para sincronizar tus plantas y cuidados entre dispositivos, o elige el modo local para guardar los datos en ese dispositivo.
+Abre la [versión web](https://suculentainmortal.vercel.app) o descarga la última versión para Android o Windows desde [Versiones](https://github.com/ReydanFerret/SuculentaInmortal/releases/latest). Crea una cuenta para sincronizar tus plantas y cuidados entre dispositivos, o elige el modo local para guardar los datos en ese dispositivo.
 
 La app está disponible en español, inglés, francés, italiano, esperanto e interlingua. Cambia el idioma desde el menú; si usas una cuenta, la app recordará tu elección.
 

@@ -151,7 +151,7 @@ for (const suscripcion of suscripciones) {
     const clavesEnviadas = new Set(JSON.parse(suscripcion.avisos_enviados || '[]'));
     const tareas = plantasUsuario.flatMap(planta => {
         const vencidas = obtenerCuidadosVencidos(planta, fechaHora.fecha);
-        const horaPlanta = String(planta.horaaviso || suscripcion.hora_general || '09:00');
+        const horaPlanta = String(planta.horaaviso || '09:00');
         const [hora = '09', minuto = '00'] = horaPlanta.split(':');
         if (fechaHora.minutos < Number(hora) * 60 + Number(minuto)) return [];
         return vencidas.filter(tarea => !clavesEnviadas.has(tarea.clave));

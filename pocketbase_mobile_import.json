@@ -1108,17 +1108,6 @@
       },
       {
         "hidden": false,
-        "id": "text920000007",
-        "max": 5,
-        "min": 5,
-        "name": "hora_general",
-        "presentable": false,
-        "required": false,
-        "system": false,
-        "type": "text"
-      },
-      {
-        "hidden": false,
         "id": "text920000008",
         "max": 200000,
         "min": 0,

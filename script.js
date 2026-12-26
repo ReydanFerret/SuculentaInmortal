@@ -1904,7 +1904,6 @@ function renderizarVistasPrincipales() {
     renderizarDiario();
     actualizarEstadoRecordatorios();
     revisarRecordatorios();
-    document.getElementById('reminder-time').value = localStorage.getItem(claveLocal('suculenta-hora-recordatorio')) || '09:00';
     sincronizarRecordatoriosAndroid();
     actualizarEstadoSincronizacion();
     renderizarEsquejes();
@@ -3611,18 +3610,11 @@ async function sincronizarSuscripcionPush() {
         clave_auth: claves.auth || '',
         zona_horaria: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Montevideo',
         idioma,
-        hora_general: localStorage.getItem(claveLocal('suculenta-hora-recordatorio')) || '09:00',
         avisos_enviados: existentes.find(item => item.endpoint === suscripcion.endpoint)?.avisos_enviados || '[]'
     };
     const existente = existentes.find(item => item.endpoint === suscripcion.endpoint);
     if (existente) return coleccion.update(existente.id, datos);
     return coleccion.create(datos);
-}
-
-function obtenerHoraRecordatorio() {
-    const valor = localStorage.getItem(claveLocal('suculenta-hora-recordatorio')) || '09:00';
-    const [hora, minuto] = valor.split(':').map(Number);
-    return { hora: Number.isFinite(hora) ? hora : 9, minuto: Number.isFinite(minuto) ? minuto : 0 };
 }
 
 function construirNotificacionesCuidado() {
@@ -3631,11 +3623,10 @@ function construirNotificacionesCuidado() {
     limite.setDate(limite.getDate() + 60);
     limite.setHours(23, 59, 59, 999);
     const hoy = fechaAString(ahora);
-    const { hora, minuto } = obtenerHoraRecordatorio();
     const tareas = [];
 
     plantas.forEach(planta => {
-        const [horaPlanta, minutoPlanta] = (planta.horaaviso || localStorage.getItem(claveLocal('suculenta-hora-recordatorio')) || '09:00').split(':').map(Number);
+        const [horaPlanta, minutoPlanta] = (planta.horaaviso || '09:00').split(':').map(Number);
         const horaAviso = Number.isFinite(horaPlanta) ? horaPlanta : 9;
         const minutoAviso = Number.isFinite(minutoPlanta) ? minutoPlanta : 0;
         const cuidados = [
@@ -4017,18 +4008,6 @@ async function inicializar() {
             document.getElementById('reminder-status').textContent = 'Avisos locales activos; no se pudo registrar la entrega en segundo plano. Revisa la colección de notificaciones push en PocketBase.';
         }
         revisarRecordatorios();
-    });
-    document.getElementById('save-reminder-time').addEventListener('click', async () => {
-        const hora = document.getElementById('reminder-time').value || '09:00';
-        localStorage.setItem(claveLocal('suculenta-hora-recordatorio'), hora);
-        if (localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) === 'true') {
-            if (esAndroidCapacitor()) await sincronizarRecordatoriosAndroid();
-            else {
-                await sincronizarSuscripcionPush();
-                revisarRecordatorios();
-            }
-        }
-        document.getElementById('reminder-status').textContent = 'Hora de recordatorio guardada.';
     });
     const botonPruebaWebPush = document.getElementById('test-web-push');
     if (botonPruebaWebPush) {
