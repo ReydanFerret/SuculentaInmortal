@@ -2437,12 +2437,13 @@ async function encolarFormularioPlanta(indice) {
     };
     const fertilizerDry = casillaSinFertilizanteSeco.checked ? null : document.getElementById('fertilizing-frequency').value;
     const fertilizerLiquid = casillaSinFertilizanteLiquido.checked ? null : document.getElementById('liquid-fertilizing-frequency').value;
-    datos.frecuenciafertilizante = fertilizerDry ?? '';
-    datos.frecuenciafertilizanteliquida = fertilizerLiquid ?? '';
+    datos.frecuenciafertilizante = fertilizerDry ?? 0;
+    datos.frecuenciafertilizanteliquido = fertilizerLiquid ?? 0;
     if (plantaActual) {
         datos.fechaultimoriego = plantaActual.fechaultimoriego;
-        if (plantaActual.fechaultimafertilizacion) datos.fechaultimafertilizacion = plantaActual.fechaultimafertilizacion;
-        if (plantaActual.fechaultimafertilizacionliquida) datos.fechaultimafertilizacionliquida = plantaActual.fechaultimafertilizacionliquida;
+        const ahora = new Date().toISOString();
+        datos.fechaultimafertilizacion = fertilizerDry === null ? '' : (plantaActual.fechaultimafertilizacion || ahora);
+        datos.fechaultimafertilizacionliquida = fertilizerLiquid === null ? '' : (plantaActual.fechaultimafertilizacionliquida || ahora);
     } else {
         const ahora = new Date().toISOString();
         datos.fechaultimoriego = ahora;
@@ -2453,7 +2454,7 @@ async function encolarFormularioPlanta(indice) {
     const foto = file ? await comprimirFotoDiario(file) : null;
     const idLocal = plantaActual?.id || `local-${crypto.randomUUID()}`;
     guardarEnColaOffline({ tipo: 'planta-guardar', nueva: !plantaActual, idLocal, datos, foto, nombreArchivo: file?.name || 'planta.jpg', versionBase: plantaActual?.updated });
-    if (plantaActual) Object.assign(plantaActual, datos, foto ? { imagen: foto } : {});
+    if (plantaActual) normalizarPlanta(Object.assign(plantaActual, datos, foto ? { imagen: foto } : {}));
     else plantas.unshift(normalizarPlanta({ id: idLocal, ...datos, imagen: foto || IMAGEN_PREDETERMINADA, fechacreacion: new Date().toISOString() }));
     localStorage.setItem(claveLocal('suculenta-plantas-cache'), JSON.stringify(plantas));
 }
@@ -2631,11 +2632,9 @@ async function manejarEnvioFormulario(e) {
 
         formData.append("frecuenciariego", frecuenciaRiego);
 
-        if (frecuenciaFertilizante !== null)
-            formData.append("frecuenciafertilizante", frecuenciaFertilizante);
-
-        if (frecuenciaFertilizanteLiquido !== null)
-            formData.append("frecuenciafertilizanteliquido", frecuenciaFertilizanteLiquido);
+        // Se envía siempre: 0 indica "no usa fertilizante" y borra el valor anterior.
+        formData.append("frecuenciafertilizante", frecuenciaFertilizante ?? 0);
+        formData.append("frecuenciafertilizanteliquido", frecuenciaFertilizanteLiquido ?? 0);
 
         const archivo = inputArchivoImagen.files[0];
 
@@ -2649,17 +2648,15 @@ async function manejarEnvioFormulario(e) {
 
             formData.append("fechaultimoriego", planta.fechaultimoriego);
 
-            if (planta.fechaultimafertilizacion)
-                formData.append(
-                    "fechaultimafertilizacion",
-                    planta.fechaultimafertilizacion
-                );
-
-            if (planta.fechaultimafertilizacionliquida)
-                formData.append(
-                    "fechaultimafertilizacionliquida",
-                    planta.fechaultimafertilizacionliquida
-                );
+            // Sin fertilizante se borra la fecha; al reactivarlo se cuenta desde hoy.
+            formData.append(
+                "fechaultimafertilizacion",
+                frecuenciaFertilizante === null ? "" : (planta.fechaultimafertilizacion || new Date().toISOString())
+            );
+            formData.append(
+                "fechaultimafertilizacionliquida",
+                frecuenciaFertilizanteLiquido === null ? "" : (planta.fechaultimafertilizacionliquida || new Date().toISOString())
+            );
 
             await pb.collection("plantas").update(
                 planta.id,
@@ -3512,29 +3509,45 @@ function tareasDeHoy() {
     });
 }
 
+let revisionRecordatoriosEnCurso = false;
+
 async function revisarRecordatorios() {
+    if (revisionRecordatoriosEnCurso) return;
+    revisionRecordatoriosEnCurso = true;
+    try {
+        await enviarRecordatoriosPendientes();
+    } finally {
+        revisionRecordatoriosEnCurso = false;
+    }
+}
+
+async function enviarRecordatoriosPendientes() {
     if (esAndroidCapacitor()) return;
     if (localStorage.getItem(claveLocal('suculenta-recordatorios-activos')) !== 'true') return;
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !plantas.length) return;
     let registro;
     try { registro = JSON.parse(localStorage.getItem(claveLocal('suculenta-recordatorios')) || '{}'); }
     catch (error) { registro = {}; }
+    const horaActual = new Date().toTimeString().slice(0, 5);
     const tareasNuevas = tareasDeHoy().filter(tarea => {
+        if (horaActual < (tarea.planta.horaaviso || '09:00')) return false;
         const id = `${tarea.planta.id}:${tarea.tipo}:${tarea.fecha}`;
         if (registro[id]) return false;
         registro[id] = true;
         return true;
     });
     if (!tareasNuevas.length) return;
-    localStorage.setItem(claveLocal('suculenta-recordatorios'), JSON.stringify(registro));
     const traducir = texto => window.SuculentaI18n?.traducir(texto) || texto;
     const resumen = tareasNuevas.slice(0, 5).map(t => `${t.planta.nombre}: ${traducir(t.tipo)}`).join('\n');
     const texto = tareasNuevas.length > 5 ? `${resumen}\nY ${tareasNuevas.length - 5} más.` : resumen;
     try {
-        if ('serviceWorker' in navigator) {
+        // En el EXE no hay service worker registrado: esperar "ready" no terminaría nunca.
+        if ('serviceWorker' in navigator && await navigator.serviceWorker.getRegistration()) {
             const sw = await navigator.serviceWorker.ready;
             await sw.showNotification(traducir('Cuidados pendientes'), { body: texto, icon: 'img/logo.png', tag: `cuidados-${fechaAString(new Date())}` });
         } else new Notification(traducir('Cuidados pendientes'), { body: texto });
+        // Se marcan como avisadas solo si el aviso se mostró.
+        localStorage.setItem(claveLocal('suculenta-recordatorios'), JSON.stringify(registro));
     } catch (error) { console.warn('No se pudo mostrar el recordatorio.', error); }
 }
 
@@ -3628,7 +3641,7 @@ function construirNotificacionesCuidado() {
         const cuidados = [
             { tipo: 'riego', fecha: planta.fechaultimoriego, frecuencia: planta.frecuenciariego, activo: planta.avisoriego !== false },
             { tipo: 'fertilizado seco', fecha: planta.fechaultimafertilizacion, frecuencia: planta.frecuenciafertilizante, activo: planta.avisoabono !== false },
-            { tipo: 'fertilizante líquido', fecha: planta.fechaultimafertilizacionliquida, frecuencia: planta.frecuenciafertilizanteliquida, activo: planta.avisoabono !== false }
+            { tipo: 'fertilizante líquido', fecha: planta.fechaultimafertilizacionliquida, frecuencia: planta.frecuenciafertilizanteliquido, activo: planta.avisoabono !== false }
         ].filter(cuidado => cuidado.activo && cuidado.fecha && Number.isFinite(Number(cuidado.frecuencia)) && Number(cuidado.frecuencia) > 0);
 
         cuidados.forEach(cuidado => {
@@ -3677,7 +3690,7 @@ function construirNotificacionesCuidado() {
             id,
             title: window.SuculentaI18n?.traducir('Cuidado de suculenta') || 'Cuidado de suculenta',
             body: `${tarea.planta.nombre}: ${{ en: 'due for', fr: 'soin prévu :', it: 'è ora di', eo: 'estas tempo por', ia: 'es tempore de', es: 'toca' }[window.SuculentaI18n?.obtenerIdioma() || 'es']} ${window.SuculentaI18n?.traducir(tarea.tipo) || tarea.tipo}.`,
-            schedule: { at: tarea.at },
+            schedule: { at: tarea.at, allowWhileIdle: true },
             channelId: 'care-reminders',
             isExactNotification: false,
             extra: { plantId: tarea.planta.id, type: tarea.tipo, date: tarea.fecha }
@@ -4077,7 +4090,7 @@ async function inicializar() {
             document.getElementById('reminder-status').textContent = mensajeRecordatoriosEnSegundoPlano();
         }).catch(error => console.warn('No se pudo actualizar la suscripción push.', error));
     }
-    window.setInterval(revisarRecordatorios, 15 * 60 * 1000);
+    window.setInterval(revisarRecordatorios, 60 * 1000);
     document.addEventListener('visibilitychange', async () => {
         if (!document.hidden && usuarioActual) {
             await cargarPlantas();

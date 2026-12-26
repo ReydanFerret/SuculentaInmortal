@@ -241,6 +241,9 @@ function configurarActualizacionesWindows(window) {
     temporizadorActualizaciones = setInterval(() => comprobarActualizacion(), intervaloReintento);
 }
 
+// Windows necesita este identificador para mostrar las notificaciones.
+app.setAppUserModelId('com.suculenta.inmortal.desktop');
+
 const singleInstance = app.requestSingleInstanceLock();
 if (!singleInstance) {
     app.quit();
